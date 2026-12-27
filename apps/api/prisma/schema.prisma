@@ -1,0 +1,788 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// Enums
+// ============================================================================
+
+enum UserRole {
+  MEMBER
+  EDITOR
+  MODERATOR
+  ADMIN
+}
+
+enum ActorKind {
+  VISITOR
+  ACCOUNT
+}
+
+enum ContentKind {
+  ARTICLE
+  CONCEPT
+  GUIDE
+  EXERCISE
+  TOOL
+}
+
+enum ContentStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum ContentOrigin {
+  EDITORIAL
+  DEMO_SEED
+}
+
+enum ConceptEdgeKind {
+  PREREQUISITE
+  RELATED
+  PART_OF
+  APPLIED_IN
+}
+
+enum LessonKind {
+  CONCEPT_LINK
+  WORKED_EXAMPLE
+  EXPLANATION
+  CHECKLIST
+}
+
+enum ProgressStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum CommentStatus {
+  VISIBLE
+  HIDDEN
+  REMOVED
+}
+
+enum ReportStatus {
+  OPEN
+  REVIEWED
+  DISMISSED
+  ACTIONED
+}
+
+enum EditorialRevisionState {
+  DRAFT
+  IN_REVIEW
+  PUBLISHED
+  ARCHIVED
+}
+
+enum EditorialEventType {
+  ContentPublished
+  ContentArchived
+}
+
+enum EditorialEventStatus {
+  PENDING
+  PROCESSING
+  PROCESSED
+  FAILED
+}
+
+enum EditorialDeliveryStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+}
+
+// ============================================================================
+// Identidade compatível com Better Auth + Actor (origem única) + VisitorImport
+// ============================================================================
+
+model User {
+  id            String   @id
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false) @map("email_verified")
+  image         String?
+  role          UserRole @default(MEMBER)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  sessions          Session[]
+  accounts          Account[]
+  roles             UserRoleAssignment[] @relation("UserRoleSubject")
+  assignedRoles     UserRoleAssignment[] @relation("UserRoleAssigner")
+  auditLogsAsActor  AuditLog[]           @relation("AuditLogActor")
+  auditLogsAsTarget AuditLog[]           @relation("AuditLogTarget")
+  actor             Actor?
+  authoredRevisions ContentRevision[]     @relation("RevisionAuthor")
+  reviewedRevisions ContentRevision[]     @relation("RevisionReviewer")
+  archivedContents  Content[]             @relation("ContentArchiver")
+  transitions       EditorialTransition[] @relation("EditorialTransitionActor")
+  favorites         Favorite[]
+  comments          Comment[]
+  reports           Report[]
+
+  @@map("users")
+}
+
+model UserRoleAssignment {
+  userId           String   @map("user_id")
+  role             UserRole
+  assignedAt       DateTime @default(now()) @map("assigned_at") @db.Timestamptz(3)
+  assignedByUserId String?  @map("assigned_by_user_id")
+
+  user       User  @relation("UserRoleSubject", fields: [userId], references: [id], onDelete: Cascade)
+  assignedBy User? @relation("UserRoleAssigner", fields: [assignedByUserId], references: [id], onDelete: SetNull)
+
+  @@id([userId, role])
+  @@index([role])
+  @@map("user_roles")
+}
+
+/// Auditoria administrativa imutável: NUNCA armazenar tokens, senhas ou credenciais.
+model AuditLog {
+  id            String     @id
+  actorUserId   String?    @map("actor_user_id")
+  actorLabel    String     @default("user") @map("actor_label")
+  targetUserId  String     @map("target_user_id")
+  action        String
+  previousRoles UserRole[] @default([]) @map("previous_roles")
+  newRoles      UserRole[] @default([]) @map("new_roles")
+  requestId     String?    @map("request_id")
+  metadataJson  Json       @default("{}") @map("metadata_json")
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  actor  User? @relation("AuditLogActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+  target User  @relation("AuditLogTarget", fields: [targetUserId], references: [id], onDelete: Restrict)
+
+  @@index([targetUserId, createdAt(sort: Desc)])
+  @@index([actorUserId, createdAt(sort: Desc)])
+  @@map("audit_logs")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  token     String   @unique
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  userId    String   @map("user_id")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String    @map("account_id")
+  providerId            String    @map("provider_id")
+  userId                String    @map("user_id")
+  accessToken           String?   @map("access_token")
+  refreshToken          String?   @map("refresh_token")
+  idToken               String?   @map("id_token")
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at") @db.Timestamptz(3)
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at") @db.Timestamptz(3)
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([identifier])
+  @@map("verifications")
+}
+
+model Actor {
+  id               String    @id
+  kind             ActorKind
+  userId           String?   @unique @map("user_id")
+  visitorTokenHash String?   @unique @map("visitor_token_hash")
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user                User?                @relation(fields: [userId], references: [id], onDelete: Restrict)
+  attempts            Attempt[]
+  exerciseStarts      ExerciseStart[]
+  exerciseCompletions ExerciseCompletion[]
+  learningEvents      LearningEvent[]
+  progress            UserProgress[]
+  importedFromSource  VisitorImport?       @relation("ImportSourceActor")
+  importsReceived     VisitorImport[]      @relation("ImportTargetActor")
+
+  @@index([kind])
+  @@map("actors")
+}
+
+model VisitorImport {
+  id            String   @id
+  sourceActorId String   @unique @map("source_actor_id")
+  targetActorId String   @map("target_actor_id")
+  confirmedAt   DateTime @map("confirmed_at") @db.Timestamptz(3)
+  importedAt    DateTime @default(now()) @map("imported_at") @db.Timestamptz(3)
+
+  sourceActor Actor @relation("ImportSourceActor", fields: [sourceActorId], references: [id], onDelete: Restrict)
+  targetActor Actor @relation("ImportTargetActor", fields: [targetActorId], references: [id], onDelete: Restrict)
+
+  @@index([targetActorId])
+  @@map("visitor_imports")
+}
+
+// ============================================================================
+// Tópicos, raiz Content e revisões imutáveis ContentRevision
+// ============================================================================
+
+model Topic {
+  id          String   @id
+  slug        String   @unique
+  name        String
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  contents       Content[]
+  learningEvents LearningEvent[]
+
+  @@map("topics")
+}
+
+model Content {
+  id                  String        @id
+  kind                ContentKind
+  slug                String
+  topicId             String?       @map("topic_id")
+  status              ContentStatus @default(DRAFT)
+  publishedRevisionId String?       @unique @map("published_revision_id")
+  draftRevisionId     String?       @unique @map("draft_revision_id")
+  publishedAt         DateTime?     @map("published_at") @db.Timestamptz(3)
+  currentVersion      Int           @default(1) @map("current_version")
+  archiveReason       String?       @map("archive_reason")
+  archivedAt          DateTime?     @map("archived_at") @db.Timestamptz(3)
+  archivedById        String?       @map("archived_by_id")
+  origin              ContentOrigin @default(EDITORIAL)
+  manifestKey         String?       @unique @map("manifest_key")
+  createdAt           DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  topic             Topic?            @relation(fields: [topicId], references: [id], onDelete: Restrict)
+  archivedBy        User?             @relation("ContentArchiver", fields: [archivedById], references: [id], onDelete: Restrict)
+  revisions         ContentRevision[] @relation("ContentRevisions")
+  publishedRevision ContentRevision?  @relation("ContentPublishedRevision", fields: [publishedRevisionId], references: [id], onDelete: Restrict)
+  draftRevision     ContentRevision?  @relation("ContentDraftRevision", fields: [draftRevisionId], references: [id], onDelete: Restrict)
+
+  outgoingEdges              ConceptEdge[]         @relation("EdgeFromConcept")
+  incomingEdges              ConceptEdge[]         @relation("EdgeToConcept")
+  referencedAsNextGuide      ConceptRevision[]     @relation("ConceptNextGuide")
+  referencedAsArticleConcept ArticleRevision[]     @relation("ArticleRelatedConcept")
+  referencedAsArticleGuide   ArticleRevision[]     @relation("ArticleRelatedGuide")
+  referencedAsLessonDest     Lesson[]              @relation("LessonDestination")
+  guideExercises             GuideExercise[]       @relation("GuideExerciseContent")
+  attempts                   Attempt[]             @relation("AttemptExerciseContent")
+  exerciseStarts             ExerciseStart[]       @relation("ExerciseStartContent")
+  exerciseCompletions        ExerciseCompletion[]  @relation("ExerciseCompletionContent")
+  guideCompletions           ExerciseCompletion[]  @relation("ExerciseCompletionGuide")
+  exerciseLearningEvents     LearningEvent[]       @relation("LearningEventExercise")
+  guideLearningEvents        LearningEvent[]       @relation("LearningEventGuide")
+  favorites                  Favorite[]            @relation("FavoriteGuide")
+  userProgress               UserProgress[]        @relation("ProgressGuide")
+  comments                   Comment[]
+  transitions                EditorialTransition[]
+  editorialEvents            EditorialEvent[]
+  searchProjection           SearchProjection?
+
+  @@unique([kind, slug])
+  @@index([kind, status, publishedAt(sort: Desc), id(sort: Desc)], map: "contents_kind_status_published_at_id_idx")
+  @@index([kind, status, topicId, publishedAt(sort: Desc), id(sort: Desc)], map: "contents_kind_status_topic_published_at_id_idx")
+  @@map("contents")
+}
+
+model ContentRevision {
+  id             String                 @id
+  contentId      String                 @map("content_id")
+  number         Int
+  editorialState EditorialRevisionState @default(DRAFT) @map("editorial_state")
+  authorId       String?                @map("author_id")
+  reviewedById   String?                @map("reviewed_by_id")
+  reviewedAt     DateTime?              @map("reviewed_at") @db.Timestamptz(3)
+  title          String
+  summary        String?
+  wordCount      Int                    @default(0) @map("word_count")
+  documentJson   Json?                  @map("document_json")
+  data           Json                   @default("{}")
+  createdAt      DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  content            Content               @relation("ContentRevisions", fields: [contentId], references: [id], onDelete: Restrict)
+  author             User?                 @relation("RevisionAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  reviewedBy         User?                 @relation("RevisionReviewer", fields: [reviewedById], references: [id], onDelete: Restrict)
+  publishedByContent Content?              @relation("ContentPublishedRevision")
+  draftByContent     Content?              @relation("ContentDraftRevision")
+  articleDetail      ArticleRevision?
+  conceptDetail      ConceptRevision?
+  guideDetail        GuideRevision?
+  exerciseDetail     ExerciseRevision?
+  toolDetail         ToolRevision?
+  embeddings         ContentEmbedding[]
+  transitions        EditorialTransition[]
+  editorialEvents    EditorialEvent[]
+
+  @@unique([contentId, number])
+  @@unique([contentId, id])
+  @@index([contentId])
+  @@index([editorialState])
+  @@map("content_revisions")
+}
+
+// ============================================================================
+// Detalhes especializados por tipo de revisão (Article, Concept, Guide, Exercise, Tool)
+// ============================================================================
+
+model ArticleRevision {
+  revisionId       String    @id @map("revision_id")
+  bodyMarkdown     String    @map("body_markdown")
+  sourcesJson      Json      @default("[]") @map("sources_json")
+  readingMinutes   Int?      @map("reading_minutes")
+  authorName       String    @map("author_name")
+  sourceDate       DateTime? @map("source_date") @db.Timestamptz(3)
+  reviewedAt       DateTime? @map("reviewed_at") @db.Timestamptz(3)
+  relatedConceptId String?   @map("related_concept_id")
+  relatedGuideId   String?   @map("related_guide_id")
+  isFictional      Boolean   @default(false) @map("is_fictional")
+
+  revision       ContentRevision @relation(fields: [revisionId], references: [id], onDelete: Restrict)
+  relatedConcept Content?        @relation("ArticleRelatedConcept", fields: [relatedConceptId], references: [id], onDelete: Restrict)
+  relatedGuide   Content?        @relation("ArticleRelatedGuide", fields: [relatedGuideId], references: [id], onDelete: Restrict)
+
+  @@map("article_revisions")
+}
+
+model ConceptRevision {
+  revisionId         String  @id @map("revision_id")
+  definitionBeginner String  @map("definition_beginner")
+  definitionPro      String  @map("definition_pro")
+  definitionDev      String  @map("definition_dev")
+  exampleMarkdown    String  @map("example_markdown")
+  nextGuideId        String? @map("next_guide_id")
+
+  revision  ContentRevision @relation(fields: [revisionId], references: [id], onDelete: Restrict)
+  nextGuide Content?        @relation("ConceptNextGuide", fields: [nextGuideId], references: [id], onDelete: Restrict)
+
+  @@map("concept_revisions")
+}
+
+model ConceptEdge {
+  id        String          @id
+  fromId    String          @map("from_id")
+  toId      String          @map("to_id")
+  kind      ConceptEdgeKind
+  label     String?
+  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  fromConcept Content @relation("EdgeFromConcept", fields: [fromId], references: [id], onDelete: Restrict)
+  toConcept   Content @relation("EdgeToConcept", fields: [toId], references: [id], onDelete: Restrict)
+
+  @@unique([fromId, toId, kind])
+  @@index([fromId])
+  @@index([toId])
+  @@map("concept_edges")
+}
+
+model GuideRevision {
+  revisionId       String @id @map("revision_id")
+  objective        String
+  level            String
+  deliverable      String
+  estimatedMinutes Int    @map("estimated_minutes")
+
+  revision  ContentRevision @relation(fields: [revisionId], references: [id], onDelete: Restrict)
+  lessons   Lesson[]
+  exercises GuideExercise[]
+
+  @@map("guide_revisions")
+}
+
+model Lesson {
+  id                   String     @id
+  guideRevisionId      String     @map("guide_revision_id")
+  position             Int
+  kind                 LessonKind
+  title                String
+  bodyMarkdown         String     @map("body_markdown")
+  workedExampleJson    Json?      @map("worked_example_json")
+  destinationContentId String?    @map("destination_content_id")
+
+  guideRevision      GuideRevision @relation(fields: [guideRevisionId], references: [revisionId], onDelete: Restrict)
+  destinationContent Content?      @relation("LessonDestination", fields: [destinationContentId], references: [id], onDelete: Restrict)
+
+  @@unique([guideRevisionId, position])
+  @@index([guideRevisionId])
+  @@index([destinationContentId])
+  @@map("lessons")
+}
+
+model ExerciseRevision {
+  revisionId     String  @id @map("revision_id")
+  promptMarkdown String  @map("prompt_markdown")
+  sourceExcerpt  String? @map("source_excerpt")
+  optionsJson    Json    @map("options_json")
+  hintText       String? @map("hint_text")
+  difficulty     String
+
+  revision            ContentRevision      @relation(fields: [revisionId], references: [id], onDelete: Restrict)
+  answerKey           ExerciseAnswerKey?
+  guideLinks          GuideExercise[]
+  attempts            Attempt[]
+  exerciseStarts      ExerciseStart[]
+  exerciseCompletions ExerciseCompletion[]
+  learningEvents      LearningEvent[]
+  progressCursor      UserProgress[]
+
+  @@map("exercise_revisions")
+}
+
+/// Gabarito privado: NUNCA incluir em seleções ou serializações públicas enviadas ao navegador.
+model ExerciseAnswerKey {
+  exerciseRevisionId  String @id @map("exercise_revision_id")
+  correctOptionId     String @map("correct_option_id")
+  explanationMarkdown String @map("explanation_markdown")
+  rubricJson          Json?  @map("rubric_json")
+
+  exerciseRevision ExerciseRevision @relation(fields: [exerciseRevisionId], references: [revisionId], onDelete: Restrict)
+
+  @@map("exercise_answer_keys")
+}
+
+model GuideExercise {
+  id                 String @id
+  guideRevisionId    String @map("guide_revision_id")
+  exerciseContentId  String @map("exercise_content_id")
+  exerciseRevisionId String @map("exercise_revision_id")
+  position           Int
+
+  guideRevision    GuideRevision    @relation(fields: [guideRevisionId], references: [revisionId], onDelete: Restrict)
+  exerciseContent  Content          @relation("GuideExerciseContent", fields: [exerciseContentId], references: [id], onDelete: Restrict)
+  exerciseRevision ExerciseRevision @relation(fields: [exerciseRevisionId], references: [revisionId], onDelete: Restrict)
+
+  @@unique([guideRevisionId, position])
+  @@unique([guideRevisionId, exerciseContentId])
+  @@index([guideRevisionId])
+  @@map("guide_exercises")
+}
+
+model ToolRevision {
+  revisionId         String   @id @map("revision_id")
+  vendor             String
+  websiteUrl         String   @map("website_url")
+  pricingModel       String   @map("pricing_model")
+  supportsPortuguese Boolean  @default(true) @map("supports_portuguese")
+  availableInBrazil  Boolean  @default(true) @map("available_in_brazil")
+  openSource         Boolean  @default(false) @map("open_source")
+  localExecution     Boolean  @default(false) @map("local_execution")
+  hasApi             Boolean  @default(false) @map("has_api")
+  tasksJson          Json     @default("[]") @map("tasks_json")
+  limitsJson         Json     @default("{}") @map("limits_json")
+  pricingDetailsJson Json     @default("{}") @map("pricing_details_json")
+  lastVerifiedAt     DateTime @map("last_verified_at") @db.Timestamptz(3)
+  isFictional        Boolean  @default(false) @map("is_fictional")
+
+  revision ContentRevision @relation(fields: [revisionId], references: [id], onDelete: Restrict)
+
+  @@map("tool_revisions")
+}
+
+// ============================================================================
+// Vetores (pgvector sem fixar dimensão ou modelo de IA)
+// ============================================================================
+
+model ContentEmbedding {
+  id                String                 @id
+  contentRevisionId String                 @map("content_revision_id")
+  chunkIndex        Int                    @map("chunk_index")
+  chunkText         String                 @map("chunk_text")
+  embeddingModel    String                 @map("embedding_model")
+  dimensions        Int
+  embedding         Unsupported("vector")?
+  createdAt         DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  contentRevision ContentRevision @relation(fields: [contentRevisionId], references: [id], onDelete: Restrict)
+
+  @@unique([contentRevisionId, chunkIndex, embeddingModel])
+  @@index([contentRevisionId])
+  @@map("content_embeddings")
+}
+
+// ============================================================================
+// Aprendizagem (Attempt, Favorite, UserProgress) — ZERO ON DELETE CASCADE
+// ============================================================================
+
+model Attempt {
+  id                    String   @id
+  actorId               String   @map("actor_id")
+  exerciseContentId     String   @map("exercise_content_id")
+  exerciseRevisionId    String   @map("exercise_revision_id")
+  idempotencyKey        String   @map("idempotency_key")
+  selectedOptionId      String   @map("selected_option_id")
+  isCorrect             Boolean  @map("is_correct")
+  feedbackSnapshot      String   @map("feedback_snapshot")
+  attemptOrder          Int      @default(1) @map("attempt_order")
+  requestHash           String?  @map("request_hash")
+  guideProgressSnapshot Int      @default(0) @map("guide_progress_snapshot")
+  createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  actor            Actor               @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  exerciseContent  Content             @relation("AttemptExerciseContent", fields: [exerciseContentId], references: [id], onDelete: Restrict)
+  exerciseRevision ExerciseRevision    @relation(fields: [exerciseRevisionId], references: [revisionId], onDelete: Restrict)
+  firstCompletion  ExerciseCompletion? @relation("FirstAttemptCompletion")
+  learningEvents   LearningEvent[]
+
+  @@unique([actorId, idempotencyKey])
+  @@index([actorId, exerciseContentId, createdAt(sort: Desc)])
+  @@index([exerciseRevisionId])
+  @@map("attempts")
+}
+
+model ExerciseStart {
+  id                 String   @id
+  actorId            String   @map("actor_id")
+  exerciseContentId  String   @map("exercise_content_id")
+  exerciseRevisionId String   @map("exercise_revision_id")
+  startedAt          DateTime @default(now()) @map("started_at") @db.Timestamptz(3)
+
+  actor            Actor            @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  exerciseContent  Content          @relation("ExerciseStartContent", fields: [exerciseContentId], references: [id], onDelete: Restrict)
+  exerciseRevision ExerciseRevision @relation(fields: [exerciseRevisionId], references: [revisionId], onDelete: Restrict)
+
+  @@unique([actorId, exerciseContentId, exerciseRevisionId], map: "exercise_starts_actor_exercise_revision_key")
+  @@index([actorId, startedAt(sort: Desc)], map: "exercise_starts_actor_started_at_idx")
+  @@map("exercise_starts")
+}
+
+model ExerciseCompletion {
+  id                      String   @id
+  actorId                 String   @map("actor_id")
+  exerciseContentId       String   @map("exercise_content_id")
+  guideId                 String?  @map("guide_id")
+  firstAttemptId          String   @unique @map("first_attempt_id")
+  firstExerciseRevisionId String   @map("first_exercise_revision_id")
+  firstAttemptCorrect     Boolean  @map("first_attempt_correct")
+  completedAt             DateTime @default(now()) @map("completed_at") @db.Timestamptz(3)
+
+  actor                 Actor            @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  exerciseContent       Content          @relation("ExerciseCompletionContent", fields: [exerciseContentId], references: [id], onDelete: Restrict)
+  guide                 Content?         @relation("ExerciseCompletionGuide", fields: [guideId], references: [id], onDelete: Restrict)
+  firstAttempt          Attempt          @relation("FirstAttemptCompletion", fields: [firstAttemptId], references: [id], onDelete: Restrict)
+  firstExerciseRevision ExerciseRevision @relation(fields: [firstExerciseRevisionId], references: [revisionId], onDelete: Restrict)
+
+  @@unique([actorId, exerciseContentId])
+  @@index([actorId, guideId])
+  @@map("exercise_completions")
+}
+
+model LearningEvent {
+  id                 String   @id
+  eventType          String   @map("event_type")
+  dedupKey           String   @unique @map("dedup_key")
+  actorId            String   @map("actor_id")
+  guideId            String?  @map("guide_id")
+  topicId            String?  @map("topic_id")
+  exerciseContentId  String   @map("exercise_content_id")
+  exerciseRevisionId String   @map("exercise_revision_id")
+  attemptId          String?  @map("attempt_id")
+  isCorrect          Boolean? @map("is_correct")
+  occurredAt         DateTime @default(now()) @map("occurred_at") @db.Timestamptz(3)
+
+  actor            Actor            @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  guide            Content?         @relation("LearningEventGuide", fields: [guideId], references: [id], onDelete: Restrict)
+  topic            Topic?           @relation(fields: [topicId], references: [id], onDelete: Restrict)
+  exerciseContent  Content          @relation("LearningEventExercise", fields: [exerciseContentId], references: [id], onDelete: Restrict)
+  exerciseRevision ExerciseRevision @relation(fields: [exerciseRevisionId], references: [revisionId], onDelete: Restrict)
+  attempt          Attempt?         @relation(fields: [attemptId], references: [id], onDelete: Restrict)
+
+  @@index([eventType, occurredAt(sort: Desc)])
+  @@index([actorId, occurredAt(sort: Desc)])
+  @@map("learning_events")
+}
+
+model Favorite {
+  id        String   @id
+  userId    String   @map("user_id")
+  guideId   String   @map("guide_id")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user  User    @relation(fields: [userId], references: [id], onDelete: Restrict)
+  guide Content @relation("FavoriteGuide", fields: [guideId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, guideId])
+  @@index([userId])
+  @@map("favorites")
+}
+
+model UserProgress {
+  id                     String         @id
+  actorId                String         @map("actor_id")
+  guideId                String         @map("guide_id")
+  lastExerciseRevisionId String?        @map("last_exercise_revision_id")
+  completedCount         Int            @default(0) @map("completed_count")
+  totalCount             Int            @default(0) @map("total_count")
+  status                 ProgressStatus @default(NOT_STARTED)
+  updatedAt              DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  actor                Actor             @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  guide                Content           @relation("ProgressGuide", fields: [guideId], references: [id], onDelete: Restrict)
+  lastExerciseRevision ExerciseRevision? @relation(fields: [lastExerciseRevisionId], references: [revisionId], onDelete: Restrict)
+
+  @@unique([actorId, guideId])
+  @@index([actorId, status])
+  @@map("user_progress")
+}
+
+// ============================================================================
+// Comunidade (Comment, Report)
+// ============================================================================
+
+model Comment {
+  id           String        @id
+  contentId    String        @map("content_id")
+  authorUserId String        @map("author_user_id")
+  parentId     String?       @map("parent_id")
+  body         String
+  status       CommentStatus @default(VISIBLE)
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  content Content   @relation(fields: [contentId], references: [id], onDelete: Restrict)
+  author  User      @relation(fields: [authorUserId], references: [id], onDelete: Restrict)
+  parent  Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Restrict)
+  replies Comment[] @relation("CommentReplies")
+  reports Report[]
+
+  @@index([contentId, status, createdAt(sort: Desc)])
+  @@index([authorUserId])
+  @@map("comments")
+}
+
+model Report {
+  id             String       @id
+  commentId      String       @map("comment_id")
+  reporterUserId String       @map("reporter_user_id")
+  reason         String
+  status         ReportStatus @default(OPEN)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  resolvedAt     DateTime?    @map("resolved_at") @db.Timestamptz(3)
+
+  comment  Comment @relation(fields: [commentId], references: [id], onDelete: Restrict)
+  reporter User    @relation(fields: [reporterUserId], references: [id], onDelete: Restrict)
+
+  @@unique([commentId, reporterUserId])
+  @@index([status, createdAt(sort: Desc)])
+  @@map("reports")
+}
+
+// ============================================================================
+// Fluxo Editorial, Histórico de Transições, Outbox Durável e Projeção de Busca
+// ============================================================================
+
+model EditorialTransition {
+  id             String                  @id
+  contentId      String                  @map("content_id")
+  revisionId     String                  @map("revision_id")
+  revisionNumber Int                     @map("revision_number")
+  fromState      EditorialRevisionState? @map("from_state")
+  toState        EditorialRevisionState  @map("to_state")
+  action         String
+  actorUserId    String                  @map("actor_user_id")
+  actorName      String                  @map("actor_name")
+  comment        String?
+  createdAt      DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  content  Content         @relation(fields: [contentId], references: [id], onDelete: Restrict)
+  revision ContentRevision @relation(fields: [revisionId], references: [id], onDelete: Restrict)
+  actor    User            @relation("EditorialTransitionActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([contentId, createdAt(sort: Desc)])
+  @@index([revisionId])
+  @@map("editorial_transitions")
+}
+
+model EditorialEvent {
+  id             String               @id
+  eventType      EditorialEventType   @map("event_type")
+  contentId      String               @map("content_id")
+  revisionId     String?              @map("revision_id")
+  revisionNumber Int                  @map("revision_number")
+  payloadJson    Json                 @default("{}") @map("payload_json")
+  status         EditorialEventStatus @default(PENDING)
+  attempts       Int                  @default(0)
+  lastError      String?              @map("last_error")
+  createdAt      DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  processedAt    DateTime?            @map("processed_at") @db.Timestamptz(3)
+
+  content    Content                  @relation(fields: [contentId], references: [id], onDelete: Restrict)
+  revision   ContentRevision?         @relation(fields: [revisionId], references: [id], onDelete: Restrict)
+  deliveries EditorialEventDelivery[]
+
+  @@index([status, createdAt(sort: Asc)])
+  @@index([contentId, createdAt(sort: Desc)])
+  @@map("editorial_events")
+}
+
+model EditorialEventDelivery {
+  id            String                  @id
+  eventId       String                  @map("event_id")
+  target        String
+  status        EditorialDeliveryStatus @default(PENDING)
+  attempts      Int                     @default(0)
+  executedCount Int                     @default(0) @map("executed_count")
+  lastError     String?                 @map("last_error")
+  completedAt   DateTime?               @map("completed_at") @db.Timestamptz(3)
+  updatedAt     DateTime                @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  event EditorialEvent @relation(fields: [eventId], references: [id], onDelete: Restrict)
+
+  @@unique([eventId, target])
+  @@index([status])
+  @@map("editorial_event_deliveries")
+}
+
+model SearchProjection {
+  contentId      String        @id @map("content_id")
+  kind           ContentKind
+  slug           String
+  topicSlug      String?       @map("topic_slug")
+  revisionId     String        @map("revision_id")
+  revisionNumber Int           @map("revision_number")
+  title          String
+  summary        String?
+  bodyText       String        @map("body_text")
+  status         ContentStatus
+  publishedAt    DateTime?     @map("published_at") @db.Timestamptz(3)
+  lastEventId    String?       @map("last_event_id")
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  content Content @relation(fields: [contentId], references: [id], onDelete: Restrict)
+
+  @@index([status, kind, publishedAt(sort: Desc)])
+  @@map("search_projections")
+}

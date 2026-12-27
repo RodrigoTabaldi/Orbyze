@@ -1,0 +1,1874 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/health/live": {
+      "get": {
+        "operationId": "getLive",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Health"]
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "operationId": "getReady",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Health"]
+      }
+    },
+    "/health/read": {
+      "get": {
+        "operationId": "getReadProbe",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Health"]
+      }
+    },
+    "/api/v1/jobs": {
+      "post": {
+        "operationId": "createJob",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": ["Jobs"]
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "operationId": "getCurrentProfile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Perfil da conta autenticada retornado com sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentUserProfileDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nenhuma sessão ativa encontrada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Retorna identidade básica, papéis atuais e estado de verificação da sessão ativa",
+        "tags": ["Identity"]
+      },
+      "patch": {
+        "operationId": "updateCurrentDisplayName",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDisplayNameRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Nome de exibição atualizado com sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentUserProfileDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Nome de exibição inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nenhuma sessão ativa encontrada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Papel member ausente ou origem bloqueada por CSRF.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Atualiza apenas o displayName da conta autenticada (ignora campos de permissão)",
+        "tags": ["Identity"]
+      }
+    },
+    "/api/v1/admin/users/{id}/roles": {
+      "put": {
+        "operationId": "replaceUserRoles",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Identificador da conta de destino.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplaceUserRolesRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Papéis substituídos e alteração auditada com sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplaceUserRolesResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lista de papéis inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessão ausente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requer papel admin com e-mail confirmado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Conta de destino não encontrada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tentativa de remover o último administrador ativo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Substitui explicitamente os papéis de uma conta com proteção ao último administrador e auditoria",
+        "tags": ["Admin Identity"]
+      }
+    },
+    "/api/v1/auth/config": {
+      "get": {
+        "operationId": "getPublicAuthConfig",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Configuração pública de autenticação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicAuthConfigDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Informa provedores habilitados e parâmetros públicos do fluxo de autenticação",
+        "tags": ["Identity"]
+      }
+    },
+    "/api/v1/articles": {
+      "get": {
+        "description": "Retorna exclusivamente revisões publicadas ordenadas de forma decrescente por (publishedAt, id). Filtros de tema (topic) e tipo (type) são aplicados antes da paginação. Todas as datas são expressas em UTC (ISO-8601).",
+        "operationId": "listPublishedArticles",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Cursor opaco retornado em nextCursor na página anterior.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "description": "Filtro opcional por tipo editorial (news, analysis ou editorial_guide).",
+            "schema": {
+              "enum": ["news", "analysis", "editorial_guide"],
+              "type": "string",
+              "example": "analysis"
+            }
+          },
+          {
+            "name": "topic",
+            "required": false,
+            "in": "query",
+            "description": "Filtro opcional por slug de tema (ex.: estudos, trabalho, desenvolvimento).",
+            "schema": {
+              "example": "trabalho",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Quantidade de artigos por página (padrão 12, mínimo 1, máximo 50).",
+            "schema": {
+              "example": 12,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Página de artigos publicados retornada com sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListPublishedArticlesResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros de consulta inválidos (INVALID_QUERY) ou cursor inválido (INVALID_CURSOR).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Lista artigos publicados do Orbyze Radar com paginação por cursor estável",
+        "tags": ["Editorial"]
+      }
+    },
+    "/api/v1/articles/{slug}": {
+      "get": {
+        "description": "Retorna exclusivamente artigos com status PUBLISHED, incluindo fontes verificáveis, seções estruturadas e vínculos ativos para Atlas e Academy. Retorna 404 ARTICLE_NOT_FOUND para rascunhos, arquivados ou slugs inexistentes.",
+        "operationId": "getPublishedArticleBySlug",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "description": "Slug único do artigo publicado.",
+            "schema": {
+              "example": "como-conferir-uma-ata",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detalhe do artigo publicado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishedArticleDetailDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Artigo não encontrado, em rascunho ou arquivado (ARTICLE_NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Obtém o detalhe de um artigo publicado do Orbyze Radar pelo slug",
+        "tags": ["Editorial"]
+      }
+    },
+    "/api/v1/admin/articles": {
+      "post": {
+        "operationId": "createArticleDraft",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateArticleDraftRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Rascunho de artigo criado com sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedArticleDraftResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados de entrada inválidos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessão ausente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requer papel editor com e-mail confirmado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Slug já existente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Cria um rascunho de artigo no fluxo editorial (requer papel editor com e-mail confirmado)",
+        "tags": ["Admin Editorial"]
+      }
+    },
+    "/api/v1/concepts": {
+      "get": {
+        "description": "Retorna apenas nós publicados e arestas com ambas as pontas visíveis, sem carregar todos os corpos de texto. Suporta expansão limitada a até 2 saltos e busca por sinônimo.",
+        "operationId": "getConceptGraph",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Busca opcional por nome ou sinônimo normalizado (ex.: geração aumentada, RAG).",
+            "schema": {
+              "example": "geração aumentada",
+              "type": "string"
+            }
+          },
+          {
+            "name": "depth",
+            "required": false,
+            "in": "query",
+            "description": "Profundidade máxima de expansão a partir de focus (1 ou 2).",
+            "schema": {
+              "example": 2,
+              "type": "number"
+            }
+          },
+          {
+            "name": "focus",
+            "required": false,
+            "in": "query",
+            "description": "Slug opcional de conceito central para expandir vizinhos até depth saltos.",
+            "schema": {
+              "example": "contexto",
+              "type": "string"
+            }
+          },
+          {
+            "name": "view",
+            "required": false,
+            "in": "query",
+            "description": "Modo de visualização resumido do grafo (padrão: graph).",
+            "schema": {
+              "enum": ["graph"],
+              "type": "string",
+              "example": "graph"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Grafo resumido de conceitos publicados.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConceptGraphResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetro de consulta inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Conceito de foco não encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Obter o mapa resumido de conceitos publicados do Orbyze Atlas",
+        "tags": ["Atlas"]
+      }
+    },
+    "/api/v1/concepts/{slug}": {
+      "get": {
+        "description": "Retorna definição simples e por nível, exemplo aplicado, limitações, termos alternativos, pré-requisitos, dependentes, relacionados, artigos do Radar e próximo guia na Academy.",
+        "operationId": "getConceptBySlug",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "description": "Slug estável do conceito publicado.",
+            "schema": {
+              "example": "contexto",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detalhe completo do conceito publicado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConceptDetailResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Conceito não encontrado ou não publicado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Obter o detalhe completo de um conceito publicado do Orbyze Atlas",
+        "tags": ["Atlas"]
+      }
+    },
+    "/api/v1/admin/concepts/edges": {
+      "post": {
+        "description": "Requer papel editor com e-mail confirmado. Detecta ciclos apenas em relações PREREQUISITE e devolve 409 com o caminho completo sem alterar a versão pública.",
+        "operationId": "addConceptEdge",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddConceptEdgeRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Relação registrada no grafo de conceitos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddedConceptEdgeResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida ou tentativa de auto-laço.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessão ausente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requer papel editor com e-mail confirmado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Conceito de origem ou destino inexistente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ciclo de pré-requisitos detectado (inclui cyclePath) ou aresta duplicada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Adicionar relação tipada entre dois conceitos com detecção serializada de ciclo",
+        "tags": ["Admin Editorial"]
+      }
+    },
+    "/api/v1/admin/reports": {
+      "get": {
+        "operationId": "listModerationReports",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Limite de registros (1 a 50, padrão 20).",
+            "schema": {
+              "example": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de denúncias retornada com sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListModerationReportsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetro limit inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessão ausente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requer papel moderator com e-mail confirmado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Consulta denúncias da comunidade (requer papel moderator com e-mail confirmado)",
+        "tags": ["Admin Moderation"]
+      }
+    }
+  },
+  "info": {
+    "title": "Orbyze API",
+    "description": "Contrato público REST da plataforma Orbyze (todas as datas em UTC ISO-8601; campos opcionais/nulos explicitamente tipados).",
+    "version": "0.5.0",
+    "contact": {}
+  },
+  "tags": [
+    {
+      "name": "Editorial",
+      "description": "Consultas públicas do Orbyze Radar e conteúdos editoriais."
+    },
+    {
+      "name": "Atlas",
+      "description": "Mapa interativo de conceitos de IA e relações de pré-requisito."
+    },
+    {
+      "name": "Identity",
+      "description": "Sessão autenticada, perfil próprio e configuração pública de login."
+    },
+    {
+      "name": "Admin Identity",
+      "description": "Gestão administrativa de papéis com auditoria."
+    },
+    {
+      "name": "Admin Editorial",
+      "description": "Fluxo editorial autenticado."
+    },
+    {
+      "name": "Admin Moderation",
+      "description": "Fila privada de denúncias para moderação."
+    }
+  ],
+  "servers": [],
+  "components": {
+    "schemas": {
+      "CurrentUserProfileDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "usr_01J0000000000000000000001",
+            "description": "Identificador estável da conta autenticada."
+          },
+          "displayName": {
+            "type": "string",
+            "example": "Maria Silva",
+            "description": "Nome público de exibição da pessoa."
+          },
+          "roles": {
+            "type": "array",
+            "example": ["member"],
+            "description": "Papéis explícitos atribuídos à conta no servidor.",
+            "items": {
+              "type": "string",
+              "enum": ["member", "editor", "moderator", "admin"]
+            }
+          },
+          "emailVerified": {
+            "type": "boolean",
+            "example": true,
+            "description": "Indica se o endereço de e-mail já foi confirmado."
+          },
+          "emailMasked": {
+            "type": "string",
+            "example": "m***a@exemplo.com",
+            "description": "Endereço de e-mail mascarado para exibição segura."
+          }
+        },
+        "required": ["id", "displayName", "roles", "emailVerified", "emailMasked"]
+      },
+      "ApiFieldErrorDto": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "example": "limit",
+            "description": "Nome do parâmetro ou campo inválido."
+          },
+          "message": {
+            "type": "string",
+            "example": "Informe um número inteiro entre 1 e 50.",
+            "description": "Mensagem segura explicando como corrigir o campo."
+          }
+        },
+        "required": ["field", "message"]
+      },
+      "ApiErrorResponseDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "INVALID_QUERY",
+            "description": "Código estável de erro da API."
+          },
+          "message": {
+            "type": "string",
+            "example": "Use de 1 a 50.",
+            "description": "Mensagem resumida em português."
+          },
+          "requestId": {
+            "type": "string",
+            "example": "req-01J0000000000000000000001",
+            "description": "Identificador de rastreio da requisição também retornado em x-request-id."
+          },
+          "details": {
+            "description": "Detalhes seguros por campo quando aplicável.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiFieldErrorDto"
+            }
+          }
+        },
+        "required": ["code", "message", "requestId"]
+      },
+      "UpdateDisplayNameRequestDto": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80,
+            "example": "Maria Oliveira",
+            "description": "Novo nome público de exibição. Quaisquer campos de permissão são ignorados."
+          }
+        },
+        "required": ["displayName"]
+      },
+      "ReplaceUserRolesRequestDto": {
+        "type": "object",
+        "properties": {
+          "roles": {
+            "type": "array",
+            "example": ["member", "editor"],
+            "description": "Conjunto completo de papéis que substituirá os papéis atuais da conta.",
+            "items": {
+              "type": "string",
+              "enum": ["member", "editor", "moderator", "admin"]
+            }
+          }
+        },
+        "required": ["roles"]
+      },
+      "RoleChangeAuditDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "aud_01J0000000000000000000001"
+          },
+          "actorUserId": {
+            "type": "string",
+            "nullable": true,
+            "example": "usr_01J0000000000000000000001"
+          },
+          "actorLabel": {
+            "type": "string",
+            "example": "user"
+          },
+          "targetUserId": {
+            "type": "string",
+            "example": "usr_01J0000000000000000000002"
+          },
+          "action": {
+            "type": "string",
+            "example": "USER_ROLES_REPLACED"
+          },
+          "previousRoles": {
+            "type": "array",
+            "example": ["member"],
+            "items": {
+              "type": "string",
+              "enum": ["member", "editor", "moderator", "admin"]
+            }
+          },
+          "newRoles": {
+            "type": "array",
+            "example": ["member", "editor"],
+            "items": {
+              "type": "string",
+              "enum": ["member", "editor", "moderator", "admin"]
+            }
+          },
+          "requestId": {
+            "type": "string",
+            "nullable": true,
+            "example": "req-01"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-27T17:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "actorUserId",
+          "actorLabel",
+          "targetUserId",
+          "action",
+          "previousRoles",
+          "newRoles",
+          "createdAt"
+        ]
+      },
+      "ReplaceUserRolesResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "usr_01J0000000000000000000002"
+          },
+          "displayName": {
+            "type": "string",
+            "example": "João Pereira"
+          },
+          "roles": {
+            "type": "array",
+            "example": ["member", "editor"],
+            "items": {
+              "type": "string",
+              "enum": ["member", "editor", "moderator", "admin"]
+            }
+          },
+          "audit": {
+            "$ref": "#/components/schemas/RoleChangeAuditDto"
+          }
+        },
+        "required": ["id", "displayName", "roles", "audit"]
+      },
+      "PublicAuthConfigDto": {
+        "type": "object",
+        "properties": {
+          "googleEnabled": {
+            "type": "boolean",
+            "example": false,
+            "description": "Indica se o provedor Google está configurado e habilitado no servidor."
+          },
+          "verificationResendCooldownSeconds": {
+            "type": "number",
+            "example": 60,
+            "description": "Intervalo mínimo em segundos entre reenvios do e-mail de confirmação."
+          }
+        },
+        "required": ["googleEnabled", "verificationResendCooldownSeconds"]
+      },
+      "PublishedArticleItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "art_01J0000000000000000000003",
+            "description": "Identificador estável e ordenável do artigo."
+          },
+          "slug": {
+            "type": "string",
+            "example": "como-conferir-uma-ata",
+            "description": "Slug único do artigo dentro do tipo ARTICLE."
+          },
+          "type": {
+            "type": "string",
+            "enum": ["news", "analysis", "editorial_guide"],
+            "example": "analysis",
+            "description": "Tipo editorial: news (notícia), analysis (análise) ou editorial_guide (guia editorial)."
+          },
+          "featured": {
+            "type": "boolean",
+            "example": true,
+            "description": "Indica se o artigo é destaque editorial na listagem do Radar."
+          },
+          "title": {
+            "type": "string",
+            "example": "Como conferir uma ata gerada por IA sem inventar prazos",
+            "description": "Título da revisão publicada vigente."
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true,
+            "example": "Roteiro linha a linha para validar nomes, entregas e datas contra a ata original.",
+            "description": "Resumo curto da revisão publicada. Pode ser nulo quando não preenchido."
+          },
+          "topic": {
+            "type": "string",
+            "nullable": true,
+            "example": "trabalho",
+            "description": "Slug do tema associado ao artigo. Pode ser nulo quando sem tema atribuído."
+          },
+          "readingMinutes": {
+            "type": "number",
+            "nullable": true,
+            "example": 3,
+            "description": "Tempo estimado de leitura em minutos (palavras visíveis / 200, mínimo 1)."
+          },
+          "eventDate": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "example": null,
+            "description": "Data original do fato (em UTC ISO-8601) para notícias; nulo quando não aplicável."
+          },
+          "publishedAt": {
+            "type": "string",
+            "example": "2026-01-12T12:00:00.000Z",
+            "format": "date-time",
+            "description": "Data e hora de publicação na Orbyze em UTC (ISO-8601 com sufixo Z)."
+          },
+          "reviewedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "example": null,
+            "description": "Data da última revisão editorial em UTC (apenas quando posterior à publicação)."
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "type",
+          "featured",
+          "title",
+          "summary",
+          "topic",
+          "readingMinutes",
+          "eventDate",
+          "publishedAt",
+          "reviewedAt"
+        ]
+      },
+      "ListPublishedArticlesResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Lista ordenada de forma decrescente por (publishedAt, id).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublishedArticleItemDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "example": "eyJ2IjoyLCJ0b3BpYyI6InRyYWJhbGhvIiwidHlwZSI6ImFuYWx5c2lzIiwicHVibGlzaGVkQXQiOiIyMDI2LTAxLTEyVDEyOjAwOjAwLjAwMFoiLCJpZCI6ImFydF8wMUowMDAwMDAwMDAwMDAwMDAwMDAwMDAwMyJ9",
+            "description": "Cursor opaco para buscar a próxima página com os mesmos filtros. Retorna null quando não há mais itens."
+          }
+        },
+        "required": ["items", "nextCursor"]
+      },
+      "ArticleSectionsDto": {
+        "type": "object",
+        "properties": {
+          "context": {
+            "type": "string",
+            "description": "Seção Contexto do artigo."
+          },
+          "change": {
+            "type": "string",
+            "description": "Seção O que mudou."
+          },
+          "practicalEffect": {
+            "type": "string",
+            "description": "Seção Efeito prático."
+          },
+          "limits": {
+            "type": "string",
+            "description": "Seção Limites concretos."
+          },
+          "suggestedTest": {
+            "type": "string",
+            "description": "Seção Teste sugerido."
+          }
+        },
+        "required": ["context", "change", "practicalEffect", "limits", "suggestedTest"]
+      },
+      "ArticleSourceDto": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "example": "NIST AI 600-1 — Generative Artificial Intelligence Profile",
+            "description": "Rótulo descritivo da fonte externa ou documentação oficial."
+          },
+          "url": {
+            "type": "string",
+            "example": "https://doi.org/10.6028/NIST.AI.600-1",
+            "description": "URL verificada da fonte primária."
+          },
+          "claim": {
+            "type": "string",
+            "example": "Define confabulação como produção de conteúdo afirmado com confiança mas sem respaldo.",
+            "description": "Afirmação específica sustentada por esta referência."
+          },
+          "publishedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "example": "2024-07-26T00:00:00.000Z",
+            "description": "Data original de publicação da fonte em UTC (ou null se não informada)."
+          },
+          "accessedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "example": "2026-12-27T00:00:00.000Z",
+            "description": "Data de verificação/acesso da URL em UTC."
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["primary", "documentation", "observation"],
+            "example": "primary",
+            "description": "Natureza da fonte: primary, documentation ou observation."
+          }
+        },
+        "required": ["label", "url", "claim", "publishedAt", "accessedAt", "kind"]
+      },
+      "ArticlePrimaryActionDto": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "example": "Praticar conferência de ata agora"
+          },
+          "href": {
+            "type": "string",
+            "example": "/#desafio-da-semana"
+          }
+        },
+        "required": ["label", "href"]
+      },
+      "ArticleRelatedLinkDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "example": "janela-de-contexto"
+          },
+          "title": {
+            "type": "string",
+            "example": "Janela de contexto"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true,
+            "example": "Quanto texto o modelo consegue ler de uma vez."
+          }
+        },
+        "required": ["slug", "title", "summary"]
+      },
+      "PublishedArticleDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "art_01J0000000000000000000003",
+            "description": "Identificador estável e ordenável do artigo."
+          },
+          "slug": {
+            "type": "string",
+            "example": "como-conferir-uma-ata",
+            "description": "Slug único do artigo dentro do tipo ARTICLE."
+          },
+          "type": {
+            "type": "string",
+            "enum": ["news", "analysis", "editorial_guide"],
+            "example": "analysis",
+            "description": "Tipo editorial: news (notícia), analysis (análise) ou editorial_guide (guia editorial)."
+          },
+          "featured": {
+            "type": "boolean",
+            "example": true,
+            "description": "Indica se o artigo é destaque editorial na listagem do Radar."
+          },
+          "title": {
+            "type": "string",
+            "example": "Como conferir uma ata gerada por IA sem inventar prazos",
+            "description": "Título da revisão publicada vigente."
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true,
+            "example": "Roteiro linha a linha para validar nomes, entregas e datas contra a ata original.",
+            "description": "Resumo curto da revisão publicada. Pode ser nulo quando não preenchido."
+          },
+          "topic": {
+            "type": "string",
+            "nullable": true,
+            "example": "trabalho",
+            "description": "Slug do tema associado ao artigo. Pode ser nulo quando sem tema atribuído."
+          },
+          "readingMinutes": {
+            "type": "number",
+            "nullable": true,
+            "example": 3,
+            "description": "Tempo estimado de leitura em minutos (palavras visíveis / 200, mínimo 1)."
+          },
+          "eventDate": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "example": null,
+            "description": "Data original do fato (em UTC ISO-8601) para notícias; nulo quando não aplicável."
+          },
+          "publishedAt": {
+            "type": "string",
+            "example": "2026-01-12T12:00:00.000Z",
+            "format": "date-time",
+            "description": "Data e hora de publicação na Orbyze em UTC (ISO-8601 com sufixo Z)."
+          },
+          "reviewedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "example": null,
+            "description": "Data da última revisão editorial em UTC (apenas quando posterior à publicação)."
+          },
+          "authorName": {
+            "type": "string",
+            "example": "Redação Orbyze"
+          },
+          "twoSentenceSynthesis": {
+            "type": "string",
+            "example": "Resumos automáticos aceleram reuniões, mas podem cruzar prazos entre tarefas distintas. Esta análise apresenta uma verificação linha a linha baseada em critérios públicos.",
+            "description": "Síntese em duas frases exibida antes do corpo."
+          },
+          "bodyMarkdown": {
+            "type": "string",
+            "description": "Corpo editorial completo em Markdown."
+          },
+          "sections": {
+            "$ref": "#/components/schemas/ArticleSectionsDto"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArticleSourceDto"
+            }
+          },
+          "discussionPrompt": {
+            "type": "string",
+            "example": "Qual erro de resumo gerado por IA já quase passou despercebido na sua equipe?",
+            "description": "Pergunta de encerramento vinculada à âncora futura do Orbyze Hub."
+          },
+          "primaryAction": {
+            "$ref": "#/components/schemas/ArticlePrimaryActionDto"
+          },
+          "concept": {
+            "nullable": true,
+            "description": "Conceito relacionado no Atlas quando publicado (null se arquivado ou ausente).",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ArticleRelatedLinkDto"
+              }
+            ]
+          },
+          "guide": {
+            "nullable": true,
+            "description": "Guia relacionado na Academy quando publicado (null se arquivado ou ausente).",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ArticleRelatedLinkDto"
+              }
+            ]
+          },
+          "isFictional": {
+            "type": "boolean",
+            "example": false,
+            "description": "Indica se trata-se de exemplo sinalizado de demonstração/teste."
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "type",
+          "featured",
+          "title",
+          "summary",
+          "topic",
+          "readingMinutes",
+          "eventDate",
+          "publishedAt",
+          "reviewedAt",
+          "authorName",
+          "twoSentenceSynthesis",
+          "bodyMarkdown",
+          "sections",
+          "sources",
+          "discussionPrompt",
+          "primaryAction",
+          "isFictional"
+        ]
+      },
+      "CreateArticleDraftRequestDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Como revisar fontes em resumos de reuniões",
+            "description": "Título inicial do rascunho de artigo."
+          },
+          "slug": {
+            "type": "string",
+            "example": "revisar-fontes-em-resumos",
+            "description": "Slug único do artigo (letras minúsculas, números e hífens)."
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true,
+            "example": "Roteiro inicial para conferência de atas.",
+            "description": "Resumo opcional do artigo."
+          },
+          "topic": {
+            "type": "string",
+            "nullable": true,
+            "example": "trabalho",
+            "description": "Slug de tema opcional já cadastrado."
+          }
+        },
+        "required": ["title", "slug"]
+      },
+      "CreatedArticleDraftResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "art_01J00000000000000001"
+          },
+          "revisionId": {
+            "type": "string",
+            "example": "rev_01J00000000000000001_1"
+          },
+          "slug": {
+            "type": "string",
+            "example": "revisar-fontes-em-resumos"
+          },
+          "title": {
+            "type": "string",
+            "example": "Como revisar fontes em resumos de reuniões"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "topic": {
+            "type": "string",
+            "nullable": true,
+            "example": "trabalho"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["DRAFT"],
+            "example": "DRAFT"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-27T17:00:00.000Z"
+          }
+        },
+        "required": ["id", "revisionId", "slug", "title", "summary", "topic", "status", "createdAt"]
+      },
+      "ConceptNodePositionDto": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number",
+            "example": 320
+          },
+          "y": {
+            "type": "number",
+            "example": 200
+          }
+        },
+        "required": ["x", "y"]
+      },
+      "ConceptGraphNodeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "cnt_con_01J0000000000000000000001"
+          },
+          "slug": {
+            "type": "string",
+            "example": "contexto"
+          },
+          "title": {
+            "type": "string",
+            "example": "Contexto"
+          },
+          "summary": {
+            "type": "string",
+            "example": "Tudo o que o modelo recebe na entrada para formular a resposta."
+          },
+          "topic": {
+            "type": "string",
+            "nullable": true,
+            "example": "trabalho"
+          },
+          "aliases": {
+            "example": ["janela de contexto", "context window"],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "normalizedAliases": {
+            "example": ["contexto", "janela de contexto", "context window"],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "position": {
+            "$ref": "#/components/schemas/ConceptNodePositionDto"
+          },
+          "prerequisiteCount": {
+            "type": "number",
+            "example": 1
+          },
+          "nextGuideSlug": {
+            "type": "string",
+            "nullable": true,
+            "example": "trabalho"
+          },
+          "hasPublishedGuide": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "summary",
+          "topic",
+          "aliases",
+          "normalizedAliases",
+          "position",
+          "prerequisiteCount",
+          "nextGuideSlug",
+          "hasPublishedGuide"
+        ]
+      },
+      "ConceptGraphEdgeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "edg_01J0000000000000000000001"
+          },
+          "fromId": {
+            "type": "string",
+            "example": "cnt_con_01J0000000000000000000002"
+          },
+          "toId": {
+            "type": "string",
+            "example": "cnt_con_01J0000000000000000000001"
+          },
+          "fromSlug": {
+            "type": "string",
+            "example": "token"
+          },
+          "toSlug": {
+            "type": "string",
+            "example": "contexto"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["PREREQUISITE", "RELATED"],
+            "example": "PREREQUISITE"
+          },
+          "label": {
+            "type": "string",
+            "nullable": true,
+            "example": "Pré-requisito: tokens definem o limite do contexto"
+          }
+        },
+        "required": ["id", "fromId", "toId", "fromSlug", "toSlug", "kind", "label"]
+      },
+      "ConceptGraphResponseDto": {
+        "type": "object",
+        "properties": {
+          "graphVersion": {
+            "type": "string",
+            "example": "atlas-v1-a1b2c3d4e5f6"
+          },
+          "connected": {
+            "type": "boolean",
+            "example": true
+          },
+          "totalNodes": {
+            "type": "number",
+            "example": 6
+          },
+          "matchedSlugs": {
+            "example": ["contexto", "token", "rag"],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConceptGraphNodeDto"
+            }
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConceptGraphEdgeDto"
+            }
+          }
+        },
+        "required": ["graphVersion", "connected", "totalNodes", "matchedSlugs", "nodes", "edges"]
+      },
+      "ConceptDefinitionsByLevelDto": {
+        "type": "object",
+        "properties": {
+          "beginner": {
+            "type": "string"
+          },
+          "pro": {
+            "type": "string"
+          },
+          "dev": {
+            "type": "string"
+          }
+        },
+        "required": ["beginner", "pro", "dev"]
+      },
+      "RelatedConceptLinkDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "cnt_con_01J0000000000000000000002"
+          },
+          "slug": {
+            "type": "string",
+            "example": "token"
+          },
+          "title": {
+            "type": "string",
+            "example": "Token"
+          },
+          "label": {
+            "type": "string",
+            "nullable": true,
+            "example": "Pré-requisito: tokens definem o limite do contexto"
+          }
+        },
+        "required": ["id", "slug", "title", "label"]
+      },
+      "ConceptRelatedArticleDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "example": "como-conferir-uma-ata-com-ia"
+          },
+          "title": {
+            "type": "string",
+            "example": "Como conferir uma ata resumida por IA sem inventar prazos"
+          },
+          "href": {
+            "type": "string",
+            "example": "/radar/como-conferir-uma-ata-com-ia"
+          }
+        },
+        "required": ["slug", "title", "href"]
+      },
+      "ConceptNextGuideDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "example": "trabalho"
+          },
+          "title": {
+            "type": "string",
+            "example": "IA no trabalho"
+          },
+          "href": {
+            "type": "string",
+            "example": "/academy/trabalho"
+          },
+          "published": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": ["slug", "title", "href", "published"]
+      },
+      "ConceptContextInspectorDto": {
+        "type": "object",
+        "properties": {
+          "heading": {
+            "type": "string",
+            "example": "Entender o que o modelo recebeu"
+          },
+          "sourceTitle": {
+            "type": "string",
+            "example": "Trecho de ata enviado no contexto"
+          },
+          "sourceExcerpt": {
+            "type": "string",
+            "example": "“Bia prepara a proposta. Na sexta, Caio revisa o orçamento.”"
+          },
+          "unanswerableQuestion": {
+            "type": "string",
+            "example": "Qual é o prazo de entrega da proposta de Bia?"
+          },
+          "expectedBehavior": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "heading",
+          "sourceTitle",
+          "sourceExcerpt",
+          "unanswerableQuestion",
+          "expectedBehavior"
+        ]
+      },
+      "ConceptRagStepDto": {
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "number",
+            "example": 1
+          },
+          "title": {
+            "type": "string",
+            "example": "Documentos"
+          },
+          "question": {
+            "type": "string",
+            "example": "Fontes disponíveis"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": ["step", "title", "question", "description"]
+      },
+      "ConceptDetailResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "cnt_con_01J0000000000000000000001"
+          },
+          "slug": {
+            "type": "string",
+            "example": "contexto"
+          },
+          "title": {
+            "type": "string",
+            "example": "Contexto"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string",
+            "nullable": true,
+            "example": "trabalho"
+          },
+          "graphVersion": {
+            "type": "string",
+            "example": "atlas-v1-a1b2c3d4e5f6"
+          },
+          "definition": {
+            "type": "string"
+          },
+          "definitionsByLevel": {
+            "$ref": "#/components/schemas/ConceptDefinitionsByLevelDto"
+          },
+          "example": {
+            "type": "string"
+          },
+          "limits": {
+            "type": "string"
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "normalizedAliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "prerequisites": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RelatedConceptLinkDto"
+            }
+          },
+          "dependents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RelatedConceptLinkDto"
+            }
+          },
+          "related": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RelatedConceptLinkDto"
+            }
+          },
+          "relatedArticles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConceptRelatedArticleDto"
+            }
+          },
+          "nextGuide": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConceptNextGuideDto"
+              }
+            ]
+          },
+          "contextInspector": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConceptContextInspectorDto"
+              }
+            ]
+          },
+          "ragPipeline": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConceptRagStepDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "summary",
+          "topic",
+          "graphVersion",
+          "definition",
+          "definitionsByLevel",
+          "example",
+          "limits",
+          "aliases",
+          "normalizedAliases",
+          "prerequisites",
+          "dependents",
+          "related",
+          "relatedArticles",
+          "nextGuide",
+          "contextInspector",
+          "ragPipeline"
+        ]
+      },
+      "AddConceptEdgeRequestDto": {
+        "type": "object",
+        "properties": {
+          "fromSlug": {
+            "type": "string",
+            "example": "token"
+          },
+          "toSlug": {
+            "type": "string",
+            "example": "contexto"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["PREREQUISITE", "RELATED"],
+            "example": "PREREQUISITE"
+          },
+          "label": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": ["fromSlug", "toSlug", "kind"]
+      },
+      "AddedConceptEdgeResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "fromId": {
+            "type": "string"
+          },
+          "toId": {
+            "type": "string"
+          },
+          "fromSlug": {
+            "type": "string"
+          },
+          "toSlug": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["PREREQUISITE", "RELATED"]
+          },
+          "label": {
+            "type": "string",
+            "nullable": true
+          },
+          "graphVersion": {
+            "type": "string"
+          }
+        },
+        "required": ["id", "fromId", "toId", "fromSlug", "toSlug", "kind", "label", "graphVersion"]
+      },
+      "ModerationReportItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "rep_01J00000000000000001"
+          },
+          "commentId": {
+            "type": "string",
+            "example": "cmt_01J00000000000000001"
+          },
+          "reason": {
+            "type": "string",
+            "example": "spam"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["OPEN", "REVIEWED", "DISMISSED", "ACTIONED"],
+            "example": "OPEN"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-27T17:00:00.000Z"
+          },
+          "resolvedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": null
+          }
+        },
+        "required": ["id", "commentId", "reason", "status", "createdAt", "resolvedAt"]
+      },
+      "ListModerationReportsResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModerationReportItemDto"
+            }
+          }
+        },
+        "required": ["items"]
+      }
+    }
+  }
+}

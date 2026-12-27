@@ -1,0 +1,28 @@
+{
+  "name": "@orbyze/worker",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "check:worker": "tsx src/check.ts",
+    "start": "node dist/run.js",
+    "dev": "tsx src/run.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@orbyze/contracts": "workspace:*",
+    "bullmq": "6.9.3",
+    "ioredis": "6.2.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@orbyze/config": "workspace:*",
+    "@types/node": "26.6.12",
+    "eslint": "9.39.5",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

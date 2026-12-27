@@ -1,0 +1,7 @@
+const baseConfig = require('./jest.config.cjs');
+
+/** @type {import('jest').Config} */
+module.exports = {
+  ...baseConfig,
+  testMatch: ['<rootDir>/test/**/*.db-spec.ts'],
+};

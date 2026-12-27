@@ -1,0 +1,124 @@
+@import 'tailwindcss';
+
+/*
+ * Orbyze Design System Tokens (Identidade Visual 1.0 + Prompt 06)
+ * Escala de espaçamento: 4, 8, 12, 16, 24, 32, 48 px
+ * Grade: 12 colunas >= 1024px, largura máxima 1200px, margem mínima 16px no celular
+ * Contraste: Preto #000000 sobre Branco #FFFFFF (21:1), Cinza #595959 sobre Branco (7:1),
+ *            Branco #FFFFFF sobre Grafite #242424 (15.5:1)
+ */
+@theme {
+  --color-orbyze-black: #000000;
+  --color-orbyze-ink: #111111;
+  --color-orbyze-graphite: #242424;
+  --color-orbyze-gray: #595959;
+  --color-orbyze-muted: #737373;
+  --color-orbyze-mist: #f2f2f2;
+  --color-orbyze-white: #ffffff;
+  --color-orbyze-border: #d9d9d9;
+  --color-orbyze-border-strong: #000000;
+  --color-orbyze-accent: #111111;
+
+  --font-sans: 'Liberation Sans', Arial, Helvetica, sans-serif;
+  --font-mono: 'Source Code Pro', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --spacing-1: 0.25rem; /* 4px */
+  --spacing-2: 0.5rem; /* 8px */
+  --spacing-3: 0.75rem; /* 12px */
+  --spacing-4: 1rem; /* 16px */
+  --spacing-6: 1.5rem; /* 24px */
+  --spacing-8: 2rem; /* 32px */
+  --spacing-12: 3rem; /* 48px */
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-pill: 9999px;
+}
+
+:root {
+  --orbyze-black: #000000;
+  --orbyze-ink: #111111;
+  --orbyze-graphite: #242424;
+  --orbyze-gray: #595959;
+  --orbyze-mist: #f2f2f2;
+  --orbyze-white: #ffffff;
+  --orbyze-border: #d9d9d9;
+  --orbyze-focus-light: #000000;
+  --orbyze-focus-dark: #ffffff;
+  --orbyze-motion-fast: 140ms;
+  --orbyze-motion-base: 220ms;
+  --orbyze-ease: cubic-bezier(0.2, 0, 0, 1);
+  --font-sans: 'Liberation Sans', Arial, Helvetica, sans-serif;
+  --font-mono: 'Source Code Pro', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 100%;
+  overflow-x: clip;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--orbyze-white);
+  color: var(--orbyze-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+/* Tipografia editorial da Orbyze */
+.font-mono-label {
+  font-family: var(--font-mono);
+}
+
+.orbyze-prose {
+  max-width: 70ch;
+  font-size: 1rem;
+  line-height: 1.5625; /* 16 / 25 no celular */
+}
+
+@media (min-width: 640px) {
+  .orbyze-prose {
+    font-size: 1.125rem;
+    line-height: 1.5556; /* 18 / 28 em telas amplas */
+  }
+}
+
+/* Contraste e foco visível nos dois temas (claro e superfície escura) */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--orbyze-focus-light);
+  outline-offset: 3px;
+}
+
+[data-contrast='dark']
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
+.orbyze-surface-dark :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--orbyze-focus-dark);
+  outline-offset: 3px;
+}
+
+/* Respeito estrito à preferência por movimento reduzido */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --orbyze-motion-fast: 0ms;
+    --orbyze-motion-base: 0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

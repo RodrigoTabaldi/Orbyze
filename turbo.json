@@ -1,0 +1,33 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "globalDependencies": [".node-version", "pnpm-workspace.yaml"],
+  "globalPassThroughEnv": [
+    "API_INTERNAL_URL",
+    "AI_SERVICE_URL",
+    "PORT",
+    "WEB_PORT",
+    "API_PORT",
+    "AI_PORT",
+    "ORBYZE_SHOW_DEV_DIAGNOSTICS"
+  ],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "env": ["NEXT_PUBLIC_APP_URL", "NEXT_PUBLIC_API_URL"],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
+    },
+    "lint": {
+      "dependsOn": ["^build"]
+    },
+    "typecheck": {
+      "dependsOn": ["^build"]
+    },
+    "test": {
+      "dependsOn": ["^build"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    }
+  }
+}

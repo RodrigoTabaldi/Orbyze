@@ -1,0 +1,17 @@
+node_modules
+dist
+.next
+.turbo
+.venv
+.logs
+coverage
+pnpm-lock.yaml
+services/ai/uv.lock
+apps/web/next-env.d.ts
+apps/web/AGENTS.md
+CONTEXTO.md
+PROJETO.md
+prompts/
+docs/*.pdf
+marca/*.svg
+apps/web/public/brand/*.svg
