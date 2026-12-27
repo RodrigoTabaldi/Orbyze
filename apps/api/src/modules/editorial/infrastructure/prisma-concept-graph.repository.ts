@@ -289,7 +289,10 @@ export class PrismaConceptGraphRepository implements ConceptGraphReader, Concept
           id: newId,
           fromId: validation.normalizedFromId,
           toId: validation.normalizedToId,
-          kind: command.kind === 'PREREQUISITE' ? ConceptEdgeKind.PREREQUISITE : ConceptEdgeKind.RELATED,
+          kind:
+            command.kind === 'PREREQUISITE'
+              ? ConceptEdgeKind.PREREQUISITE
+              : ConceptEdgeKind.RELATED,
           label: command.label ?? null,
         },
       });

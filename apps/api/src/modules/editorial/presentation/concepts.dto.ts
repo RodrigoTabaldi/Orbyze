@@ -103,7 +103,11 @@ export class RelatedConceptLinkDto {
   @ApiProperty({ type: String, example: 'Token' })
   title!: string;
 
-  @ApiProperty({ type: String, nullable: true, example: 'Pré-requisito: tokens definem o limite do contexto' })
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: 'Pré-requisito: tokens definem o limite do contexto',
+  })
   label!: string | null;
 }
 
@@ -122,7 +126,10 @@ export class ConceptRelatedArticleDto {
   @ApiProperty({ type: String, example: 'como-conferir-uma-ata-com-ia' })
   slug!: string;
 
-  @ApiProperty({ type: String, example: 'Como conferir uma ata resumida por IA sem inventar prazos' })
+  @ApiProperty({
+    type: String,
+    example: 'Como conferir uma ata resumida por IA sem inventar prazos',
+  })
   title!: string;
 
   @ApiProperty({ type: String, example: '/radar/como-conferir-uma-ata-com-ia' })
@@ -150,7 +157,10 @@ export class ConceptContextInspectorDto {
   @ApiProperty({ type: String, example: 'Trecho de ata enviado no contexto' })
   sourceTitle!: string;
 
-  @ApiProperty({ type: String, example: '“Bia prepara a proposta. Na sexta, Caio revisa o orçamento.”' })
+  @ApiProperty({
+    type: String,
+    example: '“Bia prepara a proposta. Na sexta, Caio revisa o orçamento.”',
+  })
   sourceExcerpt!: string;
 
   @ApiProperty({ type: String, example: 'Qual é o prazo de entrega da proposta de Bia?' })

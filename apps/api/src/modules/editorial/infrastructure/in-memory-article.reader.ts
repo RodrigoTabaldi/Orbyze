@@ -1,7 +1,4 @@
-import type {
-  ArticleReader,
-  ArticleReaderPageQuery,
-} from '../application/article-reader.port.js';
+import type { ArticleReader, ArticleReaderPageQuery } from '../application/article-reader.port.js';
 import {
   comparePublishedArticlesDesc,
   isPublishedArticle,
@@ -53,13 +50,15 @@ export const DEFAULT_IN_MEMORY_ARTICLES: ArticleDetailEntity[] = [
       {
         label: 'NIST AI 600-1 — Generative AI Profile (seção sobre confabulação)',
         url: 'https://doi.org/10.6028/NIST.AI.600-1',
-        claim: 'Define confabulação como conteúdo afirmado com confiança porém falso ou sem suporte.',
+        claim:
+          'Define confabulação como conteúdo afirmado com confiança porém falso ou sem suporte.',
         publishedAt: '2024-07-26T00:00:00.000Z',
         accessedAt: '2026-12-27T00:00:00.000Z',
         kind: 'primary',
       },
     ],
-    discussionPrompt: 'Qual erro de resumo gerado por IA já quase passou despercebido na sua equipe?',
+    discussionPrompt:
+      'Qual erro de resumo gerado por IA já quase passou despercebido na sua equipe?',
     primaryAction: {
       label: 'Praticar conferência de ata agora',
       href: '/#desafio-da-semana',
@@ -118,13 +117,15 @@ export const DEFAULT_IN_MEMORY_ARTICLES: ArticleDetailEntity[] = [
       {
         label: 'Anthropic Docs — Reduce hallucinations (direct quotes e abstenção)',
         url: 'https://docs.anthropic.com/en/docs/test-and-evaluate/strengthen-guardrails/reduce-hallucinations',
-        claim: 'Recomenda extração prévia de citações literais e permissão para admitir desconhecimento.',
+        claim:
+          'Recomenda extração prévia de citações literais e permissão para admitir desconhecimento.',
         publishedAt: null,
         accessedAt: '2026-12-27T00:00:00.000Z',
         kind: 'documentation',
       },
     ],
-    discussionPrompt: 'Como você confere se um cartão de estudo gerado por IA não extrapolou o texto?',
+    discussionPrompt:
+      'Como você confere se um cartão de estudo gerado por IA não extrapolou o texto?',
     primaryAction: {
       label: 'Praticar verificação de fontes',
       href: '/#ultimas-do-radar',
@@ -183,13 +184,15 @@ export const DEFAULT_IN_MEMORY_ARTICLES: ArticleDetailEntity[] = [
       {
         label: 'Lewis et al. (2020) — Retrieval-Augmented Generation (arXiv:2005.11401)',
         url: 'https://arxiv.org/abs/2005.11401',
-        claim: 'Descreve geração aumentada por recuperação com memória não-paramétrica atualizável e proveniência.',
+        claim:
+          'Descreve geração aumentada por recuperação com memória não-paramétrica atualizável e proveniência.',
         publishedAt: '2020-05-22T00:00:00.000Z',
         accessedAt: '2026-12-27T00:00:00.000Z',
         kind: 'primary',
       },
     ],
-    discussionPrompt: 'No seu projeto, busca textual filtrada já resolve ou você precisou de vetores?',
+    discussionPrompt:
+      'No seu projeto, busca textual filtrada já resolve ou você precisou de vetores?',
     primaryAction: {
       label: 'Explorar guia de desenvolvimento',
       href: '/#ultimas-do-radar',
@@ -264,7 +267,9 @@ function toDetailEntity(article: ArticleEntity | ArticleDetailEntity): ArticleDe
 export class InMemoryArticleReader implements ArticleReader {
   private readonly items: ArticleDetailEntity[];
 
-  constructor(initialItems: Array<ArticleEntity | ArticleDetailEntity> = DEFAULT_IN_MEMORY_ARTICLES) {
+  constructor(
+    initialItems: Array<ArticleEntity | ArticleDetailEntity> = DEFAULT_IN_MEMORY_ARTICLES,
+  ) {
     this.items = initialItems.map((item) => toDetailEntity(item));
   }
 

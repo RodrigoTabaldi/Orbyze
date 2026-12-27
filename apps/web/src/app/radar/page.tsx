@@ -38,8 +38,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Orbyze Radar — Notícias, análises e guias editoriais de IA',
-    description:
-      'Entenda o que mudou em IA, confira a fonte primária e teste na prática.',
+    description: 'Entenda o que mudou em IA, confira a fonte primária e teste na prática.',
   },
 };
 
@@ -82,11 +81,7 @@ export default async function RadarPage({ searchParams }: RadarPageProps) {
   const nextCursor = articlesResponse.result.ok ? articlesResponse.result.data.nextCursor : null;
   const { featured, remaining } = splitFeaturedArticle(items, Boolean(activeCursor));
 
-  const status = !articlesResponse.result.ok
-    ? 'error'
-    : items.length === 0
-      ? 'empty'
-      : 'success';
+  const status = !articlesResponse.result.ok ? 'error' : items.length === 0 ? 'empty' : 'success';
 
   const hasActiveFilters = Boolean(activeTopic || activeType || activeCursor);
 
@@ -183,7 +178,9 @@ export default async function RadarPage({ searchParams }: RadarPageProps) {
                 <OrbitalAccentLines className="absolute -bottom-24 -right-20 h-80 w-80 text-[#FFFFFF]" />
                 <div className="relative z-10 max-w-3xl space-y-4">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant="inverted">DESTAQUE · {ARTICLE_TYPE_LABELS[featured.type]}</Badge>
+                    <Badge variant="inverted">
+                      DESTAQUE · {ARTICLE_TYPE_LABELS[featured.type]}
+                    </Badge>
                     {featured.topic ? <Badge variant="inverted">{featured.topic}</Badge> : null}
                     {featured.readingMinutes !== null ? (
                       <span className="font-mono-label text-xs text-[#F2F2F2]/80">

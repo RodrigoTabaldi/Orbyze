@@ -78,9 +78,7 @@ export class GetConceptBySlug {
 
     const visibleEdges = snapshot.edges.filter(
       (edge) =>
-        edge.fromId !== edge.toId &&
-        publishedById.has(edge.fromId) &&
-        publishedById.has(edge.toId),
+        edge.fromId !== edge.toId && publishedById.has(edge.fromId) && publishedById.has(edge.toId),
     );
 
     const prerequisites: RelatedConceptLink[] = [];

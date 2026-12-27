@@ -273,10 +273,7 @@ export class InMemoryConceptGraphRepository implements ConceptGraphReader, Conce
   private readonly edges: ConceptGraphEdgeRecord[];
   private writeQueue: Promise<unknown> = Promise.resolve();
 
-  constructor(initial?: {
-    nodes: ConceptGraphNodeRecord[];
-    edges: ConceptGraphEdgeRecord[];
-  }) {
+  constructor(initial?: { nodes: ConceptGraphNodeRecord[]; edges: ConceptGraphEdgeRecord[] }) {
     const seed = initial ?? createDefaultAtlasFixtures();
     this.nodes = [...seed.nodes];
     this.edges = [...seed.edges];

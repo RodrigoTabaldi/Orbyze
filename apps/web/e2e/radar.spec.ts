@@ -19,10 +19,7 @@ test.describe('Etapa 08 — Orbyze Radar e blog (T1, T3, SSR sem JS e invalidaç
     await expect(featured).toBeVisible();
     const featuredTitle = (await featured.locator('h2').innerText()).trim();
 
-    const listTitles = await page
-      .getByTestId('radar-articles-list')
-      .locator('h3')
-      .allInnerTexts();
+    const listTitles = await page.getByTestId('radar-articles-list').locator('h3').allInnerTexts();
 
     const allTitles = [featuredTitle, ...listTitles.map((t) => t.trim())];
     expect(allTitles).toHaveLength(3);
@@ -30,7 +27,8 @@ test.describe('Etapa 08 — Orbyze Radar e blog (T1, T3, SSR sem JS e invalidaç
     expect(allTitles.join(' ')).not.toContain('Rascunho demo');
 
     // 2. Aplica filtro por tema "trabalho"
-    await page.getByRole('navigation', { name: 'Filtrar Radar por tema' })
+    await page
+      .getByRole('navigation', { name: 'Filtrar Radar por tema' })
       .getByRole('link', { name: 'Trabalho' })
       .click();
     await page.waitForURL('**/radar?topic=trabalho');
@@ -41,7 +39,8 @@ test.describe('Etapa 08 — Orbyze Radar e blog (T1, T3, SSR sem JS e invalidaç
     await expect(page.getByTestId('radar-articles-list')).toHaveCount(0);
 
     // 3. Aplica filtro que não retorna resultados (trabalho + notícia)
-    await page.getByRole('navigation', { name: 'Filtrar Radar por tipo' })
+    await page
+      .getByRole('navigation', { name: 'Filtrar Radar por tipo' })
       .getByRole('link', { name: 'Notícia' })
       .click();
     await page.waitForURL('**/radar?topic=trabalho&type=news');
@@ -89,9 +88,7 @@ test.describe('Etapa 08 — Orbyze Radar e blog (T1, T3, SSR sem JS e invalidaç
     await expect(page.getByRole('heading', { level: 2, name: 'Teste sugerido' })).toBeVisible();
 
     // Fontes externas descritivas presentes no HTML inicial
-    const nistLink = page
-      .getByRole('link', { name: /NIST AI 600-1/i })
-      .first();
+    const nistLink = page.getByRole('link', { name: /NIST AI 600-1/i }).first();
     await expect(nistLink).toHaveAttribute('href', 'https://doi.org/10.6028/NIST.AI.600-1');
 
     // URL canônica e âncora do Hub presentes no HTML inicial

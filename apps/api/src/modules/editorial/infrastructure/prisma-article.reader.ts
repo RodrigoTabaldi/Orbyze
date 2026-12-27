@@ -1,10 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ContentKind, ContentStatus, type Prisma } from '@prisma/client';
 import { PrismaService } from '../../../database/prisma.service.js';
-import type {
-  ArticleReader,
-  ArticleReaderPageQuery,
-} from '../application/article-reader.port.js';
+import type { ArticleReader, ArticleReaderPageQuery } from '../application/article-reader.port.js';
 import {
   ARTICLE_TYPES,
   type ArticleDetailEntity,
@@ -113,7 +110,8 @@ function parseSources(raw: unknown): ArticleSourceItem[] {
         : typeof entry.title === 'string' && entry.title.trim().length > 0
           ? entry.title.trim()
           : null;
-    const url = typeof entry.url === 'string' && entry.url.trim().length > 0 ? entry.url.trim() : null;
+    const url =
+      typeof entry.url === 'string' && entry.url.trim().length > 0 ? entry.url.trim() : null;
     if (!label || !url) {
       continue;
     }

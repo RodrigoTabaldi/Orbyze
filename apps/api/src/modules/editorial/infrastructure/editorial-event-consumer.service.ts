@@ -9,7 +9,7 @@ import {
 } from '@prisma/client';
 import { QUEUE_NAMES } from '@orbyze/contracts/queues';
 import { PrismaService } from '../../../database/prisma.service.js';
-import { HealthDependenciesService } from '../../../health/dependencies.service.js';
+import { RuntimeDependenciesService } from '../../../health/dependencies.service.js';
 import {
   WEB_REVALIDATION_PORT_TOKEN,
   type EditorialEventProcessor,
@@ -41,11 +41,7 @@ export async function processEditorialOutboxEvents(
 ): Promise<ProcessEventsResult> {
   const limit = Math.min(Math.max(options.limit ?? 50, 1), 200);
   const statuses: EditorialEventStatus[] = options.eventId
-    ? [
-        EditorialEventStatus.PENDING,
-        EditorialEventStatus.FAILED,
-        EditorialEventStatus.PROCESSED,
-      ]
+    ? [EditorialEventStatus.PENDING, EditorialEventStatus.FAILED, EditorialEventStatus.PROCESSED]
     : options.includeFailed
       ? [EditorialEventStatus.PENDING, EditorialEventStatus.FAILED]
       : [EditorialEventStatus.PENDING];
@@ -348,8 +344,8 @@ export class EditorialEventConsumerService implements EditorialEventProcessor {
     @Inject(WEB_REVALIDATION_PORT_TOKEN)
     private readonly revalidationPort: WebRevalidationPort,
     @Optional()
-    @Inject(HealthDependenciesService)
-    private readonly dependencies?: HealthDependenciesService,
+    @Inject(RuntimeDependenciesService)
+    private readonly dependencies?: RuntimeDependenciesService,
   ) {}
 
   async processPendingEvents(options?: {
@@ -369,10 +365,14 @@ export class EditorialEventConsumerService implements EditorialEventProcessor {
       return;
     }
     try {
-      await this.dependencies.enqueueJob(QUEUE_NAMES.CONTENT_INDEX, {
-        contentId,
-        revisionId: revisionId ?? eventId,
-      });
+      await this.dependencies.enqueueJob(
+        QUEUE_NAMES.CONTENT_INDEX,
+        {
+          contentId,
+          revisionId: revisionId ?? eventId,
+        },
+        2000,
+      );
     } catch {
       // Se Redis/fila estiver indisponível, o evento permanece durável em editorial_events (PENDING).
     }

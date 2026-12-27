@@ -1,10 +1,4 @@
-export const EDITORIAL_CONTENT_KINDS = [
-  'ARTICLE',
-  'CONCEPT',
-  'GUIDE',
-  'EXERCISE',
-  'TOOL',
-] as const;
+export const EDITORIAL_CONTENT_KINDS = ['ARTICLE', 'CONCEPT', 'GUIDE', 'EXERCISE', 'TOOL'] as const;
 
 export type EditorialContentKind = (typeof EDITORIAL_CONTENT_KINDS)[number];
 

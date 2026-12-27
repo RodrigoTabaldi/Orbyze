@@ -443,7 +443,9 @@ export async function runDemoSeed(
       const fromIdRaw = conceptIdByKey.get(edge.fromConceptKey)!;
       const toIdRaw = conceptIdByKey.get(edge.toConceptKey)!;
       const [fromId, toId] =
-        edge.kind === 'RELATED' && fromIdRaw > toIdRaw ? [toIdRaw, fromIdRaw] : [fromIdRaw, toIdRaw];
+        edge.kind === 'RELATED' && fromIdRaw > toIdRaw
+          ? [toIdRaw, fromIdRaw]
+          : [fromIdRaw, toIdRaw];
 
       await tx.conceptEdge.upsert({
         where: { id: edge.id },

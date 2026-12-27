@@ -23,7 +23,8 @@ export class PublishedArticleItemDto {
     type: String,
     enum: [...ARTICLE_TYPES],
     example: 'analysis',
-    description: 'Tipo editorial: news (notícia), analysis (análise) ou editorial_guide (guia editorial).',
+    description:
+      'Tipo editorial: news (notícia), analysis (análise) ou editorial_guide (guia editorial).',
   })
   type!: ArticleType;
 
@@ -70,7 +71,8 @@ export class PublishedArticleItemDto {
     nullable: true,
     format: 'date-time',
     example: null,
-    description: 'Data original do fato (em UTC ISO-8601) para notícias; nulo quando não aplicável.',
+    description:
+      'Data original do fato (em UTC ISO-8601) para notícias; nulo quando não aplicável.',
   })
   eventDate!: string | null;
 
@@ -127,7 +129,8 @@ export class ArticleSourceDto {
 
   @ApiProperty({
     type: String,
-    example: 'Define confabulação como produção de conteúdo afirmado com confiança mas sem respaldo.',
+    example:
+      'Define confabulação como produção de conteúdo afirmado com confiança mas sem respaldo.',
     description: 'Afirmação específica sustentada por esta referência.',
   })
   claim!: string;
@@ -183,7 +186,11 @@ export class ArticleRelatedLinkDto {
   @ApiProperty({ type: String, example: 'Janela de contexto' })
   title!: string;
 
-  @ApiProperty({ type: String, nullable: true, example: 'Quanto texto o modelo consegue ler de uma vez.' })
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: 'Quanto texto o modelo consegue ler de uma vez.',
+  })
   summary!: string | null;
 }
 

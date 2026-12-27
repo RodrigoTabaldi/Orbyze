@@ -95,6 +95,7 @@ export function sanitizeEditorialUrl(
     return null;
   }
   // Rejeita caracteres de controle ou quebras de linha
+  // eslint-disable-next-line no-control-regex -- caracteres de controle são intencionalmente rejeitados.
   if (/[\u0000-\u001F\u007F]/.test(trimmed)) {
     return null;
   }

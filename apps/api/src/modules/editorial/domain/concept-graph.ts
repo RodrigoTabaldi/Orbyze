@@ -64,8 +64,7 @@ export const ATLAS_RAG_PIPELINE_STEPS: readonly ConceptRagStep[] = [
     step: 1,
     title: 'Documentos',
     question: 'Fontes disponíveis',
-    description:
-      'Apenas revisões publicadas e revisadas entram na base consultável do assistente.',
+    description: 'Apenas revisões publicadas e revisadas entram na base consultável do assistente.',
   },
   {
     step: 2,
@@ -99,7 +98,11 @@ export function normalizeConceptAlias(value: string): string {
     .trim();
 }
 
-export function buildNormalizedAliases(title: string, slug: string, aliases: readonly string[]): string[] {
+export function buildNormalizedAliases(
+  title: string,
+  slug: string,
+  aliases: readonly string[],
+): string[] {
   const seen = new Set<string>();
   const ordered: string[] = [];
 

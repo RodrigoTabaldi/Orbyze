@@ -244,7 +244,8 @@ A conferência linha a linha reduz parte do ganho de tempo em atas extensas e n�
 Reproduza o caso com uma ata curta de duas pessoas e apenas uma data explícita e verifique se o assistente preserva o campo "a definir".`,
     sources: [
       {
-        label: 'NIST AI 600-1 — Generative Artificial Intelligence Profile (seção sobre confabulação)',
+        label:
+          'NIST AI 600-1 — Generative Artificial Intelligence Profile (seção sobre confabulação)',
         url: 'https://doi.org/10.6028/NIST.AI.600-1',
         claim:
           'Define confabulação como a geração de conteúdo afirmado com confiança porém errôneo ou sem respaldo e recomenda supervisão humana.',
@@ -402,7 +403,8 @@ RAG não corrige documentação desatualizada nem problemas de segmentação (ch
 Retire da base de teste o único parágrafo que informa o prazo de entrega ou SLA e verifique se o assistente reconhece a ausência do dado em vez de adivinhar.`,
     sources: [
       {
-        label: 'Lewis et al. (2020) — Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (arXiv:2005.11401)',
+        label:
+          'Lewis et al. (2020) — Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (arXiv:2005.11401)',
         url: 'https://arxiv.org/abs/2005.11401',
         claim:
           'Propõe combinar memória paramétrica com recuperação não-paramétrica atualizável para tarefas intensivas em conhecimento e proveniência.',
@@ -624,10 +626,7 @@ export const DEMO_CONCEPTS: readonly ConceptManifestEntry[] = [
       'retrieval augmented generation',
       'busca aumentada',
     ],
-    relatedArticleSlugs: [
-      'o-que-muda-com-busca-por-fontes',
-      'quando-consultar-um-manual-com-rag',
-    ],
+    relatedArticleSlugs: ['o-que-muda-com-busca-por-fontes', 'quando-consultar-um-manual-com-rag'],
     position: { x: 600, y: 280 },
   },
 ] as const;

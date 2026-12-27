@@ -87,7 +87,8 @@ function createInitialArticles() {
         practicalEffect:
           'Confrontando pergunta e trecho citado, qualquer percentual não escrito na fonte aparece imediatamente como extrapolação.',
         limits: 'Trechos isolados podem omitir ressalvas do parágrafo seguinte.',
-        suggestedTest: 'Pergunte uma data ausente na página e verifique se o assistente admite a lacuna.',
+        suggestedTest:
+          'Pergunte uma data ausente na página e verifique se o assistente admite a lacuna.',
       },
       sources: [
         {
@@ -141,7 +142,8 @@ function createInitialArticles() {
         practicalEffect:
           'Recuperar o trecho publicado antes da resposta garante proveniência e permite testar abstenção.',
         limits: 'Se a busca recuperar trechos errados ou rascunhos, a resposta herdará o erro.',
-        suggestedTest: 'Remova o trecho do prazo de SLA e confirme que o assistente informa ausência.',
+        suggestedTest:
+          'Remova o trecho do prazo de SLA e confirme que o assistente informa ausência.',
       },
       sources: [
         {

@@ -13,12 +13,13 @@ export const RADAR_TOPIC_FILTERS = [
   { label: 'Desenvolvimento', value: 'desenvolvimento' },
 ] as const;
 
-export const RADAR_TYPE_FILTERS: ReadonlyArray<{ label: string; value: ArticleType | undefined }> = [
-  { label: 'Todos os tipos', value: undefined },
-  { label: 'Notícia', value: 'news' },
-  { label: 'Análise', value: 'analysis' },
-  { label: 'Guia editorial', value: 'editorial_guide' },
-];
+export const RADAR_TYPE_FILTERS: ReadonlyArray<{ label: string; value: ArticleType | undefined }> =
+  [
+    { label: 'Todos os tipos', value: undefined },
+    { label: 'Notícia', value: 'news' },
+    { label: 'Análise', value: 'analysis' },
+    { label: 'Guia editorial', value: 'editorial_guide' },
+  ];
 
 export function buildRadarHref(params: {
   topic?: string;

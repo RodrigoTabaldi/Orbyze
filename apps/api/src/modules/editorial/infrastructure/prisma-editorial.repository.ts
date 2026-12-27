@@ -138,7 +138,9 @@ function parseStoredSources(raw: unknown): ArticleSourceInput[] {
     return [];
   }
   return raw
-    .filter((entry): entry is Record<string, unknown> => Boolean(entry && typeof entry === 'object'))
+    .filter((entry): entry is Record<string, unknown> =>
+      Boolean(entry && typeof entry === 'object'),
+    )
     .map((entry) => ({
       label: typeof entry.label === 'string' ? entry.label : '',
       url: typeof entry.url === 'string' ? entry.url : '',
@@ -151,7 +153,9 @@ function parseStoredOptions(raw: unknown): ExerciseOptionInput[] {
     return [];
   }
   return raw
-    .filter((entry): entry is Record<string, unknown> => Boolean(entry && typeof entry === 'object'))
+    .filter((entry): entry is Record<string, unknown> =>
+      Boolean(entry && typeof entry === 'object'),
+    )
     .map((entry, idx) => ({
       id: typeof entry.id === 'string' ? entry.id : `opt_${idx + 1}`,
       label: typeof entry.label === 'string' ? entry.label : '',
@@ -221,7 +225,9 @@ function mapRevisionFull(
 ): EditorialRevisionFull {
   const document = resolveRevisionDocument(rev);
   const wordCount =
-    rev.wordCount > 0 ? rev.wordCount : countWordsInPlainText(extractPlainTextFromDocument(document));
+    rev.wordCount > 0
+      ? rev.wordCount
+      : countWordsInPlainText(extractPlainTextFromDocument(document));
 
   const basePayload: EditorialRevisionPayload = {
     title: rev.title,
@@ -598,7 +604,11 @@ async function validateDatabaseReferences(
         where: { id: payload.article.relatedConceptId },
         select: { id: true, kind: true, status: true },
       });
-      if (!concept || concept.kind !== ContentKind.CONCEPT || concept.status === ContentStatus.ARCHIVED) {
+      if (
+        !concept ||
+        concept.kind !== ContentKind.CONCEPT ||
+        concept.status === ContentStatus.ARCHIVED
+      ) {
         issues.push({
           field: 'article.relatedConceptId',
           message: 'Conceito relacionado inválido ou arquivado.',
@@ -645,7 +655,11 @@ async function validateDatabaseReferences(
         where: { id: edge.toConceptId },
         select: { id: true, kind: true, status: true },
       });
-      if (!target || target.kind !== ContentKind.CONCEPT || target.status === ContentStatus.ARCHIVED) {
+      if (
+        !target ||
+        target.kind !== ContentKind.CONCEPT ||
+        target.status === ContentStatus.ARCHIVED
+      ) {
         issues.push({
           field: `concept.edges[${i}].toConceptId`,
           message: 'Conceito destino da relação não existe ou está arquivado.',
@@ -939,7 +953,8 @@ export class PrismaEditorialRepository implements EditorialAdminRepository {
         continue;
       }
       if (searchLower) {
-        const hay = `${row.slug} ${working.title} ${row.publishedRevision?.title ?? ''} ${working.author?.name ?? ''}`.toLowerCase();
+        const hay =
+          `${row.slug} ${working.title} ${row.publishedRevision?.title ?? ''} ${working.author?.name ?? ''}`.toLowerCase();
         if (!hay.includes(searchLower)) {
           continue;
         }
@@ -1770,7 +1785,11 @@ export class PrismaEditorialRepository implements EditorialAdminRepository {
         });
       }
 
-      if (input.version !== null && input.version !== undefined && content.currentVersion !== input.version) {
+      if (
+        input.version !== null &&
+        input.version !== undefined &&
+        content.currentVersion !== input.version
+      ) {
         throw new ApiDomainError({
           code: 'REVISION_CONFLICT',
           message: `Conflito ao arquivar: a versão esperada (${input.version}) difere da versão atual (${content.currentVersion}).`,

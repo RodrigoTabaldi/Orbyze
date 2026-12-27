@@ -1,9 +1,6 @@
 import { ApiDomainError } from '../../../common/api-error.js';
 import type { AtlasEdgeKind } from '../domain/concept-graph.js';
-import type {
-  AddedConceptEdgeResult,
-  ConceptGraphWriter,
-} from './concept-graph.port.js';
+import type { AddedConceptEdgeResult, ConceptGraphWriter } from './concept-graph.port.js';
 
 export interface AddConceptEdgeInput {
   readonly fromSlug: unknown;

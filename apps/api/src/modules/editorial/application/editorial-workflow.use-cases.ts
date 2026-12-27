@@ -117,9 +117,7 @@ function parseLessons(raw: unknown, errors: ApiFieldError[]): GuideLessonInput[]
     const obj = asObject(item);
     const position = Number.isInteger(Number(obj.position)) ? Number(obj.position) : idx + 1;
     const rawKind = asTrimmedString(obj.kind, 'EXPLANATION');
-    const kind = (
-      validKinds.has(rawKind) ? rawKind : 'EXPLANATION'
-    ) as GuideLessonInput['kind'];
+    const kind = (validKinds.has(rawKind) ? rawKind : 'EXPLANATION') as GuideLessonInput['kind'];
     const title = asTrimmedString(obj.title);
     const destinationContentId = asNullableString(obj.destinationContentId);
 
@@ -235,10 +233,7 @@ function parseAndSanitizePayload(input: {
   const { kind, raw, fallbackAuthorName, basePayload } = input;
   const errors: ApiFieldError[] = [];
 
-  const title =
-    raw.title !== undefined
-      ? asTrimmedString(raw.title)
-      : (basePayload?.title ?? '');
+  const title = raw.title !== undefined ? asTrimmedString(raw.title) : (basePayload?.title ?? '');
   if (title.length < 2 || title.length > 160) {
     errors.push({
       field: 'title',
@@ -247,9 +242,7 @@ function parseAndSanitizePayload(input: {
   }
 
   const slug =
-    raw.slug !== undefined
-      ? asTrimmedString(raw.slug).toLowerCase()
-      : (basePayload?.slug ?? '');
+    raw.slug !== undefined ? asTrimmedString(raw.slug).toLowerCase() : (basePayload?.slug ?? '');
   if (slug.length < 2 || slug.length > 96 || !SLUG_PATTERN.test(slug)) {
     errors.push({
       field: 'slug',
@@ -522,9 +515,7 @@ function parseAndSanitizePayload(input: {
             ? asBoolean(rawTool.localExecution, false)
             : (prev?.localExecution ?? false),
         hasApi:
-          rawTool.hasApi !== undefined
-            ? asBoolean(rawTool.hasApi, false)
-            : (prev?.hasApi ?? false),
+          rawTool.hasApi !== undefined ? asBoolean(rawTool.hasApi, false) : (prev?.hasApi ?? false),
         tasks,
         limitsSummary:
           rawTool.limitsSummary !== undefined
@@ -587,8 +578,7 @@ export class EditorialWorkflowUseCases {
 
     const workingStateRaw = asNullableString(rawQuery.workingState)?.toUpperCase();
     const workingState =
-      workingStateRaw &&
-      (EDITORIAL_REVISION_STATES as readonly string[]).includes(workingStateRaw)
+      workingStateRaw && (EDITORIAL_REVISION_STATES as readonly string[]).includes(workingStateRaw)
         ? (workingStateRaw as EditorialRevisionState)
         : null;
     if (workingStateRaw && !workingState) {
@@ -606,7 +596,10 @@ export class EditorialWorkflowUseCases {
     const dateToStr = asNullableString(rawQuery.dateTo);
     const dateFrom = dateFromStr ? new Date(dateFromStr) : null;
     const dateTo = dateToStr ? new Date(dateToStr) : null;
-    if ((dateFrom && Number.isNaN(dateFrom.getTime())) || (dateTo && Number.isNaN(dateTo.getTime()))) {
+    if (
+      (dateFrom && Number.isNaN(dateFrom.getTime())) ||
+      (dateTo && Number.isNaN(dateTo.getTime()))
+    ) {
       throw new ApiDomainError({
         code: 'INVALID_QUERY',
         message: 'Intervalo de datas inválido.',
@@ -876,9 +869,7 @@ export class EditorialWorkflowUseCases {
       actorName: actor.displayName,
     });
 
-    await this.eventProcessor
-      .enqueueAfterCommit(archived.eventId, contentId, null)
-      .catch(() => {});
+    await this.eventProcessor.enqueueAfterCommit(archived.eventId, contentId, null).catch(() => {});
 
     return archived;
   }

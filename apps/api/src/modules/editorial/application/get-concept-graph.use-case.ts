@@ -73,9 +73,7 @@ export class GetConceptGraph {
     // Apenas arestas com ambas as pontas publicadas e sem self-loop.
     const visibleEdges = snapshot.edges.filter(
       (edge) =>
-        edge.fromId !== edge.toId &&
-        publishedById.has(edge.fromId) &&
-        publishedById.has(edge.toId),
+        edge.fromId !== edge.toId && publishedById.has(edge.fromId) && publishedById.has(edge.toId),
     );
 
     const graphVersion = computeGraphVersion(publishedNodes, visibleEdges);

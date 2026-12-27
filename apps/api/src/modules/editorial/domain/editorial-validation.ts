@@ -123,8 +123,8 @@ export function validateLessonDestinationRetention(
   nextLessons: readonly GuideLessonInput[],
 ): EditorialFieldIssue[] {
   const issues: EditorialFieldIssue[] = [];
-  const previousWithDestination = previousLessons.filter(
-    (lesson) => Boolean(lesson.destinationContentId && lesson.destinationContentId.trim().length > 0),
+  const previousWithDestination = previousLessons.filter((lesson) =>
+    Boolean(lesson.destinationContentId && lesson.destinationContentId.trim().length > 0),
   );
 
   if (previousWithDestination.length === 0) {
@@ -137,7 +137,10 @@ export function validateLessonDestinationRetention(
       nextLessons.find((item) => item.position === prev.position);
 
     // Se a aula tinha um destino e o destino foi esvaziado sem substituto
-    if (matchedNext && (!matchedNext.destinationContentId || matchedNext.destinationContentId.trim() === '')) {
+    if (
+      matchedNext &&
+      (!matchedNext.destinationContentId || matchedNext.destinationContentId.trim() === '')
+    ) {
       issues.push({
         field: `guide.lessons[${matchedNext.position}].destinationContentId`,
         message: `A aula "${matchedNext.title || prev.title}" tinha um destino vinculado. Não é permitido remover o único destino de uma aula sem indicar um substituto.`,
@@ -147,8 +150,8 @@ export function validateLessonDestinationRetention(
 
   // Se o guia tinha exatamente 1 destino total entre todas as aulas e o novo estado ficou sem nenhum destino
   if (previousWithDestination.length === 1) {
-    const nextWithDestination = nextLessons.filter(
-      (lesson) => Boolean(lesson.destinationContentId && lesson.destinationContentId.trim().length > 0),
+    const nextWithDestination = nextLessons.filter((lesson) =>
+      Boolean(lesson.destinationContentId && lesson.destinationContentId.trim().length > 0),
     );
     if (nextWithDestination.length === 0 && issues.length === 0) {
       issues.push({
@@ -456,7 +459,8 @@ export function validateForEditorialSubmission(
       if (!exercise?.explanationMarkdown || exercise.explanationMarkdown.trim().length < 10) {
         issues.push({
           field: 'exercise.explanationMarkdown',
-          message: 'Um exercício exige a justificativa completa da correção (mínimo 10 caracteres).',
+          message:
+            'Um exercício exige a justificativa completa da correção (mínimo 10 caracteres).',
         });
       }
 
@@ -552,7 +556,11 @@ export function computeRevisionDiff(
   for (const item of fields) {
     const beforeVal = (before?.[item.field] ?? '').trim();
     const afterVal = (after[item.field] ?? '').trim();
-    if (!beforeVal && !afterVal && (item.field === 'sourcesSummary' || item.field === 'typeDetailsSummary')) {
+    if (
+      !beforeVal &&
+      !afterVal &&
+      (item.field === 'sourcesSummary' || item.field === 'typeDetailsSummary')
+    ) {
       continue;
     }
     diffs.push({
