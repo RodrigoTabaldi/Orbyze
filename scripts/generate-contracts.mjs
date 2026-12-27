@@ -43,6 +43,9 @@ export async function generateContracts(options = {}) {
   fs.mkdirSync(path.dirname(schemaPath), { recursive: true });
 
   if (!skipOpenApiExport) {
+    await runCommand('pnpm', ['--filter', '@orbyze/contracts', 'run', 'build'], {
+      label: 'Compilação dos contratos usados pela API',
+    });
     await runCommand(
       'pnpm',
       ['--filter', '@orbyze/api', 'exec', 'tsx', 'src/openapi/export-openapi.ts', openapiPath],
