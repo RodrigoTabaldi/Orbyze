@@ -160,7 +160,7 @@ async function main() {
       AI_PORT,
       '--reload',
     ],
-    cwd: path.join(REPO_ROOT, 'services', 'ai'),
+    cwd: path.join(REPO_ROOT, 'plataforma', 'services', 'ai'),
     env: aiEnv,
     critical: false,
   });

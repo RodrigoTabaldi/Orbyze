@@ -144,7 +144,7 @@ async function main() {
     });
 
     // Inicia API compilada e Next.js de produção (já compilados por pnpm build)
-    apiProc = spawnManaged('node', ['apps/api/dist/main.js'], {
+    apiProc = spawnManaged('node', ['plataforma/apps/api/dist/main.js'], {
       name: 'api',
       env: runtimeEnv,
     });

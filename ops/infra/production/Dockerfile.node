@@ -18,4 +18,4 @@ COPY --from=build --chown=node:node /app /app
 USER node
 ARG COMPONENT
 ENV COMPONENT=${COMPONENT}
-CMD ["sh", "-c", "case $COMPONENT in web) cd apps/web && exec ./node_modules/.bin/next start -H 0.0.0.0;; api) exec node apps/api/dist/main.js;; worker) exec node apps/worker/dist/run.js;; *) exit 1;; esac"]
+CMD ["sh", "-c", "case $COMPONENT in web) cd plataforma/apps/web && exec ./node_modules/.bin/next start -H 0.0.0.0;; api) exec node plataforma/apps/api/dist/main.js;; worker) exec node plataforma/apps/worker/dist/run.js;; *) exit 1;; esac"]

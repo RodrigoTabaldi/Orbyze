@@ -82,7 +82,7 @@ jobs:
         uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
-          cache-dependency-glob: 'services/ai/uv.lock'
+          cache-dependency-glob: 'plataforma/services/ai/uv.lock'
 
       - name: Instalar dependências Node (lockfile congelado)
         run: pnpm install --frozen-lockfile
@@ -147,14 +147,14 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: playwright-falhas
-          path: apps/web/test-results/
+          path: plataforma/apps/web/test-results/
           if-no-files-found: ignore
           retention-days: 7
 
       - name: Limpeza segura do banco efêmero e namespace de fila
         if: always()
         run: >-
-          node scripts/test-cleanup.mjs
+          node ops/scripts/test-cleanup.mjs
           --admin-db-url "$ADMIN_DATABASE_URL"
           --drop-db "orbyze_test_${CI_RUN_SUFFIX}"
           --redis-prefix "$REDIS_KEY_PREFIX"

@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { REPO_ROOT, runCommand } from './lib/exec.mjs';
 
-const AI_DIR = path.join(REPO_ROOT, 'services', 'ai');
+const AI_DIR = path.join(REPO_ROOT, 'plataforma', 'services', 'ai');
 
 async function main() {
   await runCommand(

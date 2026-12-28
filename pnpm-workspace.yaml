@@ -1,6 +1,6 @@
 packages:
-  - 'apps/*'
-  - 'packages/*'
+  - 'plataforma/apps/*'
+  - 'plataforma/packages/*'
 
 minimumReleaseAgeExclude:
   - bullmq@6.9.3

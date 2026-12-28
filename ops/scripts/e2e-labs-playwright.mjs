@@ -125,7 +125,7 @@ async function main() {
       label: 'E2E Labs (2/3): carregar 6 exercícios do piloto',
     });
 
-    apiProc = spawnManaged('node', ['apps/api/dist/main.js'], {
+    apiProc = spawnManaged('node', ['plataforma/apps/api/dist/main.js'], {
       name: 'api',
       env: runtimeEnv,
     });

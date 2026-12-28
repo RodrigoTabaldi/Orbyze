@@ -118,7 +118,7 @@ async function main() {
       { env: sharedEnv, label: 'Reconstruir índice de busca para E2E Etapa 15' },
     );
 
-    apiProc = spawnManaged('node', ['apps/api/dist/main.js'], {
+    apiProc = spawnManaged('node', ['plataforma/apps/api/dist/main.js'], {
       name: 'api',
       env: sharedEnv,
     });

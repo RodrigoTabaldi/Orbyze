@@ -3,9 +3,16 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { REPO_ROOT, runCommand } from './lib/exec.mjs';
 
-export const DEFAULT_OPENAPI_PATH = path.join(REPO_ROOT, 'packages', 'contracts', 'openapi.json');
+export const DEFAULT_OPENAPI_PATH = path.join(
+  REPO_ROOT,
+  'plataforma',
+  'packages',
+  'contracts',
+  'openapi.json',
+);
 export const DEFAULT_GENERATED_SCHEMA_PATH = path.join(
   REPO_ROOT,
+  'plataforma',
   'packages',
   'contracts',
   'src',

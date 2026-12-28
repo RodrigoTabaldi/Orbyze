@@ -13,8 +13,8 @@ coverage/
 playwright-report/
 test-results/
 *.tsbuildinfo
-apps/web/next-env.d.ts
-apps/web/AGENTS.md
+plataforma/apps/web/next-env.d.ts
+plataforma/apps/web/AGENTS.md
 .env
 .env.*
 !.env.example

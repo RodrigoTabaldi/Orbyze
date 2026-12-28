@@ -1,6 +1,6 @@
 # Arquivos da marca Orbyze
 
-SVGs fonte preservados da identidade visual. A cópia usada pelo frontend fica em [`apps/web/public/brand/`](../../../apps/web/public/brand/).
+SVGs fonte preservados da identidade visual. A cópia usada pelo frontend fica em [`plataforma/apps/web/public/brand/`](../../../plataforma/apps/web/public/brand/).
 
 - [`Orbyze.svg`](Orbyze.svg) — versão escura.
 - [`Orbyze_Branca.svg`](Orbyze_Branca.svg) — versão clara.

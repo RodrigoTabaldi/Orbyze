@@ -177,7 +177,7 @@ async function main() {
     );
     execSync('pnpm.cmd db:seed', { cwd: REPO_ROOT, stdio: 'inherit', env: sharedEnv, shell: true });
 
-    apiProc = spawnManaged('node', ['apps/api/dist/main.js'], {
+    apiProc = spawnManaged('node', ['plataforma/apps/api/dist/main.js'], {
       name: 'api',
       env: sharedEnv,
     });
@@ -348,7 +348,7 @@ async function main() {
     await pageMod.waitForURL('**/admin/moderacao');
     await pageMod.getByTestId('moderation-queue-item').first().waitFor({ state: 'visible' });
 
-    const captureDir = path.join(REPO_ROOT, 'docs', 'capturas', 'etapa-14');
+    const captureDir = path.join(REPO_ROOT, 'projeto', 'evidencias', 'capturas', 'etapa-14');
     await fs.mkdir(captureDir, { recursive: true });
     await pageMod.screenshot({
       path: path.join(captureDir, 'fila-moderacao.png'),
@@ -388,7 +388,7 @@ async function main() {
     console.log(
       JSON.stringify({
         status: 'passed',
-        screenshot: 'docs/evidencias/capturas/etapa-14/fila-moderacao.png',
+        screenshot: 'projeto/evidencias/capturas/etapa-14/fila-moderacao.png',
         t1_preview_and_load_all: 'passed',
         t2_hide_root_keep_replies_hub_and_direct: 'passed',
         t3_rate_limit_429_and_moderation_queue: 'passed',

@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { REPO_ROOT, runCommand } from './lib/exec.mjs';
 
-const COMPOSE_FILE = path.join(REPO_ROOT, 'infra', 'compose.yaml');
+const COMPOSE_FILE = path.join(REPO_ROOT, 'ops', 'infra', 'compose.yaml');
 const action = process.argv[2] ?? 'status';
 
 async function main() {
@@ -23,7 +23,7 @@ async function main() {
       break;
     case 'status':
       await runCommand('docker', ['compose', '-f', COMPOSE_FILE, 'ps'], {
-        label: 'Status dos serviços em infra/compose.yaml',
+        label: 'Status dos serviços em ops/infra/compose.yaml',
       });
       break;
     default:

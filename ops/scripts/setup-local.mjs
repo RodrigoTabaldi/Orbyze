@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { REPO_ROOT, runCommand } from './lib/exec.mjs';
 
-const AI_DIR = path.join(REPO_ROOT, 'services', 'ai');
+const AI_DIR = path.join(REPO_ROOT, 'plataforma', 'services', 'ai');
 const UV_LOCK = path.join(AI_DIR, 'uv.lock');
 
 async function main() {
@@ -14,7 +14,7 @@ async function main() {
 
   await runCommand('uv', ['sync', '--frozen'], {
     cwd: AI_DIR,
-    label: 'Instalando dependências Python a partir de services/ai/uv.lock',
+    label: 'Instalando dependências Python a partir de plataforma/services/ai/uv.lock',
   });
 }
 

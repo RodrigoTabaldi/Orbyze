@@ -6,16 +6,16 @@ A Orbyze é uma plataforma em português que conecta notícias, conceitos, apren
 
 ## Comece por aqui
 
-- [Visão geral do produto, estado atual e roteiro](PROJETO.md)
-- [Contexto do produto e regras editoriais](docs/contexto/CONTEXTO.md)
-- [Índice de documentação, identidade e materiais de referência](docs/README.md)
-- [Fase atual do projeto e próximos bloqueios](docs/operacao/estado-atual.md)
-- [Acompanhamento do MVP e bloqueios conhecidos](docs/operacao/mvp-acompanhamento.md)
+- [Visão geral do produto, estado atual e roteiro](projeto/PROJETO.md)
+- [Contexto do produto e regras editoriais](projeto/contexto/CONTEXTO.md)
+- [Índice de documentação, identidade e materiais de referência](projeto/README.md)
+- [Fase atual do projeto e próximos bloqueios](projeto/operacao/estado-atual.md)
+- [Acompanhamento do MVP e bloqueios conhecidos](projeto/operacao/mvp-acompanhamento.md)
 - [Instruções para desenvolvimento local](#instalação-infraestrutura-ci-local-e-encerramento)
 
 ## Estado do MVP
 
-O produto e os serviços principais estão implementados e têm verificações automatizadas. O projeto está em **estabilização pré-publicação** e o MVP ainda não está liberado: a coleta automática do Radar, a validação final e configurações reais de produção seguem pendentes. Veja a [fase atual](docs/operacao/estado-atual.md) e o [registro detalhado](docs/operacao/mvp-acompanhamento.md).
+O produto e os serviços principais estão implementados e têm verificações automatizadas. O projeto está em **estabilização pré-publicação** e o MVP ainda não está liberado: a coleta automática do Radar, a validação final e configurações reais de produção seguem pendentes. Veja a [fase atual](projeto/operacao/estado-atual.md) e o [registro detalhado](projeto/operacao/mvp-acompanhamento.md).
 
 ## Estrutura do repositório
 
@@ -141,7 +141,7 @@ pnpm dev
 pnpm infra:down
 ```
 
-Para encerrar os processos iniciados por `pnpm dev`, pressione `Ctrl+C` (ou envie `SIGTERM`). Para detalhes sobre portas, classificação das variáveis, comportamento degradado e isolamento de falhas, consulte [docs/operacao/ambiente-local.md](docs/operacao/ambiente-local.md).
+Para encerrar os processos iniciados por `pnpm dev`, pressione `Ctrl+C` (ou envie `SIGTERM`). Para detalhes sobre portas, classificação das variáveis, comportamento degradado e isolamento de falhas, consulte [projeto/operacao/ambiente-local.md](projeto/operacao/ambiente-local.md).
 
 ## Criação segura do primeiro administrador (sem senha padrão)
 

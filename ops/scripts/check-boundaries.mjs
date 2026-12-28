@@ -68,6 +68,9 @@ function toPosix(filePath) {
 function getWorkspaceOwner(rootDir, filePath) {
   const rel = toPosix(path.relative(rootDir, filePath));
   const parts = rel.split('/');
+  if (parts[0] === 'plataforma' && (parts[1] === 'apps' || parts[1] === 'packages') && parts[2]) {
+    return `${parts[1]}/${parts[2]}`;
+  }
   if ((parts[0] === 'apps' || parts[0] === 'packages') && parts[1]) {
     return `${parts[0]}/${parts[1]}`;
   }
@@ -77,7 +80,7 @@ function getWorkspaceOwner(rootDir, filePath) {
 function evaluateApiCleanArchitecture(rootDir, filePath, specifier) {
   const rel = toPosix(path.relative(rootDir, filePath));
   const match = rel.match(
-    /^apps\/api\/src\/modules\/([^/]+)\/(domain|application|infrastructure|presentation)\//,
+    /^(?:plataforma\/)?apps\/api\/src\/modules\/([^/]+)\/(domain|application|infrastructure|presentation)\//,
   );
   if (!match) {
     return null;
@@ -133,7 +136,10 @@ function evaluateSpecifier(rootDir, filePath, owner, specifier) {
   // 1. Verificar imports relativos que escapam do pacote proprietário
   if (specifier.startsWith('.')) {
     const resolvedTarget = path.resolve(path.dirname(filePath), specifier);
-    const ownerRoot = path.resolve(rootDir, owner);
+    const baseDir = fs.existsSync(path.join(rootDir, 'plataforma'))
+      ? path.join(rootDir, 'plataforma')
+      : rootDir;
+    const ownerRoot = path.resolve(baseDir, owner);
     const relativeToOwner = path.relative(ownerRoot, resolvedTarget);
     const escapesOwner = relativeToOwner.startsWith('..') || path.isAbsolute(relativeToOwner);
 
@@ -224,7 +230,10 @@ function evaluateSpecifier(rootDir, filePath, owner, specifier) {
  * @returns {{ ok: boolean; checkedFiles: number; violations: Array<{ file: string; owner: string; specifier: string; reason: string }> }}
  */
 export function checkMonorepoBoundaries(rootDir = REPO_ROOT) {
-  const dirsToScan = [path.join(rootDir, 'apps'), path.join(rootDir, 'packages')];
+  const baseDir = fs.existsSync(path.join(rootDir, 'plataforma'))
+    ? path.join(rootDir, 'plataforma')
+    : rootDir;
+  const dirsToScan = [path.join(baseDir, 'apps'), path.join(baseDir, 'packages')];
   const files = dirsToScan.flatMap((dir) => walkSourceFiles(dir));
   const violations = [];
 

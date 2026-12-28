@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 const capture = (name: string) =>
-  path.resolve(process.cwd(), '../../docs/evidencias/capturas/etapa-18', name);
+  path.resolve(process.cwd(), '../../../projeto/evidencias/capturas/etapa-18', name);
 test('painel público mostra grupo elegível, período e navegação', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/insights');
