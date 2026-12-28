@@ -110,15 +110,8 @@ export async function startWorkerRuntime(env: WorkerEnv): Promise<ManagedWorkerH
           radarCollectJobSchema.parse(job.data);
           throw new Error('Coleta Radar ainda não integrada; tarefa preservada como falha.');
         }
-        console.log(
-          JSON.stringify({
-            service: 'worker',
-            event: 'job_received',
-            queue: definition.name,
-            jobId: String(job.id ?? 'unknown'),
-          }),
-        );
-        return { acknowledged: true, queue: definition.name };
+        contentIndexJobSchema.parse(job.data);
+        throw new Error('Indexação ainda não integrada; tarefa preservada como falha.');
       },
       {
         connection: { url: env.REDIS_URL, maxRetriesPerRequest: null },

@@ -796,7 +796,6 @@ Copie o bloco abaixo para registrar cada execução:
 - **Próxima ação**
   - Concluir as etapas paralelas restantes (12, 16, 18) e prosseguir para a validação integrada na Etapa 19 (`prompts/19_validacao_completa_do_piloto.md`).
 
-
 ### Etapa 12 — 2026-12-27
 
 - **Objetivo**

@@ -105,6 +105,9 @@ const apiEnvSchema = z
     SMTP_HOST: z.string().min(1).default('127.0.0.1'),
     SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(1025),
     SMTP_FROM: z.string().min(3).default('Orbyze <nao-responda@orbyze.local>'),
+    SMTP_USER: z.string().min(1).optional(),
+    SMTP_PASSWORD: z.string().min(1).optional(),
+    SMTP_SECURE: booleanString('false'),
     AUTH_SECRET: z.string().min(32).optional(),
     APP_PUBLIC_URL: z.string().url().default('http://127.0.0.1:3000'),
     AUTH_BASE_URL: z.string().url().default('http://127.0.0.1:3001'),
@@ -136,6 +139,20 @@ const apiEnvSchema = z
     VISITOR_RETENTION_DAYS: z.coerce.number().int().min(1).max(365).default(30),
   })
   .superRefine((data, ctx) => {
+    if (Boolean(data.SMTP_USER) !== Boolean(data.SMTP_PASSWORD)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['SMTP_USER'],
+        message: 'Informe usuário e senha SMTP juntos.',
+      });
+    }
+    if (data.NODE_ENV === 'production' && (!data.SMTP_USER || !data.SMTP_PASSWORD)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['SMTP_USER'],
+        message: 'Credenciais SMTP obrigatórias em produção.',
+      });
+    }
     if (data.NODE_ENV === 'production' && (!data.AUTH_SECRET || data.AUTH_SECRET.length < 32)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
@@ -199,6 +216,9 @@ export function loadApiEnv(
     SMTP_HOST: merged.SMTP_HOST?.trim() || undefined,
     SMTP_PORT: merged.SMTP_PORT?.trim() || undefined,
     SMTP_FROM: merged.SMTP_FROM?.trim() || undefined,
+    SMTP_USER: merged.SMTP_USER?.trim() || undefined,
+    SMTP_PASSWORD: merged.SMTP_PASSWORD || undefined,
+    SMTP_SECURE: merged.SMTP_SECURE?.trim() || undefined,
     AUTH_SECRET: merged.AUTH_SECRET?.trim() || undefined,
     APP_PUBLIC_URL: merged.APP_PUBLIC_URL?.trim() || undefined,
     AUTH_BASE_URL: merged.AUTH_BASE_URL?.trim() || undefined,

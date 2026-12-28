@@ -165,11 +165,7 @@ export default async function HomePage() {
             >
               <div className="space-y-3">
                 {radarItems.slice(0, 3).map((article) => (
-                  <ArticleCard
-                    key={article.id}
-                    article={article}
-                    href={`/radar/${article.slug}`}
-                  />
+                  <ArticleCard key={article.id} article={article} href={`/radar/${article.slug}`} />
                 ))}
               </div>
             </AsyncState>

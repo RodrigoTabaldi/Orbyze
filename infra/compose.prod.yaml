@@ -37,7 +37,7 @@ services:
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
-    networks: [internal]
+    networks: [internal, outbound]
   worker:
     image: ${IMAGE_PREFIX:?obrigatório}/worker:${IMAGE_TAG:?use o commit}
     environment:
@@ -68,5 +68,6 @@ networks:
   internal:
     internal: true
   public: {}
+  outbound: {}
 volumes:
   postgres_data: {}

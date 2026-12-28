@@ -108,19 +108,33 @@ async function main() {
 
     await runCommand(
       'pnpm',
-      ['--filter', '@orbyze/api', 'exec', 'prisma', 'migrate', 'deploy', '--schema=prisma/schema.prisma'],
+      [
+        '--filter',
+        '@orbyze/api',
+        'exec',
+        'prisma',
+        'migrate',
+        'deploy',
+        '--schema=prisma/schema.prisma',
+      ],
       { env: sharedEnv, label: 'Aplicar migrações para E2E Etapa 15' },
     );
 
-    await runCommand(
-      'pnpm',
-      ['--filter', '@orbyze/api', 'exec', 'tsx', 'prisma/seed.ts'],
-      { env: sharedEnv, label: 'Seed de demonstração para E2E Etapa 15' },
-    );
+    await runCommand('pnpm', ['--filter', '@orbyze/api', 'exec', 'tsx', 'prisma/seed.ts'], {
+      env: sharedEnv,
+      label: 'Seed de demonstração para E2E Etapa 15',
+    });
 
     await runCommand(
       'pnpm',
-      ['--filter', '@orbyze/api', 'exec', 'tsx', 'src/modules/editorial/cli/editorial-cli.ts', 'search-rebuild'],
+      [
+        '--filter',
+        '@orbyze/api',
+        'exec',
+        'tsx',
+        'src/modules/editorial/cli/editorial-cli.ts',
+        'search-rebuild',
+      ],
       { env: sharedEnv, label: 'Reconstruir índice de busca para E2E Etapa 15' },
     );
 
@@ -132,14 +146,31 @@ async function main() {
 
     webProc = spawnManaged(
       'pnpm',
-      ['--filter', '@orbyze/web', 'exec', 'next', 'dev', '--hostname', '127.0.0.1', '--port', '3265'],
+      [
+        '--filter',
+        '@orbyze/web',
+        'exec',
+        'next',
+        'dev',
+        '--hostname',
+        '127.0.0.1',
+        '--port',
+        '3265',
+      ],
       { name: 'web', env: { ...sharedEnv, NODE_ENV: 'development' } },
     );
     await waitForHttp('http://127.0.0.1:3265/', 90000);
 
     await runCommand(
       'pnpm',
-      ['--filter', '@orbyze/web', 'exec', 'playwright', 'test', '--config=playwright.search.config.ts'],
+      [
+        '--filter',
+        '@orbyze/web',
+        'exec',
+        'playwright',
+        'test',
+        '--config=playwright.search.config.ts',
+      ],
       { env: sharedEnv, label: 'Playwright E2E Etapa 15 (Home + Buscar + T2)' },
     );
   } finally {

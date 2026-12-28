@@ -1,4 +1,4 @@
-﻿"""Transporte restrito para feeds: DNS público fixado e redireções controladas."""
+"""Transporte restrito para feeds: DNS público fixado e redireções controladas."""
 
 from __future__ import annotations
 
@@ -30,8 +30,13 @@ def validate_url(url: str, approved_host: str | None = None) -> str:
         parts = urlsplit(url)
         host = parts.hostname
         port = parts.port
-        if (parts.scheme != "https" or not host or parts.username is not None
-                or parts.password is not None or port not in (None, 443)):
+        if (
+            parts.scheme != "https"
+            or not host
+            or parts.username is not None
+            or parts.password is not None
+            or port not in (None, 443)
+        ):
             raise ValueError
         host = host.encode("idna").decode("ascii").lower().rstrip(".")
         if not host or (approved_host is not None and host != approved_host):
@@ -84,9 +89,12 @@ async def fetch_feed(payload: ParseRequest) -> FeedParseResult:
         headers["If-Modified-Since"] = payload.lastModified
     connector = aiohttp.TCPConnector(resolver=PublicResolver(), use_dns_cache=False)
     try:
-        async with asyncio.timeout(10), aiohttp.ClientSession(
-            connector=connector, trust_env=False, timeout=aiohttp.ClientTimeout(total=10)
-        ) as session:
+        async with (
+            asyncio.timeout(10),
+            aiohttp.ClientSession(
+                connector=connector, trust_env=False, timeout=aiohttp.ClientTimeout(total=10)
+            ) as session,
+        ):
             for _ in range(4):
                 validate_url(current, host)
                 async with session.get(current, headers=headers, allow_redirects=False) as response:

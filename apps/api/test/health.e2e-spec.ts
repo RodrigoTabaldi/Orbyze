@@ -3,6 +3,7 @@ import request from 'supertest';
 import { ApiEnvValidationError, loadApiEnv, type ApiEnv } from '../src/config/env.js';
 import { createApp } from '../src/create-app.js';
 import type { HealthProbes } from '../src/health/dependencies.service.js';
+import { JobsController } from '../src/jobs/jobs.controller.js';
 
 function createTestEnv(): ApiEnv {
   return loadApiEnv(
@@ -43,6 +44,42 @@ describe('API Config & Health Contracts (e2e)', () => {
     const env = createTestEnv();
     expect(env.AUTH_GOOGLE_ENABLED).toBe(false);
     expect(env.AI_PROVIDER_ENABLED).toBe(false);
+  });
+
+  it('exige credenciais SMTP completas em produção sem expor a senha', () => {
+    const base = {
+      NODE_ENV: 'production',
+      DATABASE_URL: 'postgresql://localhost/orbyze',
+      REDIS_URL: 'redis://localhost:6379',
+      AUTH_SECRET: 'a'.repeat(32),
+      SMTP_USER: 'usuario',
+    };
+    expect(() => loadApiEnv(base, { loadDotEnv: false })).toThrow(ApiEnvValidationError);
+    const env = loadApiEnv(
+      { ...base, SMTP_PASSWORD: 'segredo', SMTP_SECURE: 'true' },
+      { loadDotEnv: false },
+    );
+    expect(env.SMTP_SECURE).toBe(true);
+    expect(env.SMTP_USER).toBe('usuario');
+  });
+
+  it('não aceita tarefas pela rota de diagnóstico em produção', async () => {
+    const env = { ...createTestEnv(), NODE_ENV: 'production' as const };
+    const probes = {
+      enqueueJob: async () => {
+        throw new Error('Não deve enfileirar');
+      },
+    } as unknown as HealthProbes;
+    let status = 0;
+    const response = {
+      status(code: number) {
+        status = code;
+        return this;
+      },
+      json() {},
+    };
+    await new JobsController(env, probes).createJob({}, response);
+    expect(status).toBe(404);
   });
 
   describe('estados exigidos de /health/live, /health/ready, /health/read e POST /api/v1/jobs', () => {

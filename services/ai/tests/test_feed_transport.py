@@ -1,4 +1,4 @@
-﻿"""Segurança básica do transporte e autenticação entre serviços."""
+"""Segurança básica do transporte e autenticação entre serviços."""
 
 import aiohttp
 import pytest
@@ -8,11 +8,17 @@ from app.factory import create_app
 from app.feed_transport import FeedFetchError, validate_url
 
 
-@pytest.mark.parametrize("url", [
-    "http://example.org/feed", "https://127.0.0.1/feed", "https://[::1]/feed",
-    "https://169.254.169.254/feed", "https://user:pass@example.org/feed",
-    "https://example.org:444/feed",
-])
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://example.org/feed",
+        "https://127.0.0.1/feed",
+        "https://[::1]/feed",
+        "https://169.254.169.254/feed",
+        "https://user:pass@example.org/feed",
+        "https://example.org:444/feed",
+    ],
+)
 def test_forbidden_origin(url: str) -> None:
     with pytest.raises(FeedFetchError):
         validate_url(url)
@@ -25,18 +31,26 @@ def test_redirect_host_cannot_change() -> None:
 
 def test_endpoint_requires_secret() -> None:
     client = TestClient(create_app(raw_env={}))
-    result = client.post("/internal/v1/feeds/parse", json={
-        "sourceId": "s1", "url": "https://example.org/feed.xml",
-    })
+    result = client.post(
+        "/internal/v1/feeds/parse",
+        json={
+            "sourceId": "s1",
+            "url": "https://example.org/feed.xml",
+        },
+    )
     assert result.status_code == 401
 
 
 def test_authenticated_private_origin_refused() -> None:
     token = "x" * 32
     client = TestClient(create_app(raw_env={"FEED_SERVICE_TOKEN": token}))
-    result = client.post("/internal/v1/feeds/parse", headers={
-        "X-Orbyze-Internal-Secret": token,
-    }, json={"sourceId": "s1", "url": "https://127.0.0.1/feed"})
+    result = client.post(
+        "/internal/v1/feeds/parse",
+        headers={
+            "X-Orbyze-Internal-Secret": token,
+        },
+        json={"sourceId": "s1", "url": "https://127.0.0.1/feed"},
+    )
     assert result.status_code == 422
     assert result.json()["detail"]["code"] == "ORIGIN_FORBIDDEN"
 
@@ -73,9 +87,15 @@ def test_conditional_response_304(monkeypatch: pytest.MonkeyPatch) -> None:
             return Response()
 
     monkeypatch.setattr(aiohttp, "ClientSession", Session)
-    result = asyncio.run(transport.fetch_feed(transport.ParseRequest(
-        sourceId="s1", url="https://example.org/feed", etag='"v1"',
-    )))
+    result = asyncio.run(
+        transport.fetch_feed(
+            transport.ParseRequest(
+                sourceId="s1",
+                url="https://example.org/feed",
+                etag='"v1"',
+            )
+        )
+    )
     assert result.status == "unchanged"
     assert not result.items
 
@@ -101,7 +121,12 @@ def test_timeout_is_transient(monkeypatch: pytest.MonkeyPatch) -> None:
 
     monkeypatch.setattr(aiohttp, "ClientSession", Session)
     with pytest.raises(transport.FeedFetchError) as exc:
-        asyncio.run(transport.fetch_feed(transport.ParseRequest(
-            sourceId="s1", url="https://example.org/feed",
-        )))
+        asyncio.run(
+            transport.fetch_feed(
+                transport.ParseRequest(
+                    sourceId="s1",
+                    url="https://example.org/feed",
+                )
+            )
+        )
     assert exc.value.transient

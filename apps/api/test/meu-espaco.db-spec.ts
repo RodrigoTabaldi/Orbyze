@@ -43,7 +43,10 @@ function resolveTestDatabaseUrl(): string {
 
 function extractCookieHeader(setCookies: string[] | string | undefined): string {
   const list = Array.isArray(setCookies) ? setCookies : setCookies ? [setCookies] : [];
-  return list.map((c) => c.split(';')[0] ?? '').filter(Boolean).join('; ');
+  return list
+    .map((c) => c.split(';')[0] ?? '')
+    .filter(Boolean)
+    .join('; ');
 }
 
 function mergeCookies(base: string, setCookies: string[] | string | undefined): string {
@@ -75,6 +78,10 @@ describe('MeuEspaco & Retomada (PostgreSQL real)', () => {
 
     prisma = new PrismaClient({ datasources: { db: { url: databaseUrl } } });
     await prisma.$connect();
+    // A suíte compartilha o banco descartável com outras suítes executadas em série.
+    await prisma.$executeRawUnsafe(
+      'TRUNCATE TABLE "topics", "users", "actors", "contents" RESTART IDENTITY CASCADE',
+    );
     await runDemoSeed(prisma);
 
     env = loadApiEnv({
@@ -100,7 +107,12 @@ describe('MeuEspaco & Retomada (PostgreSQL real)', () => {
 
   afterAll(async () => {
     if (app) await app.close();
-    if (prisma) await prisma.$disconnect();
+    if (prisma) {
+      await prisma.$executeRawUnsafe(
+        'TRUNCATE TABLE "topics", "users", "actors", "contents" RESTART IDENTITY CASCADE',
+      );
+      await prisma.$disconnect();
+    }
   });
 
   async function registerAndLoginUser(emailPrefix: string) {
@@ -361,7 +373,11 @@ describe('MeuEspaco & Retomada (PostgreSQL real)', () => {
       .set('Cookie', cookie);
     expect(spaceWithFav.status).toBe(200);
     expect(spaceWithFav.headers['cache-control']).toContain('no-store');
-    expect(spaceWithFav.body.favoriteGuides.some((g: { guideSlug: string }) => g.guideSlug === guide.slug)).toBe(true);
+    expect(
+      spaceWithFav.body.favoriteGuides.some(
+        (g: { guideSlug: string }) => g.guideSlug === guide.slug,
+      ),
+    ).toBe(true);
 
     const del1 = await request(app.getHttpServer())
       .delete(`/api/v1/me/favorites/guides/${guide.slug}`)

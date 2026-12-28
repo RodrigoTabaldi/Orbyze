@@ -17,4 +17,5 @@ NEXT_PUBLIC_APP_URL=https://exemplo.invalid
 # No arquivo privado de runtime, configurar DATABASE_URL, DATABASE_MIGRATION_URL,
 # REDIS_URL, REDIS_KEY_PREFIX, AUTH_SECRET, AI_INTERNAL_SECRET, APP_PUBLIC_URL,
 # AUTH_BASE_URL, AUTH_TRUSTED_ORIGINS, NEXT_PUBLIC_APP_URL, SMTP_HOST, SMTP_PORT,
-# SMTP_FROM e AI_PROVIDER_ENABLED=false. Não registrar valores no diário.
+# SMTP_FROM, SMTP_USER, SMTP_PASSWORD, SMTP_SECURE (true para TLS implícito,
+# false para STARTTLS obrigatório) e AI_PROVIDER_ENABLED=false. Não registrar valores no diário.

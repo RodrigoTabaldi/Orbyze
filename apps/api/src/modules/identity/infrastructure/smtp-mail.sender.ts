@@ -5,6 +5,10 @@ export interface SmtpMailConfig {
   readonly host: string;
   readonly port: number;
   readonly from: string;
+  readonly user?: string;
+  readonly password?: string;
+  readonly secure: boolean;
+  readonly requireTLS: boolean;
 }
 
 export class SmtpMailSender implements MailSender {
@@ -16,8 +20,10 @@ export class SmtpMailSender implements MailSender {
     this.transporter = nodemailer.createTransport({
       host: config.host,
       port: config.port,
-      secure: false,
-      ignoreTLS: config.host === '127.0.0.1' || config.host === 'localhost',
+      secure: config.secure,
+      requireTLS: config.requireTLS && !config.secure,
+      auth:
+        config.user && config.password ? { user: config.user, pass: config.password } : undefined,
     });
   }
 

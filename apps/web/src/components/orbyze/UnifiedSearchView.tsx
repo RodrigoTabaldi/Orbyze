@@ -388,7 +388,9 @@ export function UnifiedSearchView({
                   >
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge variant="outline">{KIND_LABELS[item.kind]}</Badge>
-                      {item.exactMatch ? <Badge variant="inverted">Correspondência exata</Badge> : null}
+                      {item.exactMatch ? (
+                        <Badge variant="inverted">Correspondência exata</Badge>
+                      ) : null}
                       {item.topicSlug ? (
                         <span className="font-mono-label text-xs uppercase text-[#595959]">
                           {item.topicSlug}

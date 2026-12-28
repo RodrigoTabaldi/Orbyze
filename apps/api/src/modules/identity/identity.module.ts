@@ -47,6 +47,10 @@ export class IdentityModule {
               host: options.env.SMTP_HOST,
               port: options.env.SMTP_PORT,
               from: options.env.SMTP_FROM,
+              user: options.env.SMTP_USER,
+              password: options.env.SMTP_PASSWORD,
+              secure: options.env.SMTP_SECURE,
+              requireTLS: options.env.NODE_ENV === 'production',
             }),
         };
 

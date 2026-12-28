@@ -102,7 +102,6 @@ async function loginInPage(page, email, password, returnUrl = '/meu-espaco') {
 }
 
 async function main() {
-
   const sharedEnv = {
     NODE_ENV: 'development',
     ORBYZE_LOAD_ENV_FILE: 'false',
@@ -152,8 +151,13 @@ async function main() {
     const context1 = await browser.newContext();
     const page1 = await context1.newPage();
 
-    await page1.goto(`${WEB_URL}/labs/trabalho-prazo-inventado-ata`, { waitUntil: 'domcontentloaded' });
-    await page1.locator('label:has(input[type="radio"])').first().waitFor({ state: 'visible', timeout: 20_000 });
+    await page1.goto(`${WEB_URL}/labs/trabalho-prazo-inventado-ata`, {
+      waitUntil: 'domcontentloaded',
+    });
+    await page1
+      .locator('label:has(input[type="radio"])')
+      .first()
+      .waitFor({ state: 'visible', timeout: 20_000 });
     await page1.locator('label:has(input[type="radio"])').first().click();
     await page1.getByRole('button', { name: 'Conferir resposta' }).click();
     await page1.getByTestId('labs-attempt-feedback').waitFor({ timeout: 15_000 });
@@ -166,7 +170,9 @@ async function main() {
     // 3. Clica em "Agora não" e confirma que dados continuam separados
     await page1.click('[data-testid="defer-import-btn"]');
     await page1.waitForSelector('[data-testid="import-feedback"]', { timeout: 10_000 });
-    const continueTextAfterDefer = await page1.locator('[data-testid="section-continuar"]').innerText();
+    const continueTextAfterDefer = await page1
+      .locator('[data-testid="section-continuar"]')
+      .innerText();
     if (continueTextAfterDefer.includes('Trabalho')) {
       throw new Error('Dados do visitante vazaram para a conta após clicar em "Agora não"!');
     }
@@ -182,27 +188,42 @@ async function main() {
       page1.click('[data-testid="confirm-import-btn"]'),
     ]);
     await page1.waitForSelector('[data-testid="import-feedback"]', { timeout: 15_000 });
-    console.log('[e2e:meu-espaco] Import feedback:', await page1.locator('[data-testid="import-feedback"]').innerText());
-    await page1.waitForSelector('[data-testid="section-continuar"] [data-testid="guide-card-trabalho"]', {
-      timeout: 15_000,
-    });
+    console.log(
+      '[e2e:meu-espaco] Import feedback:',
+      await page1.locator('[data-testid="import-feedback"]').innerText(),
+    );
+    await page1.waitForSelector(
+      '[data-testid="section-continuar"] [data-testid="guide-card-trabalho"]',
+      {
+        timeout: 15_000,
+      },
+    );
 
     // 5. Favorita o guia trabalho
     await page1.click('[data-testid="section-continuar"] [data-testid="favorite-guide-trabalho"]');
-    await page1.waitForSelector('[data-testid="section-favoritos"] [data-testid="guide-card-trabalho"]', {
-      timeout: 15_000,
-    });
+    await page1.waitForSelector(
+      '[data-testid="section-favoritos"] [data-testid="guide-card-trabalho"]',
+      {
+        timeout: 15_000,
+      },
+    );
 
     // 6. Navegador 2 (dispositivo B): login com userA e valida retomada + home
     const context2 = await browser.newContext();
     const page2 = await context2.newPage();
     await loginInPage(page2, userA.email, userA.password, '/meu-espaco');
-    await page2.waitForSelector('[data-testid="section-continuar"] [data-testid="guide-card-trabalho"]', {
-      timeout: 15_000,
-    });
-    await page2.waitForSelector('[data-testid="section-favoritos"] [data-testid="guide-card-trabalho"]', {
-      timeout: 15_000,
-    });
+    await page2.waitForSelector(
+      '[data-testid="section-continuar"] [data-testid="guide-card-trabalho"]',
+      {
+        timeout: 15_000,
+      },
+    );
+    await page2.waitForSelector(
+      '[data-testid="section-favoritos"] [data-testid="guide-card-trabalho"]',
+      {
+        timeout: 15_000,
+      },
+    );
 
     await page2.goto(`${WEB_URL}/`, { waitUntil: 'domcontentloaded' });
     await page2.getByText(/Você parou no guia/i).waitFor({ timeout: 15_000 });
@@ -210,10 +231,9 @@ async function main() {
     // 7. Logout e login com userB no Navegador 2 -> zero vazamento
     await page2.goto(`${WEB_URL}/conta`, { waitUntil: 'domcontentloaded' });
     await Promise.all([
-      page2.waitForResponse(
-        (res) => res.url().includes('/api/auth/sign-out') && res.ok(),
-        { timeout: 15_000 },
-      ),
+      page2.waitForResponse((res) => res.url().includes('/api/auth/sign-out') && res.ok(), {
+        timeout: 15_000,
+      }),
       page2.click('button:has-text("Sair da conta")'),
     ]);
 

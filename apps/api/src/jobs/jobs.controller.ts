@@ -37,6 +37,12 @@ export class JobsController {
 
   @Post()
   async createJob(@Body() body: unknown, @Res() res: HttpJsonResponse): Promise<void> {
+    // A rota é uma ferramenta de diagnóstico, sem autenticação; não deve aceitar
+    // trabalho arbitrário em produção. As operações internas usam o serviço de filas.
+    if (this.env.NODE_ENV === 'production') {
+      res.status(HttpStatus.NOT_FOUND).json({ code: 'NOT_FOUND', message: 'Não encontrado.' });
+      return;
+    }
     const parsed = createJobBodySchema.safeParse(body);
     if (!parsed.success) {
       res.status(HttpStatus.BAD_REQUEST).json({

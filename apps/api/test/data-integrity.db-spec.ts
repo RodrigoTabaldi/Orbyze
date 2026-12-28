@@ -99,6 +99,7 @@ describe('Etapa 04 — PostgreSQL + Prisma, restrições SQL, seed e listagem Ra
   });
 
   afterAll(async () => {
+    await truncateAllTables(prisma);
     await prisma.$disconnect();
   });
 
