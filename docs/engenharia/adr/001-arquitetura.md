@@ -117,5 +117,5 @@ Antes da Etapa 01, o repositório continha apenas a documentação de produto, i
 | `docs/contexto/CONTEXTO.md` e `PROJETO.md`                                                     | Visão de produto e roteiro oficial na raiz                                                |
 | `docs/produto/Produto.pdf`, `docs/identidade/Identidade.pdf`, `docs/engenharia/Engenharia.pdf` | Referências canônicas inalteradas                                                         |
 | `docs/identidade/marca/Orbyze*.svg`                                                            | Vetores originais preservados; copiados como assets estáticos em `apps/web/public/brand/` |
-| `docs/prompts/01..20_*.md`                                                                          | Roteiro das 20 etapas preservado                                                          |
+| `docs/prompts/01..20_*.md`                                                                     | Roteiro das 20 etapas preservado                                                          |
 | `docs/operacao/execucao.md`                                                                    | Integrado e atualizado com as diretrizes operacionais e o registro da Etapa 01            |
