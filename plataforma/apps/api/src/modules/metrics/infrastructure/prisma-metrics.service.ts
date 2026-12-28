@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { UserRole } from '@prisma/client';
-import { PrismaService } from '../../../database/prisma.service.js';
+import { PrismaReadService } from '../../../database/prisma.service.js';
 import {
   pilotRates,
   publicTopics,
@@ -49,7 +49,7 @@ export function pilotWeeks(now: Date, zone: string): { start: Date; end: Date }[
 @Injectable()
 export class PrismaMetricsService {
   constructor(
-    @Inject(PrismaService) private readonly prisma: PrismaService,
+    @Inject(PrismaReadService) private readonly prisma: PrismaReadService,
     @Inject(METRICS_TIME_ZONE) private readonly timeZone: string,
   ) {
     new Intl.DateTimeFormat('en', { timeZone });

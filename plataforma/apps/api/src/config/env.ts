@@ -93,6 +93,20 @@ const apiEnvSchema = z
         message: 'URL PostgreSQL inválida',
       })
       .optional(),
+    DATABASE_READ_URL: z
+      .string()
+      .refine((value) => /^postgres(ql)?:\/\//i.test(value), {
+        message: 'URL PostgreSQL inválida',
+      })
+      .optional(),
+    DATABASE_AI_URL: z
+      .string()
+      .refine((value) => /^postgres(ql)?:\/\//i.test(value), {
+        message: 'URL PostgreSQL inválida',
+      })
+      .optional(),
+    PRISMA_CONNECTION_LIMIT: z.coerce.number().int().min(1).max(200).default(25),
+    PRISMA_POOL_TIMEOUT_SECONDS: z.coerce.number().int().min(1).max(120).default(15),
     REDIS_URL: z
       .string()
       .min(1)
@@ -100,6 +114,8 @@ const apiEnvSchema = z
         message: 'URL Redis inválida',
       }),
     REDIS_KEY_PREFIX: z.string().min(1).default('orbyze:dev'),
+    CACHE_ENABLED: booleanString('true'),
+    CACHE_TTL_SECONDS: z.coerce.number().int().min(1).max(3600).default(60),
     HEALTH_CHECK_TIMEOUT_MS: z.coerce.number().int().min(100).max(2000).default(2000),
     AI_SERVICE_URL: z.string().url().default('http://127.0.0.1:8000'),
     SMTP_HOST: z.string().min(1).default('127.0.0.1'),
@@ -125,7 +141,8 @@ const apiEnvSchema = z
     AUTH_RESET_TOKEN_TTL_SECONDS: z.coerce.number().int().min(1).max(86400).default(1800),
     AUTH_RATE_LIMIT_ENABLED: booleanString('true'),
     AUTH_RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().min(1).max(3600).default(60),
-    AUTH_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(1000).default(20),
+    AUTH_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(10000).default(120),
+    COMMENT_RATE_LIMIT_PER_MIN: z.coerce.number().int().min(1).max(5000).default(30),
     AUTH_GOOGLE_ENABLED: booleanString('false'),
     AUTH_GOOGLE_CLIENT_ID: z.string().optional(),
     AUTH_GOOGLE_CLIENT_SECRET: z.string().optional(),
@@ -138,7 +155,7 @@ const apiEnvSchema = z
     TUTOR_DAILY_BUDGET_CENTS: z.coerce.number().int().min(0).max(1000000).default(0),
     TUTOR_CALL_COST_CENTS: z.coerce.number().int().min(1).max(10000).default(1),
     TUTOR_TIMEOUT_MS: z.coerce.number().int().min(500).max(30000).default(8000),
-    TUTOR_RATE_LIMIT_PER_MIN: z.coerce.number().int().min(1).max(1000).default(20),
+    TUTOR_RATE_LIMIT_PER_MIN: z.coerce.number().int().min(1).max(5000).default(60),
     TUTOR_EMBEDDING_MODEL: z.string().min(1).default('local-chunk-v1'),
     VISITOR_RETENTION_DAYS: z.coerce.number().int().min(1).max(365).default(30),
   })
@@ -237,8 +254,14 @@ export function loadApiEnv(
     API_PORT: merged.API_PORT?.trim() || merged.PORT?.trim() || undefined,
     DATABASE_URL: merged.DATABASE_URL?.trim() || undefined,
     DATABASE_MIGRATION_URL: merged.DATABASE_MIGRATION_URL?.trim() || undefined,
+    DATABASE_READ_URL: merged.DATABASE_READ_URL?.trim() || undefined,
+    DATABASE_AI_URL: merged.DATABASE_AI_URL?.trim() || undefined,
+    PRISMA_CONNECTION_LIMIT: merged.PRISMA_CONNECTION_LIMIT?.trim() || undefined,
+    PRISMA_POOL_TIMEOUT_SECONDS: merged.PRISMA_POOL_TIMEOUT_SECONDS?.trim() || undefined,
     REDIS_URL: merged.REDIS_URL?.trim() || undefined,
     REDIS_KEY_PREFIX: merged.REDIS_KEY_PREFIX?.trim() || undefined,
+    CACHE_ENABLED: merged.CACHE_ENABLED?.trim() || undefined,
+    CACHE_TTL_SECONDS: merged.CACHE_TTL_SECONDS?.trim() || undefined,
     HEALTH_CHECK_TIMEOUT_MS: merged.HEALTH_CHECK_TIMEOUT_MS?.trim() || undefined,
     AI_SERVICE_URL: merged.AI_SERVICE_URL?.trim() || undefined,
     SMTP_HOST: merged.SMTP_HOST?.trim() || undefined,
@@ -259,6 +282,7 @@ export function loadApiEnv(
     AUTH_RATE_LIMIT_ENABLED: merged.AUTH_RATE_LIMIT_ENABLED?.trim() || undefined,
     AUTH_RATE_LIMIT_WINDOW_SECONDS: merged.AUTH_RATE_LIMIT_WINDOW_SECONDS?.trim() || undefined,
     AUTH_RATE_LIMIT_MAX: merged.AUTH_RATE_LIMIT_MAX?.trim() || undefined,
+    COMMENT_RATE_LIMIT_PER_MIN: merged.COMMENT_RATE_LIMIT_PER_MIN?.trim() || undefined,
     AUTH_GOOGLE_ENABLED: merged.AUTH_GOOGLE_ENABLED?.trim() || undefined,
     AUTH_GOOGLE_CLIENT_ID: merged.AUTH_GOOGLE_CLIENT_ID?.trim() || undefined,
     AUTH_GOOGLE_CLIENT_SECRET: merged.AUTH_GOOGLE_CLIENT_SECRET?.trim() || undefined,

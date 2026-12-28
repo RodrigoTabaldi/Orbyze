@@ -84,6 +84,7 @@ export class CommunityModule {
               ? new RedisCommentRateLimiter({
                   redisUrl: options.env.REDIS_URL,
                   keyPrefix: options.env.REDIS_KEY_PREFIX,
+                  maxPerWindow: options.env.COMMENT_RATE_LIMIT_PER_MIN,
                 })
               : new InMemoryCommentRateLimiter(),
         };

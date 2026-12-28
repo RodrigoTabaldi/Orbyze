@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ContentKind, ContentStatus } from '@prisma/client';
-import { PrismaService } from '../../../database/prisma.service.js';
+import { PrismaReadService } from '../../../database/prisma.service.js';
 
 export interface PublicSearchProjectionItem {
   readonly contentId: string;
@@ -22,8 +22,8 @@ export interface PublicSearchProjectionItem {
 @Injectable()
 export class PrismaSearchProjectionReader {
   constructor(
-    @Inject(PrismaService)
-    private readonly prisma: PrismaService,
+    @Inject(PrismaReadService)
+    private readonly prisma: PrismaReadService,
   ) {}
 
   async listPublicEntries(options?: {

@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ContentKind, ContentStatus } from '@prisma/client';
-import { PrismaService } from '../../../database/prisma.service.js';
+import { PrismaReadService } from '../../../database/prisma.service.js';
 import type { GuideReader } from '../application/guide-reader.port.js';
 import type {
   GuideConceptLink,
@@ -63,7 +63,7 @@ function parseExerciseOptions(value: unknown): GuideExerciseOption[] {
 
 @Injectable()
 export class PrismaGuideReader implements GuideReader {
-  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
+  constructor(@Inject(PrismaReadService) private readonly prisma: PrismaReadService) {}
 
   async findPublishedBySlug(slug: string): Promise<GuideReference | null> {
     const content = await this.prisma.content.findUnique({

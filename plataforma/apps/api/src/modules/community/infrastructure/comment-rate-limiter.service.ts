@@ -53,11 +53,18 @@ export class InMemoryCommentRateLimiter implements CommentRateLimiter {
  */
 export class RedisCommentRateLimiter implements CommentRateLimiter, OnModuleDestroy {
   private readonly redis: Redis | null;
-  private readonly fallback = new InMemoryCommentRateLimiter();
+  private readonly fallback: InMemoryCommentRateLimiter;
   private readonly keyPrefix: string;
+  private readonly maxPerWindow: number;
 
-  constructor(options: { readonly redisUrl?: string; readonly keyPrefix?: string }) {
+  constructor(options: {
+    readonly redisUrl?: string;
+    readonly keyPrefix?: string;
+    readonly maxPerWindow?: number;
+  }) {
     this.keyPrefix = options.keyPrefix?.trim() || 'orbyze';
+    this.maxPerWindow = options.maxPerWindow ?? MAX_COMMENTS_PER_MINUTE;
+    this.fallback = new InMemoryCommentRateLimiter(this.maxPerWindow);
     if (options.redisUrl) {
       this.redis = new Redis(options.redisUrl, {
         lazyConnect: true,
@@ -107,7 +114,7 @@ export class RedisCommentRateLimiter implements CommentRateLimiter, OnModuleDest
         key,
         String(cutoff),
         String(now),
-        String(MAX_COMMENTS_PER_MINUTE),
+        String(this.maxPerWindow),
         member,
         String(windowMs + 5000),
       )) as [number, number, string | number];

@@ -6,6 +6,7 @@ import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { fromNodeHeaders } from 'better-auth/node';
 import type { ApiEnv } from '../../../config/env.js';
+import { RedisCacheService } from '../../../common/cache/redis-cache.service.js';
 import { PrismaService } from '../../../database/prisma.service.js';
 import {
   IDENTITY_REPOSITORY_TOKEN,
@@ -323,6 +324,7 @@ function createOrbyzeBetterAuth(params: {
 export class BetterAuthService implements AuthSessionResolver {
   readonly auth: ReturnType<typeof createOrbyzeBetterAuth>;
   private readonly resendTimestamps = new Map<string, number>();
+  private readonly sessionCache: RedisCacheService;
 
   constructor(
     @Inject(PrismaService)
@@ -334,6 +336,12 @@ export class BetterAuthService implements AuthSessionResolver {
     @Inject(IDENTITY_REPOSITORY_TOKEN)
     private readonly identityRepository: IdentityRepository,
   ) {
+    this.sessionCache = new RedisCacheService({
+      enabled: this.env.CACHE_ENABLED && this.env.NODE_ENV !== 'test',
+      redisUrl: this.env.REDIS_URL,
+      keyPrefix: `${this.env.REDIS_KEY_PREFIX}:auth`,
+      defaultTtlSeconds: 15,
+    });
     this.auth = createOrbyzeBetterAuth({
       prisma: this.prisma,
       env: this.env,
@@ -365,16 +373,28 @@ export class BetterAuthService implements AuthSessionResolver {
       return null;
     }
 
-    const sessionResult = await this.auth.api.getSession({
-      headers: fromNodeHeaders(headers as IncomingHttpHeaders),
-    });
-
-    if (!sessionResult?.user?.id) {
+    const rawCookie = Array.isArray(cookieHeader) ? cookieHeader.join('; ') : cookieHeader;
+    if (!rawCookie.includes('session_token')) {
       return null;
     }
 
-    // Sempre busca papéis e estado atual no banco pelo identificador autenticado,
-    // garantindo efeito imediato quando um papel é revogado mesmo com a sessão ativa.
-    return this.identityRepository.findAccountById(sessionResult.user.id);
+    const cacheKey = `session:${hashToken(rawCookie)}`;
+    const { value } = await this.sessionCache.getOrComputeJson<AuthenticatedAccount | null>(
+      cacheKey,
+      async () => {
+        const sessionResult = await this.auth.api.getSession({
+          headers: fromNodeHeaders(headers as IncomingHttpHeaders),
+        });
+
+        if (!sessionResult?.user?.id) {
+          return null;
+        }
+
+        return this.identityRepository.findAccountById(sessionResult.user.id);
+      },
+      15,
+    );
+
+    return value;
   }
 }

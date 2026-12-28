@@ -48,6 +48,11 @@ export default async function HomePage() {
   const client = createOrbyzePublicClient({
     baseUrl: resolveInternalApiUrl(),
     timeoutMs: 2500,
+    fetchImpl: (input, init) => {
+      const rest = { ...(init ?? {}) };
+      delete rest.cache;
+      return fetch(input, { ...rest, next: { revalidate: 60 } } as RequestInit);
+    },
   });
 
   const [articlesRes, exercisesRes, guidesRes] = await Promise.allSettled([

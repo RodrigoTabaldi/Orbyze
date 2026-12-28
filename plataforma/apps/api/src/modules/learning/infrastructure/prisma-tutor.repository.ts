@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { ContentKind, ContentStatus } from '@prisma/client';
-import { PrismaService } from '../../../database/prisma.service.js';
+import { PrismaAiService } from '../../../database/prisma.service.js';
 import type {
   LessonForIndexing,
   StoredChunkRecord,
@@ -23,7 +23,7 @@ function asRecord(value: unknown): Record<string, unknown> {
 
 @Injectable()
 export class PrismaTutorRepository implements TutorRepository {
-  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
+  constructor(@Inject(PrismaAiService) private readonly prisma: PrismaAiService) {}
 
   async findPublishedContext(input: {
     lessonId?: string;

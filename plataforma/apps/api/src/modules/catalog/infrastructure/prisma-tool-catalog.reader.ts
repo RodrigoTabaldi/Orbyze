@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ContentKind, ContentStatus, type Prisma } from '@prisma/client';
-import { PrismaService } from '../../../database/prisma.service.js';
+import { PrismaReadService } from '../../../database/prisma.service.js';
 import type { ToolCatalogReader } from '../application/tool-catalog-reader.port.js';
 import { parseTriState, type ToolDetailEntity, type ToolTriState } from '../domain/tool.entity.js';
 
@@ -140,8 +140,8 @@ function mapToolRow(row: PublishedToolRow): ToolDetailEntity | null {
 @Injectable()
 export class PrismaToolCatalogReader implements ToolCatalogReader {
   constructor(
-    @Inject(PrismaService)
-    private readonly prisma: PrismaService,
+    @Inject(PrismaReadService)
+    private readonly prisma: PrismaReadService,
   ) {}
 
   async listAllPublished(): Promise<ToolDetailEntity[]> {

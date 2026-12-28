@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { CurrentUserProfile } from '@orbyze/contracts';
 import { getNavigationDestinations } from '@/lib/navigation';
 import { cn } from '@/lib/cn';
+import { AccountNavLink } from './AccountNavLink';
 import { BrandMark } from './BrandMark';
 import { SearchTrigger } from './SearchTrigger';
 import { SectionNavDesktop, SectionNavMobileDrawer } from './SectionNav';
@@ -78,13 +79,7 @@ export function AppShell({
               Meu espaço
             </Link>
 
-            <Link
-              href={accountHref}
-              className="hidden min-h-[44px] items-center gap-2 rounded-full bg-[#000000] px-5 py-2 text-sm font-bold text-[#FFFFFF] transition-colors hover:bg-[#242424] lg:inline-flex"
-            >
-              <span className="max-w-[140px] truncate">{accountLabel}</span>
-              <span aria-hidden="true">→</span>
-            </Link>
+            <AccountNavLink initialProfile={currentProfile} />
 
             <div className="lg:hidden">
               <SectionNavMobileDrawer

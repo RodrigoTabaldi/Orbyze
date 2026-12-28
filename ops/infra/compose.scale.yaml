@@ -1,0 +1,219 @@
+name: orbyze-scale
+
+services:
+  postgres-primary:
+    image: pgvector/pgvector:pg17
+    container_name: orbyze-pg-primary
+    restart: unless-stopped
+    command:
+      - postgres
+      - -c
+      - wal_level=replica
+      - -c
+      - max_wal_senders=10
+      - -c
+      - max_replication_slots=10
+      - -c
+      - hot_standby=on
+      - -c
+      - max_connections=200
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-orbyze}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-orbyze_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-orbyze_dev}
+      POSTGRES_REPLICATION_PASSWORD: ${POSTGRES_REPLICATION_PASSWORD:-orbyze_repl_password}
+    volumes:
+      - orbyze_pg_primary_data:/var/lib/postgresql/data
+      - ./postgres/init/01-pgvector.sql:/docker-entrypoint-initdb.d/01-pgvector.sql:ro
+      - ./postgres/replication/primary-init.sh:/docker-entrypoint-initdb.d/99-replication.sh:ro
+    networks:
+      - orbyze_scale_net
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-orbyze} -d ${POSTGRES_DB:-orbyze_dev}']
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+  postgres-replica:
+    image: pgvector/pgvector:pg17
+    container_name: orbyze-pg-replica
+    restart: unless-stopped
+    depends_on:
+      postgres-primary:
+        condition: service_healthy
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-orbyze}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-orbyze_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-orbyze_dev}
+      POSTGRES_REPLICATION_PASSWORD: ${POSTGRES_REPLICATION_PASSWORD:-orbyze_repl_password}
+    entrypoint: ['/bin/sh', '/replica-entrypoint.sh']
+    volumes:
+      - orbyze_pg_replica_data:/var/lib/postgresql/data
+      - ./postgres/replication/replica-entrypoint.sh:/replica-entrypoint.sh:ro
+    networks:
+      - orbyze_scale_net
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-orbyze} -d ${POSTGRES_DB:-orbyze_dev}']
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+  postgres-ai:
+    image: pgvector/pgvector:pg17
+    container_name: orbyze-pg-ai
+    restart: unless-stopped
+    command: ['postgres', '-c', 'max_connections=150']
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-orbyze}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-orbyze_dev_password}
+      POSTGRES_DB: ${POSTGRES_AI_DB:-orbyze_ai}
+    volumes:
+      - orbyze_pg_ai_data:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - orbyze_scale_net
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-orbyze} -d ${POSTGRES_AI_DB:-orbyze_ai}']
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: orbyze-scale-redis
+    restart: unless-stopped
+    command: ['redis-server', '--appendonly', 'yes', '--maxmemory-policy', 'noeviction']
+    networks:
+      - orbyze_scale_net
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+  mailpit:
+    image: axllent/mailpit:v1.24
+    container_name: orbyze-scale-mailpit
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:8026:8025'
+    networks:
+      - orbyze_scale_net
+    healthcheck:
+      test: ['CMD', '/mailpit', 'readyz']
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+  api-1: &api-base
+    image: orbyze-node:scale
+    restart: unless-stopped
+    depends_on:
+      postgres-primary:
+        condition: service_healthy
+      postgres-replica:
+        condition: service_healthy
+      postgres-ai:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      COMPONENT: api
+      NODE_ENV: development
+      ORBYZE_LOAD_ENV_FILE: 'false'
+      API_HOST: 0.0.0.0
+      API_PORT: 3001
+      DATABASE_URL: postgresql://orbyze:orbyze_dev_password@postgres-primary:5432/orbyze_dev
+      DATABASE_READ_URL: postgresql://orbyze:orbyze_dev_password@postgres-replica:5432/orbyze_dev
+      DATABASE_AI_URL: postgresql://orbyze:orbyze_dev_password@postgres-ai:5432/orbyze_ai
+      PRISMA_CONNECTION_LIMIT: 25
+      PRISMA_POOL_TIMEOUT_SECONDS: 15
+      REDIS_URL: redis://redis:6379/0
+      REDIS_KEY_PREFIX: orbyze:scale
+      CACHE_ENABLED: 'true'
+      CACHE_TTL_SECONDS: 60
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+      SMTP_SECURE: 'false'
+      SMTP_FROM: Orbyze <nao-responda@orbyze.local>
+      AUTH_SECRET: orbyze_scale_auth_secret_minimum_32_characters_here
+      WORKER_INTERNAL_SECRET: orbyze_scale_worker_secret_minimum_32_characters
+      AI_INTERNAL_SECRET: orbyze_scale_ai_secret_minimum_32_characters
+      APP_PUBLIC_URL: http://127.0.0.1:8080
+      AUTH_BASE_URL: http://127.0.0.1:8080
+      AUTH_TRUSTED_ORIGINS: http://127.0.0.1:8080,http://localhost:8080,http://127.0.0.1:3000
+      AUTH_RATE_LIMIT_ENABLED: 'true'
+      AUTH_RATE_LIMIT_WINDOW_SECONDS: 60
+      AUTH_RATE_LIMIT_MAX: 300
+      COMMENT_RATE_LIMIT_PER_MIN: 30
+      TUTOR_RATE_LIMIT_PER_MIN: 60
+      AUTH_GOOGLE_ENABLED: 'false'
+      AI_PROVIDER_ENABLED: 'false'
+    networks:
+      - orbyze_scale_net
+
+  api-2:
+    <<: *api-base
+    container_name: orbyze-scale-api-2
+
+  api-3:
+    <<: *api-base
+    container_name: orbyze-scale-api-3
+
+  web-1: &web-base
+    image: orbyze-node:scale
+    restart: unless-stopped
+    depends_on:
+      - api-1
+      - api-2
+      - api-3
+    environment:
+      COMPONENT: web
+      NODE_ENV: production
+      ORBYZE_LOAD_ENV_FILE: 'false'
+      PORT: 3000
+      API_INTERNAL_URL: http://nginx:80
+      NEXT_PUBLIC_APP_URL: http://127.0.0.1:8080
+      NEXT_PUBLIC_API_URL: http://127.0.0.1:8080
+    networks:
+      - orbyze_scale_net
+
+  web-2:
+    <<: *web-base
+    container_name: orbyze-scale-web-2
+
+  web-3:
+    <<: *web-base
+    container_name: orbyze-scale-web-3
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: orbyze-scale-nginx
+    restart: unless-stopped
+    depends_on:
+      - api-1
+      - api-2
+      - api-3
+      - web-1
+      - web-2
+      - web-3
+    ports:
+      - '127.0.0.1:8080:80'
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/orbyze-scale.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - orbyze_scale_net
+
+volumes:
+  orbyze_pg_primary_data:
+  orbyze_pg_replica_data:
+  orbyze_pg_ai_data:
+
+networks:
+  orbyze_scale_net:
+    driver: bridge

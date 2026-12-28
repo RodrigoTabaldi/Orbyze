@@ -13,6 +13,8 @@ import {
   type StructuredLogWriter,
 } from './common/request-context.middleware.js';
 import { loadApiEnv, type ApiEnv } from './config/env.js';
+import { createPublicCacheAndCdnMiddleware } from './common/cache/cdn-cache.middleware.js';
+import { RedisCacheService } from './common/cache/redis-cache.service.js';
 import type { HealthProbes } from './health/dependencies.service.js';
 import type { CommentRateLimiter } from './modules/community/application/rate-limiter.port.js';
 import type { CommunityRepository } from './modules/community/application/comment-repository.port.js';
@@ -136,6 +138,14 @@ export async function createApp(options: CreateAppOptions = {}): Promise<INestAp
   app.use((req: RequestWithContext, res: ResponseWithContext, next: () => void) => {
     requestContextMiddleware.use(req, res, next);
   });
+
+  const httpCache = new RedisCacheService({
+    enabled: env.CACHE_ENABLED && env.NODE_ENV !== 'test',
+    redisUrl: env.REDIS_URL,
+    keyPrefix: env.REDIS_KEY_PREFIX,
+    defaultTtlSeconds: env.CACHE_TTL_SECONDS,
+  });
+  app.use(createPublicCacheAndCdnMiddleware(httpCache));
 
   // Monta o manipulador oficial do Better Auth em /api/auth antes do body-parser JSON do Express.
   app.use(

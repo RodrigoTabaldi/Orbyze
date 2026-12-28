@@ -63,7 +63,13 @@ export class AppModule {
     return {
       module: AppModule,
       imports: [
-        DatabaseModule.register(options.env.DATABASE_URL),
+        DatabaseModule.register({
+          databaseUrl: options.env.DATABASE_URL,
+          readDatabaseUrl: options.env.DATABASE_READ_URL,
+          aiDatabaseUrl: options.env.DATABASE_AI_URL,
+          connectionLimit: options.env.PRISMA_CONNECTION_LIMIT,
+          poolTimeoutSeconds: options.env.PRISMA_POOL_TIMEOUT_SECONDS,
+        }),
         HealthModule.register({
           env: options.env,
           probes: options.probes,

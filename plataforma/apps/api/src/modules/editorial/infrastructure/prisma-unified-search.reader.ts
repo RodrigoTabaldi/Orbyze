@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { PrismaService } from '../../../database/prisma.service.js';
+import { PrismaReadService } from '../../../database/prisma.service.js';
 import {
   encodeUnifiedSearchCursor,
   type UnifiedSearchQueryInput,
@@ -30,8 +30,8 @@ interface RawSearchRow {
 @Injectable()
 export class PrismaUnifiedSearchReader implements UnifiedSearchReader {
   constructor(
-    @Inject(PrismaService)
-    private readonly prisma: PrismaService,
+    @Inject(PrismaReadService)
+    private readonly prisma: PrismaReadService,
   ) {}
 
   async search(input: UnifiedSearchQueryInput): Promise<UnifiedSearchQueryResult> {

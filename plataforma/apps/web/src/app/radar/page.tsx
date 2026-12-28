@@ -16,9 +16,8 @@ import {
   buildRadarHref,
   splitFeaturedArticle,
 } from '@/lib/radar-helpers';
-import { getServerCurrentProfile } from '@/lib/server-session';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: 'Orbyze Radar — Notícias, análises e guias editoriais de IA',
@@ -67,15 +66,12 @@ export default async function RadarPage({ searchParams }: RadarPageProps) {
   const activeType = parseArticleTypeParam(params.type);
   const activeCursor = params.cursor?.trim() || undefined;
 
-  const [currentProfile, articlesResponse] = await Promise.all([
-    getServerCurrentProfile().catch(() => null),
-    fetchPublishedArticles({
-      limit: 12,
-      topic: activeTopic,
-      type: activeType,
-      cursor: activeCursor,
-    }),
-  ]);
+  const articlesResponse = await fetchPublishedArticles({
+    limit: 12,
+    topic: activeTopic,
+    type: activeType,
+    cursor: activeCursor,
+  });
 
   const items = articlesResponse.result.ok ? articlesResponse.result.data.items : [];
   const nextCursor = articlesResponse.result.ok ? articlesResponse.result.data.nextCursor : null;
@@ -86,7 +82,7 @@ export default async function RadarPage({ searchParams }: RadarPageProps) {
   const hasActiveFilters = Boolean(activeTopic || activeType || activeCursor);
 
   return (
-    <AppShell sectionTitle="Radar" currentProfile={currentProfile} currentPathOverride="/radar">
+    <AppShell sectionTitle="Radar" currentPathOverride="/radar">
       <div className="space-y-10">
         {/* Cabeçalho editorial do Radar */}
         <header className="border-b border-[#D9D9D9] pb-8">

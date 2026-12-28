@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ContentKind, ContentStatus, type Prisma } from '@prisma/client';
-import { PrismaService } from '../../../database/prisma.service.js';
+import { PrismaReadService } from '../../../database/prisma.service.js';
 import type { ArticleReader, ArticleReaderPageQuery } from '../application/article-reader.port.js';
 import {
   ARTICLE_TYPES,
@@ -175,7 +175,7 @@ function parsePrimaryAction(data: unknown): ArticlePrimaryAction {
 
 @Injectable()
 export class PrismaArticleReader implements ArticleReader {
-  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
+  constructor(@Inject(PrismaReadService) private readonly prisma: PrismaReadService) {}
 
   async findPublishedPage(query: ArticleReaderPageQuery): Promise<ArticleEntity[]> {
     const where: Prisma.ContentWhereInput = {

@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ActorKind } from '@prisma/client';
-import { PrismaService } from '../../../database/prisma.service.js';
+import { PrismaReadService } from '../../../database/prisma.service.js';
 import type {
   LearningProgressReader,
   ResolvedLearningActor,
@@ -9,7 +9,7 @@ import type { ActorAttemptSnapshot } from '../domain/guide.entity.js';
 
 @Injectable()
 export class PrismaLearningProgressReader implements LearningProgressReader {
-  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
+  constructor(@Inject(PrismaReadService) private readonly prisma: PrismaReadService) {}
 
   async resolveActor(input: {
     userId: string | null;
