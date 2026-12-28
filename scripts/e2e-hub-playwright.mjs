@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { execSync, spawn } from 'node:child_process';
+import { execSync } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { Client } from 'pg';
 import { chromium } from 'playwright';
-import { REPO_ROOT, resolveSpawnTarget } from './lib/exec.mjs';
+import { REPO_ROOT, spawnManaged as spawnBaseManaged, stopProcess } from './lib/exec.mjs';
 
 const API_PORT = 3106;
 const WEB_PORT = 3105;
@@ -29,36 +29,15 @@ async function waitForHttp(url, timeoutMs = 45000) {
 }
 
 function spawnManaged(command, args, options) {
-  const { bin, binArgs } = resolveSpawnTarget(command, args);
-  const child = spawn(bin, binArgs, {
-    cwd: options.cwd ?? REPO_ROOT,
-    env: options.env,
-    stdio: ['ignore', 'pipe', 'pipe'],
+  return spawnBaseManaged(command, args, {
+    ...options,
+    onStderr: (chunk) => {
+      const text = chunk.toString();
+      if (text.includes('Error') || text.includes('error') || text.includes('FAILED')) {
+        process.stderr.write(`[${options.name}:err] ${text}`);
+      }
+    },
   });
-  child.stderr?.on('data', (chunk) => {
-    const text = chunk.toString();
-    if (text.includes('Error') || text.includes('error') || text.includes('FAILED')) {
-      process.stderr.write(`[${options.name}:err] ${text}`);
-    }
-  });
-  return child;
-}
-
-async function stopProcess(child) {
-  if (!child || child.exitCode !== null) {
-    return;
-  }
-  if (process.platform === 'win32' && child.pid) {
-    await new Promise((resolve) => {
-      const killer = spawn('taskkill', ['/pid', String(child.pid), '/T', '/F'], {
-        stdio: 'ignore',
-      });
-      killer.on('close', () => resolve());
-      killer.on('error', () => resolve());
-    });
-    return;
-  }
-  child.kill('SIGTERM');
 }
 
 async function createVerifiedAccount({ apiBase, pgClient, email, password, name, role }) {

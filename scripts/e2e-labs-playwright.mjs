@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import { Client } from 'pg';
 import { chromium } from 'playwright';
 import { getMergedLocalEnv } from './lib/env-loader.mjs';
-import { REPO_ROOT, resolveSpawnTarget, runCommand } from './lib/exec.mjs';
+import { runCommand, spawnManaged as spawnBaseManaged, stopProcess } from './lib/exec.mjs';
 import { cleanupTestResources } from './test-cleanup.mjs';
 
 const DEFAULT_ADMIN_DB = 'postgresql://orbyze:orbyze_dev_password@127.0.0.1:5432/orbyze_dev';
@@ -32,38 +31,18 @@ async function waitForHttp(url, timeoutMs = 30000) {
 }
 
 function spawnManaged(command, args, options) {
-  const { bin, binArgs } = resolveSpawnTarget(command, args);
-  const child = spawn(bin, binArgs, {
-    cwd: options.cwd ?? REPO_ROOT,
-    env: options.env,
-    stdio: ['ignore', 'pipe', 'pipe'],
+  return spawnBaseManaged(command, args, {
+    ...options,
+    onStderr:
+      options.name === 'web' || options.name === 'api'
+        ? (chunk) => {
+            const text = chunk.toString();
+            if (text.includes('Error') || text.includes('error') || text.includes('FAILED')) {
+              process.stderr.write(`[${options.name}:err] ${text}`);
+            }
+          }
+        : undefined,
   });
-  if (options.name === 'web' || options.name === 'api') {
-    child.stderr?.on('data', (chunk) => {
-      const text = chunk.toString();
-      if (text.includes('Error') || text.includes('error') || text.includes('FAILED')) {
-        process.stderr.write(`[${options.name}:err] ${text}`);
-      }
-    });
-  }
-  return child;
-}
-
-async function stopProcess(child) {
-  if (!child || child.exitCode !== null) {
-    return;
-  }
-  if (process.platform === 'win32' && child.pid) {
-    await new Promise((resolve) => {
-      const killer = spawn('taskkill', ['/pid', String(child.pid), '/T', '/F'], {
-        stdio: 'ignore',
-      });
-      killer.once('exit', () => resolve());
-      killer.once('error', () => resolve());
-    });
-    return;
-  }
-  child.kill('SIGTERM');
 }
 
 async function main() {

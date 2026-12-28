@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { Client } from 'pg';
 import { chromium } from 'playwright';
 import { getMergedLocalEnv } from './lib/env-loader.mjs';
-import { REPO_ROOT, resolveSpawnTarget, runCommand } from './lib/exec.mjs';
+import { runCommand, spawnManaged as spawnBaseManaged, stopProcess } from './lib/exec.mjs';
 import { cleanupTestResources } from './test-cleanup.mjs';
 
 const DEFAULT_ADMIN_DB = 'postgresql://orbyze:orbyze_dev_password@127.0.0.1:5432/orbyze_dev';
@@ -67,51 +66,18 @@ function extractVerifyLink(messageDetail) {
 }
 
 function spawnManaged(command, args, options) {
-  const { bin, binArgs } = resolveSpawnTarget(command, args);
-  const child = spawn(bin, binArgs, {
-    cwd: options.cwd ?? REPO_ROOT,
-    env: options.env,
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
-  child.stdout?.on('data', (chunk) => {
-    if (process.env.ORBYZE_E2E_VERBOSE === 'true') {
-      process.stdout.write(`[${options.name}] ${chunk}`);
-    }
-  });
-  child.stderr?.on('data', (chunk) => {
-    if (process.env.ORBYZE_E2E_VERBOSE === 'true') {
-      process.stderr.write(`[${options.name}:err] ${chunk}`);
-    }
-  });
-  return child;
-}
-
-async function stopProcess(child) {
-  if (!child || child.exitCode !== null) {
-    return;
-  }
-  if (process.platform === 'win32' && child.pid) {
-    await new Promise((resolve) => {
-      const killer = spawn('taskkill', ['/pid', String(child.pid), '/T', '/F'], {
-        stdio: 'ignore',
-      });
-      killer.once('exit', () => resolve());
-      killer.once('error', () => resolve());
-    });
-    return;
-  }
-  child.kill('SIGTERM');
-  await new Promise((resolve) => {
-    const timer = setTimeout(() => {
-      if (child.exitCode === null) {
-        child.kill('SIGKILL');
+  return spawnBaseManaged(command, args, {
+    ...options,
+    onStdout: (chunk) => {
+      if (process.env.ORBYZE_E2E_VERBOSE === 'true') {
+        process.stdout.write(`[${options.name}] ${chunk}`);
       }
-      resolve();
-    }, 4000);
-    child.once('exit', () => {
-      clearTimeout(timer);
-      resolve();
-    });
+    },
+    onStderr: (chunk) => {
+      if (process.env.ORBYZE_E2E_VERBOSE === 'true') {
+        process.stderr.write(`[${options.name}:err] ${chunk}`);
+      }
+    },
   });
 }
 

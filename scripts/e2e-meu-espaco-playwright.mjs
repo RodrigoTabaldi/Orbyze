@@ -1,9 +1,8 @@
-import { spawn } from 'node:child_process';
 import crypto from 'node:crypto';
 import pg from 'pg';
 import { chromium } from 'playwright';
 import { getMergedLocalEnv } from './lib/env-loader.mjs';
-import { runCommand, resolveSpawnTarget } from './lib/exec.mjs';
+import { runCommand, spawnManaged, stopProcess } from './lib/exec.mjs';
 import { cleanupTestResources } from './test-cleanup.mjs';
 
 const API_PORT = 3301;
@@ -37,36 +36,19 @@ async function waitForHttp(url, timeoutMs = 45_000) {
   throw new Error(`Timeout aguardando ${url}`);
 }
 
-async function stopProcess(child) {
-  if (!child || child.exitCode !== null) return;
-  if (process.platform === 'win32' && child.pid) {
-    await new Promise((resolve) => {
-      const killer = spawn('taskkill', ['/pid', String(child.pid), '/T', '/F'], {
-        stdio: 'ignore',
-      });
-      killer.once('exit', () => resolve());
-      killer.once('error', () => resolve());
-    });
-    return;
-  }
-  child.kill('SIGTERM');
-}
 function spawnServer(command, args, env, label) {
-  const { bin, binArgs } = resolveSpawnTarget(command, args);
-  const proc = spawn(bin, binArgs, {
+  return spawnManaged(command, args, {
     env: { ...process.env, ...env },
-    stdio: ['ignore', 'pipe', 'pipe'],
+    onStdout: (d) => {
+      if (process.env.E2E_VERBOSE) process.stdout.write(`[${label}] ${d}`);
+    },
+    onStderr: (d) => {
+      const text = String(d);
+      if (process.env.E2E_VERBOSE || text.includes('Error') || text.includes('error')) {
+        process.stderr.write(`[${label}] ${text}`);
+      }
+    },
   });
-  proc.stdout.on('data', (d) => {
-    if (process.env.E2E_VERBOSE) process.stdout.write(`[${label}] ${d}`);
-  });
-  proc.stderr.on('data', (d) => {
-    const text = String(d);
-    if (process.env.E2E_VERBOSE || text.includes('Error') || text.includes('error')) {
-      process.stderr.write(`[${label}] ${text}`);
-    }
-  });
-  return proc;
 }
 
 async function markUserVerified(email) {
