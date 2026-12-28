@@ -68,6 +68,7 @@ describe.skipIf(process.env.RUN_REDIS_INTEGRATION !== 'true')('worker com Redis 
       state = await job.getState();
     }
     expect(state).toBe('completed');
-    expect(requests).toBeGreaterThanOrEqual(2);
+    // A reconciliação inicial pode compartilhar a requisição com o job.
+    expect(requests).toBeGreaterThanOrEqual(1);
   }, 20000);
 });

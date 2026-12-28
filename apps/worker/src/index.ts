@@ -71,6 +71,18 @@ export interface ManagedWorkerHandle {
   shutdown(reason: string): Promise<void>;
 }
 
+export function shareInFlight(operation: () => Promise<void>): () => Promise<void> {
+  let pending: Promise<void> | undefined;
+  return () => {
+    if (!pending) {
+      pending = operation().finally(() => {
+        pending = undefined;
+      });
+    }
+    return pending;
+  };
+}
+
 export async function startWorkerRuntime(env: WorkerEnv): Promise<ManagedWorkerHandle> {
   const probeClient = new Redis(env.REDIS_URL, {
     lazyConnect: true,
@@ -101,7 +113,7 @@ export async function startWorkerRuntime(env: WorkerEnv): Promise<ManagedWorkerH
     await probeClient.quit().catch(() => probeClient.disconnect());
   }
 
-  const processEditorialEvents = async (): Promise<void> => {
+  const requestEditorialProcessing = async (): Promise<void> => {
     const response = await fetch(
       `${env.API_INTERNAL_URL.replace(/\/+$/, '')}/internal/v1/editorial/process-events`,
       {
@@ -116,6 +128,10 @@ export async function startWorkerRuntime(env: WorkerEnv): Promise<ManagedWorkerH
     if (result.busy || result.failedEvents)
       throw new Error('Eventos editoriais ocupados ou com falha; nova tentativa necessária.');
   };
+
+  // A reconciliação e os jobs compartilham o mesmo processamento para não
+  // disputarem o bloqueio editorial entre si dentro deste processo.
+  const processEditorialEvents = shareInFlight(requestEditorialProcessing);
 
   let reconciling = false;
   const reconcile = () => {
