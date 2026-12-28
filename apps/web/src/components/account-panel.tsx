@@ -1,6 +1,7 @@
 'use client';
 
 import type { CurrentUserProfile } from '@orbyze/contracts';
+import { useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
@@ -14,6 +15,7 @@ interface AccountPanelProps {
 
 export function AccountPanel({ initialProfile }: AccountPanelProps) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [profile, setProfile] = useState<CurrentUserProfile>(initialProfile);
   const [displayName, setDisplayName] = useState(initialProfile.displayName);
   const [fieldError, setFieldError] = useState<string | null>(null);
@@ -101,7 +103,8 @@ export function AccountPanel({ initialProfile }: AccountPanelProps) {
       setDisplayName(updated.displayName);
       setStatusMessage('Nome de exibição atualizado com sucesso.');
       try {
-        window.sessionStorage.removeItem(DISPLAY_NAME_DRAFT_KEY);
+        queryClient.clear();
+        window.sessionStorage.clear();
       } catch {
         // Ignora indisponibilidade de sessionStorage.
       }
@@ -126,7 +129,8 @@ export function AccountPanel({ initialProfile }: AccountPanelProps) {
         body: JSON.stringify({}),
       });
       try {
-        window.sessionStorage.removeItem(DISPLAY_NAME_DRAFT_KEY);
+        queryClient.clear();
+        window.sessionStorage.clear();
       } catch {
         // Ignora indisponibilidade de sessionStorage.
       }

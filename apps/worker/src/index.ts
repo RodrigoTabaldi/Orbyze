@@ -2,6 +2,7 @@ import { Queue, Worker } from 'bullmq';
 import { Redis } from 'ioredis';
 import {
   ALL_QUEUE_DEFINITIONS,
+  QUEUE_NAMES,
   contentIndexJobSchema,
   radarCollectJobSchema,
   type QueueName,
@@ -104,6 +105,11 @@ export async function startWorkerRuntime(env: WorkerEnv): Promise<ManagedWorkerH
     const worker = new Worker(
       definition.name,
       async (job) => {
+        if (definition.name === QUEUE_NAMES.RADAR_COLLECT) {
+          // Não confirmar coletas enquanto o fluxo de persistência não estiver integrado.
+          radarCollectJobSchema.parse(job.data);
+          throw new Error('Coleta Radar ainda não integrada; tarefa preservada como falha.');
+        }
         console.log(
           JSON.stringify({
             service: 'worker',

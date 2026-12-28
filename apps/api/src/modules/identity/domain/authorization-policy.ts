@@ -4,6 +4,8 @@ export type AuthorizationOperation =
   | 'profile:read'
   | 'profile:update_display_name'
   | 'comment:create'
+  | 'comment:edit_own'
+  | 'report:create'
   | 'article:create_draft'
   | 'editorial:read'
   | 'editorial:write'
@@ -12,6 +14,8 @@ export type AuthorizationOperation =
   | 'editorial:archive'
   | 'editorial:process_events'
   | 'report:list'
+  | 'report:resolve'
+  | 'moderation:read_audit'
   | 'user:replace_roles'
   | 'metrics:read_private';
 
@@ -40,6 +44,16 @@ export const AUTHORIZATION_MATRIX: Record<AuthorizationOperation, OperationRule>
     requiredRoles: ['member'],
     requireVerifiedEmail: true,
     description: 'Publicar comentários e respostas no Hub (exige e-mail confirmado).',
+  },
+  'comment:edit_own': {
+    requiredRoles: ['member'],
+    requireVerifiedEmail: true,
+    description: 'Editar apenas o texto do próprio comentário visível (exige e-mail confirmado).',
+  },
+  'report:create': {
+    requiredRoles: ['member'],
+    requireVerifiedEmail: true,
+    description: 'Registrar denúncia de comentário publicado no Hub (exige e-mail confirmado).',
   },
   'article:create_draft': {
     requiredRoles: ['editor'],
@@ -80,6 +94,17 @@ export const AUTHORIZATION_MATRIX: Record<AuthorizationOperation, OperationRule>
     requiredRoles: ['moderator'],
     requireVerifiedEmail: true,
     description: 'Consultar e tratar denúncias da comunidade (GET /api/v1/admin/reports).',
+  },
+  'report:resolve': {
+    requiredRoles: ['moderator'],
+    requireVerifiedEmail: true,
+    description:
+      'Decidir denúncia ou moderar comentário (manter, ocultar ou restaurar com motivo).',
+  },
+  'moderation:read_audit': {
+    requiredRoles: ['moderator'],
+    requireVerifiedEmail: true,
+    description: 'Consultar histórico de ações de moderação sem expor denunciantes.',
   },
   'user:replace_roles': {
     requiredRoles: ['admin'],

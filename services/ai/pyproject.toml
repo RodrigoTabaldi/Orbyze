@@ -4,7 +4,9 @@ version = "0.1.0"
 description = "Serviço interno de coleta de pautas e tutor opcional da Orbyze."
 requires-python = ">=3.12,<3.16"
 dependencies = [
+    "aiohttp>=3.14.5",
     "fastapi==0.169.0",
+    "feedparser>=6.0.14",
     "pydantic==2.14.4",
     "uvicorn==0.58.0",
 ]

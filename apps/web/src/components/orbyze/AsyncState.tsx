@@ -20,6 +20,9 @@ export interface AsyncStateProps {
   emptyAction?: React.ReactNode;
   errorTitle?: string;
   errorDescription?: string;
+  title?: string;
+  description?: string;
+  retryHref?: string;
   sessionReturnTo?: string;
   /** Quantidade de cartões-esqueleto preservando as dimensões no carregamento */
   skeletonCount?: number;
@@ -44,6 +47,9 @@ export function AsyncState({
   emptyAction,
   errorTitle = 'Não foi possível carregar este conteúdo',
   errorDescription = 'Verifique sua conexão e tente novamente. Sua navegação atual foi preservada.',
+  title,
+  description,
+  retryHref,
   sessionReturnTo = '/',
   skeletonCount = 3,
   skeletonHeightClass = 'h-32',
@@ -104,11 +110,13 @@ export function AsyncState({
   }
 
   if (status === 'error') {
+    const resolvedErrorTitle = title ?? errorTitle;
+    const resolvedErrorDescription = description ?? errorDescription;
     return (
       <Alert
         tone="error"
-        title={errorTitle}
-        description={errorDescription}
+        title={resolvedErrorTitle}
+        description={resolvedErrorDescription}
         action={
           onRetry ? (
             <Button
@@ -120,6 +128,10 @@ export function AsyncState({
             >
               {isRetrying ? 'Tentando novamente...' : 'Tentar novamente'}
             </Button>
+          ) : retryHref ? (
+            <Button asChild variant="primary" size="sm">
+              <Link href={retryHref}>Tentar novamente</Link>
+            </Button>
           ) : undefined
         }
       />
@@ -127,17 +139,19 @@ export function AsyncState({
   }
 
   if (status === 'empty') {
+    const resolvedEmptyTitle = title ?? emptyTitle;
+    const resolvedEmptyDescription = description ?? emptyDescription;
     return (
       <section
-        aria-label={emptyTitle}
+        aria-label={resolvedEmptyTitle}
         className="rounded-2xl border border-[#D9D9D9] bg-[#F2F2F2] p-8 text-left"
       >
         <p className="font-mono-label text-xs uppercase tracking-widest text-[#595959]">
           LISTA VAZIA
         </p>
-        <h3 className="mt-2 text-xl font-bold text-[#000000]">{emptyTitle}</h3>
+        <h3 className="mt-2 text-xl font-bold text-[#000000]">{resolvedEmptyTitle}</h3>
         <p className="mt-2 max-w-[70ch] text-sm leading-relaxed text-[#595959]">
-          {emptyDescription}
+          {resolvedEmptyDescription}
         </p>
         {emptyAction ? <div className="mt-5">{emptyAction}</div> : null}
       </section>

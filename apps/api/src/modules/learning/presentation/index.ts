@@ -1,2 +1,4 @@
-// Camada de apresentação do módulo de aprendizagem (Academy/Labs nas Etapas 10-12).
-export const LEARNING_PRESENTATION_VERSION = '0.3.0';
+export { ExercisesController } from './exercises.controller.js';
+export { GuidesController } from './guides.controller.js';
+export { MeProgressController } from './me-progress.controller.js';
+export { TutorController } from './tutor.controller.js';

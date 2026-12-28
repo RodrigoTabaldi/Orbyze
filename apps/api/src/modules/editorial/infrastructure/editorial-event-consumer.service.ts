@@ -18,10 +18,7 @@ import {
   type WebRevalidationPort,
 } from '../application/editorial-admin.port.js';
 import type { EditorialContentKind } from '../domain/editorial-state-machine.js';
-import {
-  extractPlainTextFromDocument,
-  validateAndSanitizeTiptapDocument,
-} from '../domain/tiptap-document.js';
+import { upsertSearchProjectionFromContent } from './search-projection-writer.js';
 
 export const EDITORIAL_DELIVERY_TARGETS = ['search_projection', 'web_revalidation'] as const;
 export type EditorialDeliveryTarget = (typeof EDITORIAL_DELIVERY_TARGETS)[number];
@@ -264,76 +261,7 @@ async function applySearchProjectionUpdate(
     return;
   }
 
-  const rev = content.publishedRevision;
-  const existingProjection = await prisma.searchProjection.findUnique({
-    where: { contentId: content.id },
-    select: { revisionNumber: true, lastEventId: true },
-  });
-
-  // Proteção contra evento fora de ordem (não regredir revisão mais nova na projeção)
-  if (
-    existingProjection &&
-    existingProjection.revisionNumber > rev.number &&
-    existingProjection.lastEventId !== event.id
-  ) {
-    return;
-  }
-
-  let bodyText = '';
-  if (rev.documentJson) {
-    const validated = validateAndSanitizeTiptapDocument(rev.documentJson);
-    if (validated.ok) {
-      bodyText = extractPlainTextFromDocument(validated.document);
-    }
-  }
-  if (!bodyText) {
-    if (rev.articleDetail) {
-      bodyText = rev.articleDetail.bodyMarkdown;
-    } else if (rev.conceptDetail) {
-      bodyText = [
-        rev.conceptDetail.definitionBeginner,
-        rev.conceptDetail.definitionPro,
-        rev.conceptDetail.exampleMarkdown,
-      ].join('\n');
-    } else if (rev.guideDetail) {
-      bodyText = `${rev.guideDetail.objective}\n${rev.guideDetail.deliverable}`;
-    } else if (rev.exerciseDetail) {
-      // NUNCA inclui gabarito privado na projeção de busca!
-      bodyText = rev.exerciseDetail.promptMarkdown;
-    } else if (rev.toolDetail) {
-      bodyText = `${rev.toolDetail.vendor} ${rev.toolDetail.pricingModel}`;
-    }
-  }
-
-  await prisma.searchProjection.upsert({
-    where: { contentId: content.id },
-    create: {
-      contentId: content.id,
-      kind: content.kind,
-      slug: content.slug,
-      topicSlug: content.topic?.slug ?? null,
-      revisionId: rev.id,
-      revisionNumber: rev.number,
-      title: rev.title,
-      summary: rev.summary,
-      bodyText,
-      status: ContentStatus.PUBLISHED,
-      publishedAt: content.publishedAt,
-      lastEventId: event.id,
-    },
-    update: {
-      slug: content.slug,
-      topicSlug: content.topic?.slug ?? null,
-      revisionId: rev.id,
-      revisionNumber: rev.number,
-      title: rev.title,
-      summary: rev.summary,
-      bodyText,
-      status: ContentStatus.PUBLISHED,
-      publishedAt: content.publishedAt,
-      lastEventId: event.id,
-    },
-  });
+  await upsertSearchProjectionFromContent(prisma, content, event.id);
 }
 
 @Injectable()

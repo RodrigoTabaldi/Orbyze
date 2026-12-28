@@ -7,6 +7,7 @@ const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? `http://127.0.0.1:${port}`;
 
 export default defineConfig({
   testDir: path.join(rootDir, 'e2e'),
+  testMatch: /ui-navigation\.spec\.ts/,
   timeout: 45_000,
   expect: {
     timeout: 10_000,
@@ -24,6 +25,10 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
     },
+    {
+      name: 'firefox',
+      use: { ...devices['Desktop Firefox'] },
+    },
   ],
   webServer: process.env.PLAYWRIGHT_BASE_URL
     ? undefined
@@ -36,6 +41,7 @@ export default defineConfig({
         env: {
           ...process.env,
           NODE_ENV: 'development',
+          NEXT_DIST_DIR: '.next-e2e-ui',
           API_INTERNAL_URL: process.env.API_INTERNAL_URL ?? 'http://127.0.0.1:3001',
           ORBYZE_SHOW_DEV_DIAGNOSTICS: 'true',
         },

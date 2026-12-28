@@ -72,6 +72,13 @@ export function AppShell({
             <SearchTrigger includeUpcoming={includeUpcomingNav} variant="icon" />
 
             <Link
+              href="/meu-espaco"
+              className="hidden min-h-[44px] items-center rounded-full border border-[#D9D9D9] bg-[#FFFFFF] px-4 py-2 text-sm font-semibold text-[#000000] transition-colors hover:border-[#000000] lg:inline-flex"
+            >
+              Meu espaço
+            </Link>
+
+            <Link
               href={accountHref}
               className="hidden min-h-[44px] items-center gap-2 rounded-full bg-[#000000] px-5 py-2 text-sm font-bold text-[#FFFFFF] transition-colors hover:bg-[#242424] lg:inline-flex"
             >
@@ -115,6 +122,14 @@ export function AppShell({
 
           <div className="flex flex-wrap items-center gap-4">
             <span className="font-mono-label uppercase">PT-BR · PILOTO GRATUITO</span>
+            {currentProfile?.emailVerified && currentProfile.roles.includes('admin') ? (
+              <Link
+                href="/admin/insights"
+                className="font-mono-label text-[#000000] underline underline-offset-4"
+              >
+                Painel do piloto
+              </Link>
+            ) : null}
             {isDev ? (
               <>
                 <Link

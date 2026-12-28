@@ -1,0 +1,20 @@
+# Modelo sem credenciais. Preencher fora do repositório; restringir acesso (chmod 600).
+COMPOSE_PROJECT_NAME=orbyze-homologacao
+IMAGE_PREFIX=registry.example/orbyze
+IMAGE_TAG=COMMIT_COMPLETO
+POSTGRES_USER=orbyze
+POSTGRES_DB=orbyze
+POSTGRES_PASSWORD=
+RUNTIME_ENV_FILE=/caminho/privado/orbyze.runtime.env
+TLS_CERT_DIR=/caminho/privado/certificado
+HTTP_PORT=80
+HTTPS_PORT=443
+AUTH_SECRET=
+AI_INTERNAL_SECRET=
+REDIS_KEY_PREFIX=orbyze:homologacao
+NEXT_PUBLIC_APP_URL=https://exemplo.invalid
+
+# No arquivo privado de runtime, configurar DATABASE_URL, DATABASE_MIGRATION_URL,
+# REDIS_URL, REDIS_KEY_PREFIX, AUTH_SECRET, AI_INTERNAL_SECRET, APP_PUBLIC_URL,
+# AUTH_BASE_URL, AUTH_TRUSTED_ORIGINS, NEXT_PUBLIC_APP_URL, SMTP_HOST, SMTP_PORT,
+# SMTP_FROM e AI_PROVIDER_ENABLED=false. Não registrar valores no diário.

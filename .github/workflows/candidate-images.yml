@@ -1,0 +1,31 @@
+name: Imagens candidatas (sem publicação)
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        component: [web, api, worker, ai]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - name: Compilar imagem candidata local, sem enviar ao registro
+        env:
+          COMMIT: ${{ github.event.workflow_run.head_sha }}
+          COMPONENT: ${{ matrix.component }}
+        run: |
+          if [ "$COMPONENT" = ai ]; then
+            docker build -f infra/production/Dockerfile.ai -t "orbyze-ai:$COMMIT" .
+          else
+            docker build -f infra/production/Dockerfile.node --build-arg "COMPONENT=$COMPONENT" -t "orbyze-$COMPONENT:$COMMIT" .
+          fi
+      - name: Registrar impedimento de entrega
+        run: echo 'Somente build; homologação, registro de imagens e publicação não estão configurados.' >> "$GITHUB_STEP_SUMMARY"

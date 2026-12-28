@@ -1,15 +1,23 @@
 import {
   createOrbyzePublicClient,
   type ApiCallResult,
+  type ArticleCommentsResponse,
+  type CommentThreadResponse,
   type ConceptDetailResponse,
   type ConceptGraphQuery,
   type ConceptGraphResponse,
+  type GuideDetailResponse,
   type HealthCheckResult,
   type HealthLiveResponse,
   type HealthReadyResponse,
+  type HubDiscussionsResponse,
   type ListPublishedArticlesQuery,
   type ListPublishedArticlesResponse,
+  type ListPublishedGuidesResponse,
+  type MeLearningProgressResponse,
   type PublishedArticleDetail,
+  type UnifiedSearchQuery,
+  type UnifiedSearchResponse,
 } from '@orbyze/contracts';
 import { loadWebEnv } from '@/config/env';
 
@@ -148,6 +156,180 @@ export async function fetchConceptBySlug(
   });
 
   const result = await client.getConceptBySlug(slug, {
+    headers: options.headers,
+    signal: options.signal,
+  });
+
+  return { targetUrl, result };
+}
+
+export async function fetchPublishedGuides(
+  options: {
+    baseUrl?: string;
+    fetchImpl?: typeof fetch;
+    timeoutMs?: number;
+    headers?: Record<string, string>;
+    signal?: AbortSignal;
+  } = {},
+): Promise<{ targetUrl: string; result: ApiCallResult<ListPublishedGuidesResponse> }> {
+  const targetUrl = (options.baseUrl ?? resolveInternalApiUrl()).replace(/\/+$/, '');
+  const client = createOrbyzePublicClient({
+    baseUrl: targetUrl,
+    fetchImpl: options.fetchImpl,
+    timeoutMs: options.timeoutMs ?? 2000,
+  });
+
+  const result = await client.listPublishedGuides({
+    headers: options.headers,
+    signal: options.signal,
+  });
+
+  return { targetUrl, result };
+}
+
+export async function fetchPublishedGuideBySlug(
+  slug: string,
+  options: {
+    baseUrl?: string;
+    fetchImpl?: typeof fetch;
+    timeoutMs?: number;
+    headers?: Record<string, string>;
+    signal?: AbortSignal;
+  } = {},
+): Promise<{ targetUrl: string; result: ApiCallResult<GuideDetailResponse> }> {
+  const targetUrl = (options.baseUrl ?? resolveInternalApiUrl()).replace(/\/+$/, '');
+  const client = createOrbyzePublicClient({
+    baseUrl: targetUrl,
+    fetchImpl: options.fetchImpl,
+    timeoutMs: options.timeoutMs ?? 2000,
+  });
+
+  const result = await client.getPublishedGuideBySlug(slug, {
+    headers: options.headers,
+    signal: options.signal,
+  });
+
+  return { targetUrl, result };
+}
+
+export async function fetchMyLearningProgress(
+  options: {
+    baseUrl?: string;
+    fetchImpl?: typeof fetch;
+    timeoutMs?: number;
+    headers?: Record<string, string>;
+    signal?: AbortSignal;
+  } = {},
+): Promise<{ targetUrl: string; result: ApiCallResult<MeLearningProgressResponse> }> {
+  const targetUrl = (options.baseUrl ?? resolveInternalApiUrl()).replace(/\/+$/, '');
+  const client = createOrbyzePublicClient({
+    baseUrl: targetUrl,
+    fetchImpl: options.fetchImpl,
+    timeoutMs: options.timeoutMs ?? 2000,
+  });
+
+  const result = await client.getMyLearningProgress({
+    headers: options.headers,
+    signal: options.signal,
+  });
+
+  return { targetUrl, result };
+}
+
+export async function fetchUnifiedSearch(
+  query: UnifiedSearchQuery = {},
+  options: {
+    baseUrl?: string;
+    fetchImpl?: typeof fetch;
+    timeoutMs?: number;
+    headers?: Record<string, string>;
+    signal?: AbortSignal;
+  } = {},
+): Promise<{ targetUrl: string; result: ApiCallResult<UnifiedSearchResponse> }> {
+  const targetUrl = (options.baseUrl ?? resolveInternalApiUrl()).replace(/\/+$/, '');
+  const client = createOrbyzePublicClient({
+    baseUrl: targetUrl,
+    fetchImpl: options.fetchImpl,
+    timeoutMs: options.timeoutMs ?? 2500,
+  });
+
+  const result = await client.searchPublishedContent(query, {
+    headers: options.headers,
+    signal: options.signal,
+  });
+
+  return { targetUrl, result };
+}
+
+export async function fetchHubDiscussions(
+  query: { limit?: number; cursor?: string } = {},
+  options: {
+    baseUrl?: string;
+    fetchImpl?: typeof fetch;
+    timeoutMs?: number;
+    headers?: Record<string, string>;
+    signal?: AbortSignal;
+  } = {},
+): Promise<{ targetUrl: string; result: ApiCallResult<HubDiscussionsResponse> }> {
+  const targetUrl = (options.baseUrl ?? resolveInternalApiUrl()).replace(/\/+$/, '');
+  const client = createOrbyzePublicClient({
+    baseUrl: targetUrl,
+    fetchImpl: options.fetchImpl,
+    timeoutMs: options.timeoutMs ?? 2500,
+  });
+
+  const result = await client.listHubDiscussions(query, {
+    headers: options.headers,
+    signal: options.signal,
+  });
+
+  return { targetUrl, result };
+}
+
+export async function fetchArticleComments(
+  articleIdOrSlug: string,
+  query: { limit?: number; cursor?: string } = {},
+  options: {
+    baseUrl?: string;
+    fetchImpl?: typeof fetch;
+    timeoutMs?: number;
+    headers?: Record<string, string>;
+    signal?: AbortSignal;
+  } = {},
+): Promise<{ targetUrl: string; result: ApiCallResult<ArticleCommentsResponse> }> {
+  const targetUrl = (options.baseUrl ?? resolveInternalApiUrl()).replace(/\/+$/, '');
+  const client = createOrbyzePublicClient({
+    baseUrl: targetUrl,
+    fetchImpl: options.fetchImpl,
+    timeoutMs: options.timeoutMs ?? 2500,
+  });
+
+  const result = await client.listArticleComments(articleIdOrSlug, query, {
+    headers: options.headers,
+    signal: options.signal,
+  });
+
+  return { targetUrl, result };
+}
+
+export async function fetchCommentById(
+  commentId: string,
+  options: {
+    baseUrl?: string;
+    fetchImpl?: typeof fetch;
+    timeoutMs?: number;
+    headers?: Record<string, string>;
+    signal?: AbortSignal;
+  } = {},
+): Promise<{ targetUrl: string; result: ApiCallResult<CommentThreadResponse> }> {
+  const targetUrl = (options.baseUrl ?? resolveInternalApiUrl()).replace(/\/+$/, '');
+  const client = createOrbyzePublicClient({
+    baseUrl: targetUrl,
+    fetchImpl: options.fetchImpl,
+    timeoutMs: options.timeoutMs ?? 2500,
+  });
+
+  const result = await client.getCommentById(commentId, {
     headers: options.headers,
     signal: options.signal,
   });

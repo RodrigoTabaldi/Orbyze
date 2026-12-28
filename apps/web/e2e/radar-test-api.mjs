@@ -253,6 +253,31 @@ const server = http.createServer((req, res) => {
     return sendJson(200, { items: published, nextCursor: null });
   }
 
+  if (
+    req.method === 'GET' &&
+    url.pathname.startsWith('/api/v1/articles/') &&
+    url.pathname.endsWith('/comments')
+  ) {
+    const slug = decodeURIComponent(
+      url.pathname.slice('/api/v1/articles/'.length, -'/comments'.length),
+    );
+    const found = articles.find((a) => a.slug === slug && a.status === 'PUBLISHED');
+    if (!found) {
+      return sendJson(404, {
+        code: 'ARTICLE_NOT_FOUND',
+        message: 'Artigo não encontrado ou ainda não publicado.',
+        requestId: 'req-radar-e2e',
+      });
+    }
+    return sendJson(200, {
+      articleId: found.id,
+      articleSlug: found.slug,
+      visibleCount: 0,
+      threads: [],
+      nextCursor: null,
+    });
+  }
+
   if (req.method === 'GET' && url.pathname.startsWith('/api/v1/articles/')) {
     const slug = decodeURIComponent(url.pathname.slice('/api/v1/articles/'.length));
     const found = articles.find((a) => a.slug === slug && a.status === 'PUBLISHED');

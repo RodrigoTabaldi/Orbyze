@@ -36,6 +36,7 @@ const PUBLISHED_ARTICLE_LIST_SELECT = {
           bodyMarkdown: true,
           readingMinutes: true,
           reviewedAt: true,
+          sourceDate: true,
         },
       },
     },
@@ -67,6 +68,9 @@ const PUBLISHED_ARTICLE_DETAIL_SELECT = {
           readingMinutes: true,
           authorName: true,
           reviewedAt: true,
+          sourceDate: true,
+          relatedConceptId: true,
+          relatedGuideId: true,
           isFictional: true,
         },
       },
@@ -237,7 +241,9 @@ export class PrismaArticleReader implements ArticleReader {
               featured: isRecord(data) && data.featured === true,
               readingMinutes: rev.articleDetail?.readingMinutes ?? null,
               bodyMarkdown: rev.articleDetail?.bodyMarkdown ?? null,
-              eventDate: isRecord(data) ? parseOptionalDate(data.eventDate) : null,
+              eventDate:
+                rev.articleDetail?.sourceDate ??
+                (isRecord(data) ? parseOptionalDate(data.eventDate) : null),
               reviewedAt: rev.articleDetail?.reviewedAt ?? null,
               createdAt: rev.createdAt,
             }
@@ -248,15 +254,15 @@ export class PrismaArticleReader implements ArticleReader {
 
   private async resolvePublishedRelatedContent(
     kind: ContentKind,
-    slug: string | null,
+    ref: { slug?: string | null; id?: string | null },
   ): Promise<ArticleRelatedLink | null> {
-    if (!slug) {
+    if (!ref.slug && !ref.id) {
       return null;
     }
     const related = await this.prisma.content.findFirst({
       where: {
         kind,
-        slug,
+        ...(ref.id ? { id: ref.id } : { slug: ref.slug! }),
         status: ContentStatus.PUBLISHED,
         publishedRevisionId: { not: null },
       },
@@ -312,8 +318,14 @@ export class PrismaArticleReader implements ArticleReader {
         : null;
 
     const [concept, guide] = await Promise.all([
-      this.resolvePublishedRelatedContent(ContentKind.CONCEPT, conceptSlug),
-      this.resolvePublishedRelatedContent(ContentKind.GUIDE, guideSlug),
+      this.resolvePublishedRelatedContent(ContentKind.CONCEPT, {
+        id: detail.relatedConceptId,
+        slug: conceptSlug,
+      }),
+      this.resolvePublishedRelatedContent(ContentKind.GUIDE, {
+        id: detail.relatedGuideId,
+        slug: guideSlug,
+      }),
     ]);
 
     return {
@@ -331,7 +343,7 @@ export class PrismaArticleReader implements ArticleReader {
         featured: isRecord(data) && data.featured === true,
         readingMinutes: detail.readingMinutes,
         bodyMarkdown: detail.bodyMarkdown,
-        eventDate: isRecord(data) ? parseOptionalDate(data.eventDate) : null,
+        eventDate: detail.sourceDate ?? (isRecord(data) ? parseOptionalDate(data.eventDate) : null),
         reviewedAt: detail.reviewedAt,
         createdAt: rev.createdAt,
       },

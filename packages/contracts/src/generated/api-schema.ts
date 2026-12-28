@@ -177,6 +177,212 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/admin/contents': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Lista conteúdos do painel editorial com filtros por tipo, autor, status e data */
+    get: operations['listAdminContents'];
+    put?: never;
+    /** Cria um novo conteúdo (artigo, conceito, guia, exercício ou ferramenta) em rascunho */
+    post: operations['createAdminContent'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/contents/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Carrega revisão pública, revisão de trabalho, transições permitidas e histórico */
+    get: operations['getAdminContentDetail'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Grava uma nova revisão em rascunho validando controle otimista de versão (baseVersion) */
+    patch: operations['saveAdminContentRevision'];
+    trace?: never;
+  };
+  '/api/v1/admin/contents/{id}/preview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Prévia privada da revisão com comparação lado a lado contra a versão pública */
+    get: operations['getAdminContentPreview'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/contents/{id}/submit': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Valida campos obrigatórios por tipo e referências, movendo a revisão para IN_REVIEW */
+    post: operations['submitAdminContentRevision'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/contents/{id}/return-draft': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Devolve uma revisão em análise (IN_REVIEW) para rascunho (DRAFT) */
+    post: operations['returnAdminContentToDraft'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/contents/{id}/publish': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Promove transacionalmente a revisão para publicação vigente e registra evento durável ContentPublished */
+    post: operations['publishAdminContentRevision'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/contents/{id}/archive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Arquiva o conteúdo com motivo obrigatório e registra evento ContentArchived */
+    post: operations['archiveAdminContent'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/contents/{id}/restore-draft': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Reabre um conteúdo arquivado criando uma nova revisão em rascunho */
+    post: operations['restoreAdminContentToDraft'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/editorial/pendencies': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Lista pendências editoriais (revisões aguardando análise e eventos pendentes/falhos) */
+    get: operations['getEditorialPendencies'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/editorial/references': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Lista temas, autores, conceitos, guias e exercícios disponíveis para vínculo */
+    get: operations['getEditorialReferences'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/editorial/events/process': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Executa o consumidor idempotente de eventos editoriais pendentes (ou reprocessa um eventId específico) */
+    post: operations['processEditorialEvents'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/editorial/transitions-table': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Retorna a tabela oficial de transições permitidas da máquina de estados editorial */
+    get: operations['getEditorialTransitionsTable'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/concepts': {
     parameters: {
       query?: never;
@@ -237,6 +443,415 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/search': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Busca unificada em conteúdos públicos publicados
+     * @description Pesquisa Article, Concept, Guide e Tool publicados com normalização de acentos, sinônimos editoriais e paginação por cursor.
+     */
+    get: operations['searchPublishedContent'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/guides': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Lista os guias publicados da Orbyze Academy
+     * @description Retorna os guias curtos publicados com objetivo, público, duração, resultado observável, revisão e vínculos com o Atlas. Leitura livre sem exigir cadastro.
+     */
+    get: operations['listPublishedGuides'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/guides/{slug}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Obtém um guia publicado da Orbyze Academy pelo slug
+     * @description Retorna título, objetivo, público, duração, pré-requisito, aulas ordenadas, revisão, conceitos vinculados e referências públicas dos exercícios (sem gabarito privado).
+     */
+    get: operations['getPublishedGuideBySlug'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/progress': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Obtém o progresso pessoal nos guias da Orbyze Academy
+     * @description Aceita sessão autenticada ou identidade visitante assinada pelo Labs. Na ausência de ambos, retorna progresso vazio (0 de 2) e permite leitura livre.
+     */
+    get: operations['getMyLearningProgress'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/exercises': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Lista os exercícios publicados do Orbyze Labs sem expor gabaritos privados */
+    get: operations['listPublishedExercises'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/exercises/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Retorna detalhes públicos de um exercício pelo slug ou ID (sem gabarito) */
+    get: operations['getPublishedExercise'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/exercises/{id}/start': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Emite ou recupera sessão visitante assinada e registra início explícito do exercício */
+    post: operations['startExercise'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/exercises/{id}/attempts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Corrige tentativa de exercício de forma determinística e idempotente (201 novo, 200 replay, 409 conflito/revisão expirada, 422 opção inválida) */
+    post: operations['submitExerciseAttempt'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/space': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Retorna o painel de retomada (Continuar, Favoritos, Concluídos, totais e prévia de importação) */
+    get: operations['getMeuEspacoDashboard'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/import-preview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Verifica atividades de visitante no cookie e gera prévia assinada para importação na conta */
+    get: operations['getVisitorImportPreview'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/imports': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Confirma (confirm=true) ou adia ("Agora não", confirm=false) a importação do progresso de visitante */
+    post: operations['executeVisitorImport'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/favorites/guides/{slug}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Salva um guia nos favoritos da conta autenticada (idempotente) */
+    put: operations['favoriteGuide'];
+    post?: never;
+    /** Remove um guia dos favoritos da conta autenticada (idempotente) */
+    delete: operations['unfavoriteGuide'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/tutor/hints': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Solicita uma pista com fontes ao tutor (modo local por padrão ou fundamentado)
+     * @description Localiza evidências no material publicado da aula sem enviar gabaritos, tentativas privadas, comentários ou dados de conta ao serviço de IA.
+     */
+    post: operations['requestTutorHint'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/tutor/telemetry': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Retorna telemetria agregada de uso do tutor sem armazenar perguntas */
+    get: operations['getTutorTelemetry'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/tools': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Lista fichas publicadas do Orbyze Tools com filtros combináveis */
+    get: operations['listPublishedTools'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/tools/compare': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Compara de 2 a 4 ferramentas únicas mantendo a ordem definida na URL */
+    get: operations['comparePublishedTools'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/tools/estimate': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simula gasto mensal com API a partir de preços manuais com precisão decimal */
+    post: operations['estimateToolApiCost'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/tools/{slug}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Obtém a ficha editorial completa de uma ferramenta por slug */
+    get: operations['getPublishedToolBySlug'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/hub/discussions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Lista paginada de discussões do Hub ancoradas em artigos publicados do Radar */
+    get: operations['listHubDiscussions'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/articles/{id}/comments': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Lista comentários raiz paginados de um artigo do Radar com prévia de até 3 respostas */
+    get: operations['listArticleComments'];
+    put?: never;
+    /** Publica comentário raiz ou resposta de 1 nível em artigo publicado do Radar */
+    post: operations['createArticleComment'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/comments/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Consulta um comentário por ID e sua conversa raiz preservada */
+    get: operations['getCommentById'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Edita o texto simples do próprio comentário visível e incrementa sua versão */
+    patch: operations['editOwnComment'];
+    trace?: never;
+  };
+  '/api/v1/comments/{id}/replies': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Lista paginada em ordem crescente de respostas visíveis de um comentário raiz */
+    get: operations['listCommentReplies'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/comments/{id}/reports': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Registra denúncia com motivo enumerado e bloqueia denúncia aberta duplicada do mesmo autor */
+    post: operations['reportComment'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/admin/reports': {
     parameters: {
       query?: never;
@@ -244,8 +859,93 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** Consulta denúncias da comunidade (requer papel moderator com e-mail confirmado) */
+    /** Consulta fila privada de denúncias da comunidade (requer papel moderator) */
     get: operations['listModerationReports'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/reports/{id}/resolve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Decide uma denúncia aberta (keep, hide ou restore) com justificativa e versão otimista */
+    post: operations['resolveModerationReport'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/comments/{id}/moderate': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Aplica keep, hide ou restore diretamente sobre um comentário com nova justificativa */
+    post: operations['moderateCommentDirectly'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/moderation-actions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Consulta trilha de auditoria das decisões de moderação sem expor corpo nem denunciante */
+    get: operations['listModerationActions'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/insights': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Temas com pelo menos dez participantes distintos nos últimos 30 dias */
+    get: operations['getPublicInsights'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/insights': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Indicadores privados do piloto para administradores */
+    get: operations['getPrivateInsights'];
     put?: never;
     post?: never;
     delete?: never;
@@ -317,6 +1017,14 @@ export interface components {
       requestId: string;
       /** @description Detalhes seguros por campo quando aplicável. */
       details?: components['schemas']['ApiFieldErrorDto'][];
+      /** @description Versão atual no servidor em casos de conflito de concorrência (409). */
+      currentVersion?: number;
+      /** @description Snapshot da revisão atual no servidor em casos de conflito de concorrência (409). */
+      currentSnapshot?: {
+        [key: string]: unknown;
+      };
+      /** @description Tempo em segundos para tentar novamente em respostas 429. */
+      retryAfterSeconds?: number;
     };
     UpdateDisplayNameRequestDto: {
       /**
@@ -657,6 +1365,248 @@ export interface components {
        */
       createdAt: string;
     };
+    EditorialRevisionSummaryDto: {
+      id: string;
+      number: number;
+      /** @enum {string} */
+      editorialState: 'DRAFT' | 'IN_REVIEW' | 'PUBLISHED' | 'ARCHIVED';
+      title: string;
+      summary: string | null;
+      authorId: string | null;
+      authorName: string | null;
+      reviewedById: string | null;
+      reviewedByName: string | null;
+      /** Format: date-time */
+      reviewedAt: string | null;
+      wordCount: number;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    AdminContentListItemDto: {
+      id: string;
+      /** @enum {string} */
+      kind: 'ARTICLE' | 'CONCEPT' | 'GUIDE' | 'EXERCISE' | 'TOOL';
+      slug: string;
+      topic: string | null;
+      /** @enum {string} */
+      publicStatus: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+      currentVersion: number;
+      /** Format: date-time */
+      publishedAt: string | null;
+      /** Format: date-time */
+      archivedAt: string | null;
+      archiveReason: string | null;
+      /** Format: date-time */
+      updatedAt: string;
+      publicRevision: components['schemas']['EditorialRevisionSummaryDto'] | null;
+      workingRevision: components['schemas']['EditorialRevisionSummaryDto'];
+    };
+    ListAdminContentsResponseDto: {
+      items: components['schemas']['AdminContentListItemDto'][];
+    };
+    CreateAdminContentRequestDto: {
+      /** @enum {string} */
+      kind: 'ARTICLE' | 'CONCEPT' | 'GUIDE' | 'EXERCISE' | 'TOOL';
+      title: string;
+      slug: string;
+      topic?: string | null;
+      summary?: string | null;
+      document?: Record<string, never>;
+    };
+    EditorialRevisionFullDto: {
+      id: string;
+      number: number;
+      /** @enum {string} */
+      editorialState: 'DRAFT' | 'IN_REVIEW' | 'PUBLISHED' | 'ARCHIVED';
+      title: string;
+      summary: string | null;
+      authorId: string | null;
+      authorName: string | null;
+      reviewedById: string | null;
+      reviewedByName: string | null;
+      /** Format: date-time */
+      reviewedAt: string | null;
+      wordCount: number;
+      /** Format: date-time */
+      createdAt: string;
+      /** @description Documento estruturado no formato Tiptap. */
+      document: Record<string, never>;
+      /** @description Carga completa validada por tipo. */
+      payload: Record<string, never>;
+    };
+    AvailableTransitionDto: {
+      /** @enum {string} */
+      action:
+        | 'SAVE_REVISION'
+        | 'SUBMIT_REVIEW'
+        | 'RETURN_TO_DRAFT'
+        | 'PUBLISH'
+        | 'ARCHIVE'
+        | 'RESTORE_DRAFT';
+      label: string;
+      allowed: boolean;
+      disabledReason: string | null;
+      /** @enum {string|null} */
+      nextRevisionState: 'DRAFT' | 'IN_REVIEW' | 'PUBLISHED' | 'ARCHIVED' | null;
+    };
+    EditorialTransitionRecordDto: {
+      id: string;
+      contentId: string;
+      revisionId: string;
+      revisionNumber: number;
+      /** @enum {string|null} */
+      fromState: 'DRAFT' | 'IN_REVIEW' | 'PUBLISHED' | 'ARCHIVED' | null;
+      /** @enum {string} */
+      toState: 'DRAFT' | 'IN_REVIEW' | 'PUBLISHED' | 'ARCHIVED';
+      action: string;
+      actorUserId: string;
+      actorName: string;
+      comment: string | null;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    AdminContentDetailDto: {
+      id: string;
+      /** @enum {string} */
+      kind: 'ARTICLE' | 'CONCEPT' | 'GUIDE' | 'EXERCISE' | 'TOOL';
+      slug: string;
+      topic: string | null;
+      /** @enum {string} */
+      publicStatus: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+      currentVersion: number;
+      /** Format: date-time */
+      publishedAt: string | null;
+      /** Format: date-time */
+      archivedAt: string | null;
+      archiveReason: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+      publicRevision: components['schemas']['EditorialRevisionFullDto'] | null;
+      workingRevision: components['schemas']['EditorialRevisionFullDto'];
+      availableTransitions: components['schemas']['AvailableTransitionDto'][];
+      transitions: components['schemas']['EditorialTransitionRecordDto'][];
+    };
+    EditorialFieldDiffDto: {
+      field: string;
+      label: string;
+      before: string;
+      after: string;
+      changed: boolean;
+    };
+    AdminContentPreviewDto: {
+      contentId: string;
+      /** @enum {string} */
+      kind: 'ARTICLE' | 'CONCEPT' | 'GUIDE' | 'EXERCISE' | 'TOOL';
+      slug: string;
+      topic: string | null;
+      /** @enum {string} */
+      publicStatus: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+      currentVersion: number;
+      previewRevision: components['schemas']['EditorialRevisionFullDto'];
+      publicRevision: components['schemas']['EditorialRevisionFullDto'] | null;
+      diffsAgainstPublic: components['schemas']['EditorialFieldDiffDto'][];
+    };
+    PatchAdminContentRequestDto: {
+      /**
+       * @description Versão observada pelo editor antes de salvar (controle otimista de concorrência).
+       * @example 3
+       */
+      baseVersion: number;
+      /** @description Campos alterados da revisão. */
+      changes: Record<string, never>;
+      comment?: string | null;
+    };
+    SubmitRevisionRequestDto: {
+      revisionId: string;
+      comment?: string | null;
+    };
+    PublishRevisionRequestDto: {
+      revisionId: string;
+      version: number;
+      comment?: string | null;
+    };
+    PublishContentResponseDto: {
+      content: components['schemas']['AdminContentDetailDto'];
+      eventId: string;
+    };
+    ArchiveContentRequestDto: {
+      reason: string;
+      version?: number | null;
+    };
+    EditorialPendenciesCountsDto: {
+      draftsInProgress: number;
+      awaitingReview: number;
+      publishedWithNewDraft: number;
+      archivedCount: number;
+      pendingEvents: number;
+      failedEvents: number;
+    };
+    EditorialEventDeliveryDto: {
+      target: string;
+      /** @enum {string} */
+      status: 'PENDING' | 'SUCCEEDED' | 'FAILED';
+      attempts: number;
+      executedCount: number;
+      lastError: string | null;
+      /** Format: date-time */
+      completedAt: string | null;
+    };
+    EditorialEventRecordDto: {
+      id: string;
+      /** @enum {string} */
+      eventType: 'ContentPublished' | 'ContentArchived';
+      contentId: string;
+      revisionId: string | null;
+      revisionNumber: number;
+      /** @enum {string} */
+      status: 'PENDING' | 'PROCESSING' | 'PROCESSED' | 'FAILED';
+      attempts: number;
+      lastError: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      processedAt: string | null;
+      deliveries: components['schemas']['EditorialEventDeliveryDto'][];
+    };
+    EditorialPendenciesResponseDto: {
+      /** Format: date-time */
+      generatedAt: string;
+      counts: components['schemas']['EditorialPendenciesCountsDto'];
+      awaitingReviewItems: components['schemas']['AdminContentListItemDto'][];
+      pendingOrFailedEvents: components['schemas']['EditorialEventRecordDto'][];
+    };
+    EditorialReferencesTopicDto: {
+      slug: string;
+      name: string;
+    };
+    EditorialReferencesAuthorDto: {
+      id: string;
+      name: string;
+    };
+    EditorialReferencesContentDto: {
+      id: string;
+      slug: string;
+      title: string;
+      /** @enum {string} */
+      status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+    };
+    EditorialReferencesResponseDto: {
+      topics: components['schemas']['EditorialReferencesTopicDto'][];
+      authors: components['schemas']['EditorialReferencesAuthorDto'][];
+      concepts: components['schemas']['EditorialReferencesContentDto'][];
+      guides: components['schemas']['EditorialReferencesContentDto'][];
+      exercises: components['schemas']['EditorialReferencesContentDto'][];
+    };
+    ProcessEditorialEventsResponseDto: {
+      scanned: number;
+      processedEvents: number;
+      failedEvents: number;
+      targetExecutions: number;
+      skippedAlreadyDelivered: number;
+      events: components['schemas']['EditorialEventRecordDto'][];
+    };
     ConceptNodePositionDto: {
       /** @example 320 */
       x: number;
@@ -836,18 +1786,855 @@ export interface components {
       label: string | null;
       graphVersion: string;
     };
-    ModerationReportItemDto: {
+    UnifiedSearchItemDto: {
+      /** @example cnt_01 */
+      id: string;
+      /**
+       * @example concept
+       * @enum {string}
+       */
+      kind: 'article' | 'concept' | 'guide' | 'tool';
+      /** @example rag */
+      slug: string;
+      /** @example RAG (Busca por Fontes) */
+      title: string;
+      summary: string | null;
+      /** @example /atlas/rag */
+      url: string;
+      /** @example 2026-12-27T10:00:00.000Z */
+      publishedAt: string | null;
+      /** @example fundamentos */
+      topicSlug: string | null;
+      /** @example true */
+      exactMatch: boolean;
+    };
+    UnifiedSearchResponseDto: {
+      items: components['schemas']['UnifiedSearchItemDto'][];
+      /** @example null */
+      nextCursor: string | null;
+    };
+    GuideConceptLinkDto: {
+      /** @example contexto */
+      slug: string;
+      /** @example Contexto */
+      title: string;
+      summary: string | null;
+    };
+    GuideRelatedLinkDto: {
+      /** @example desenvolvimento */
+      slug: string;
+      /** @example Desenvolvimento com IA */
+      title: string;
+      summary: string | null;
+    };
+    GuideSummaryDto: {
+      /** @example cnt_gui_01J0000000000000000000002 */
+      id: string;
+      /** @example trabalho */
+      slug: string;
+      /** @example IA no trabalho */
+      title: string;
+      summary: string | null;
+      /** @example trabalho */
+      topic: string | null;
+      objective: string;
+      audience: string;
+      prerequisite: string;
+      level: string;
+      deliverable: string;
+      /** @example 15 */
+      estimatedMinutes: number;
+      /** @example rev_gui_01J0000000000000000000002_v1 */
+      revisionId: string;
+      /** @example 1 */
+      revisionNumber: number;
+      /** Format: date-time */
+      publishedAt: string;
+      /** Format: date-time */
+      reviewedAt: string | null;
+      /** @example 5 */
+      lessonCount: number;
+      /** @example 2 */
+      exerciseCount: number;
+      concepts: components['schemas']['GuideConceptLinkDto'][];
+      relatedGuide: components['schemas']['GuideRelatedLinkDto'] | null;
+    };
+    ListPublishedGuidesResponseDto: {
+      items: components['schemas']['GuideSummaryDto'][];
+    };
+    GuideWorkedExampleDto: {
+      scenario: string;
+      sourceText: string;
+      aiDraft: string;
+      verifiedOutput: string;
+      whyItWorks: string;
+    };
+    GuideLessonDto: {
+      /** @example les_trabalho_01_objetivo */
+      id: string;
+      /** @example 1 */
+      position: number;
+      /**
+       * @example EXPLANATION
+       * @enum {string}
+       */
+      kind: 'CONCEPT_LINK' | 'WORKED_EXAMPLE' | 'EXPLANATION' | 'CHECKLIST';
+      title: string;
+      bodyMarkdown: string;
+      workedExample: components['schemas']['GuideWorkedExampleDto'] | null;
+      destinationExerciseSlug: string | null;
+    };
+    GuideExerciseOptionDto: {
+      /** @example opt_nao */
+      id: string;
+      /** @example A definir (sexta é a revisão de Caio) */
+      label: string;
+    };
+    GuideExercisePublicRefDto: {
+      /** @example cnt_exe_01J0000000000000000000003 */
+      id: string;
+      /** @example rev_exe_01J0000000000000000000003_v1 */
+      revisionId: string;
+      /** @example trabalho-prazo-inventado-ata */
+      slug: string;
+      /** @example 1 */
+      position: number;
+      title: string;
+      summary: string | null;
+      promptMarkdown: string;
+      sourceExcerpt: string | null;
+      options: components['schemas']['GuideExerciseOptionDto'][];
+      hintText: string | null;
+      /** @example iniciante */
+      difficulty: string;
+    };
+    GuideDetailResponseDto: {
+      /** @example cnt_gui_01J0000000000000000000002 */
+      id: string;
+      /** @example trabalho */
+      slug: string;
+      /** @example IA no trabalho */
+      title: string;
+      summary: string | null;
+      /** @example trabalho */
+      topic: string | null;
+      objective: string;
+      audience: string;
+      prerequisite: string;
+      level: string;
+      deliverable: string;
+      /** @example 15 */
+      estimatedMinutes: number;
+      /** @example rev_gui_01J0000000000000000000002_v1 */
+      revisionId: string;
+      /** @example 1 */
+      revisionNumber: number;
+      /** Format: date-time */
+      publishedAt: string;
+      /** Format: date-time */
+      reviewedAt: string | null;
+      /** @example 5 */
+      lessonCount: number;
+      /** @example 2 */
+      exerciseCount: number;
+      concepts: components['schemas']['GuideConceptLinkDto'][];
+      relatedGuide: components['schemas']['GuideRelatedLinkDto'] | null;
+      lessons: components['schemas']['GuideLessonDto'][];
+      exercises: components['schemas']['GuideExercisePublicRefDto'][];
+    };
+    NextExerciseRefDto: {
+      id: string;
+      slug: string;
+      title: string;
+      position: number;
+      href: string;
+    };
+    CompletedExerciseExplanationDto: {
+      exerciseId: string;
+      exerciseSlug: string;
+      exerciseTitle: string;
+      position: number;
+      explanationMarkdown: string;
+      isCorrect: boolean;
+    };
+    GuideProgressItemDto: {
+      guideId: string;
+      guideSlug: string;
+      guideTitle: string;
+      completedCount: number;
+      totalCount: number;
+      percent: number;
+      /** @enum {string} */
+      status: 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETED';
+      /** @enum {string} */
+      ctaLabel: 'Começar' | 'Continuar' | 'Revisar';
+      nextExercise: components['schemas']['NextExerciseRefDto'] | null;
+      relatedGuide: components['schemas']['GuideRelatedLinkDto'] | null;
+      completedExplanations: components['schemas']['CompletedExerciseExplanationDto'][];
+    };
+    MeuEspacoTotalsDto: {
+      totalGuides: number;
+      completedGuides: number;
+      inProgressGuides: number;
+      favoriteGuides: number;
+      completedExercises: number;
+      totalExercises: number;
+    };
+    MeuEspacoNextActivityDto: {
+      guideSlug: string;
+      guideTitle: string;
+      exerciseSlug: string | null;
+      exerciseTitle: string | null;
+      label: string;
+      href: string;
+    };
+    MeLearningProgressResponseDto: {
+      /** @enum {string} */
+      actorKind: 'account' | 'visitor' | 'anonymous';
+      guides: components['schemas']['GuideProgressItemDto'][];
+      totals?: components['schemas']['MeuEspacoTotalsDto'];
+      nextActivity?: components['schemas']['MeuEspacoNextActivityDto'] | null;
+    };
+    ExerciseGuideContextDto: {
+      /** @example cnt_gui_01J0000000000000000000002 */
+      guideId: string;
+      /** @example trabalho */
+      guideSlug: string;
+      /** @example IA no trabalho */
+      guideTitle: string;
+      /** @example 1 */
+      position: number;
+      /** @example 2 */
+      totalExercises: number;
+    };
+    PublicExerciseSummaryDto: {
+      /** @example cnt_exe_01J0000000000000000000003 */
+      id: string;
+      /** @example trabalho-prazo-inventado-ata */
+      slug: string;
+      /** @example rev_exe_01J0000000000000000000003_v1 */
+      revisionId: string;
+      /** @example A IA inventou um prazo. Você perceberia? */
+      title: string;
+      /** @example Identifique se o prazo aparece na ata. */
+      summary: string | null;
+      /** @example iniciante */
+      difficulty: string;
+      /** @example trabalho */
+      topicSlug: string | null;
+      guide: components['schemas']['ExerciseGuideContextDto'] | null;
+      /** @example false */
+      completed: boolean;
+      /** @example null */
+      firstAttemptCorrect: boolean | null;
+    };
+    ListPublishedExercisesResponseDto: {
+      items: components['schemas']['PublicExerciseSummaryDto'][];
+    };
+    ExerciseOptionDto: {
+      /** @example opt_nao */
+      id: string;
+      /** @example Não, a data é de outra tarefa */
+      label: string;
+    };
+    PublicExerciseDetailDto: {
+      /** @example cnt_exe_01J0000000000000000000003 */
+      id: string;
+      /** @example trabalho-prazo-inventado-ata */
+      slug: string;
+      /** @example rev_exe_01J0000000000000000000003_v1 */
+      revisionId: string;
+      /** @example A IA inventou um prazo. Você perceberia? */
+      title: string;
+      /** @example Identifique se o prazo aparece na ata. */
+      summary: string | null;
+      /** @example iniciante */
+      difficulty: string;
+      /** @example trabalho */
+      topicSlug: string | null;
+      guide: components['schemas']['ExerciseGuideContextDto'] | null;
+      /** @example false */
+      completed: boolean;
+      /** @example null */
+      firstAttemptCorrect: boolean | null;
+      /** @example O prazo da proposta de Bia aparece confirmado na ata original? */
+      promptMarkdown: string;
+      /** @example ATA ORIGINAL: "Bia prepara a proposta. Na sexta, Caio revisa o orçamento." */
+      sourceExcerpt: string | null;
+      options: components['schemas']['ExerciseOptionDto'][];
+      /** @example trabalho-quem-envia-minuta */
+      nextExerciseSlug: string | null;
+      /** @example 0 */
+      guideProgress: number;
+      /** @example 0 */
+      attemptCount: number;
+    };
+    ExerciseStartResponseDto: {
+      /**
+       * @example VISITOR
+       * @enum {string}
+       */
+      actorKind: 'VISITOR' | 'ACCOUNT';
+      /** @example cnt_exe_01J0000000000000000000003 */
+      exerciseId: string;
+      /** @example trabalho-prazo-inventado-ata */
+      exerciseSlug: string;
+      /** @example rev_exe_01J0000000000000000000003_v1 */
+      revisionId: string;
+      /**
+       * Format: date-time
+       * @example 2026-12-27T18:00:00.000Z
+       */
+      startedAt: string;
+    };
+    SubmitExerciseAttemptRequestDto: {
+      /**
+       * @description Identificador da revisão exibida ao usuário no momento do envio.
+       * @example rev_exe_01J0000000000000000000003_v1
+       */
+      revisionId: string;
+      /**
+       * @description Identificador da alternativa escolhida.
+       * @example opt_nao
+       */
+      optionId: string;
+    };
+    ExerciseNextActionDto: {
+      /** @example Próximo exercício */
+      label: string;
+      /** @example /labs/trabalho-quem-envia-minuta */
+      href: string;
+      /**
+       * @example next_exercise
+       * @enum {string}
+       */
+      kind: 'next_exercise' | 'back_to_guide' | 'back_to_labs';
+    };
+    SubmitExerciseAttemptResponseDto: {
+      /** @example att_01J00000000000000001 */
+      attemptId: string;
+      /** @example cnt_exe_01J0000000000000000000003 */
+      exerciseId: string;
+      /** @example trabalho-prazo-inventado-ata */
+      exerciseSlug: string;
+      /** @example rev_exe_01J0000000000000000000003_v1 */
+      revisionId: string;
+      /** @example false */
+      correct: boolean;
+      /** @example true */
+      firstAttempt: boolean;
+      /** @example 1 */
+      attemptOrder: number;
+      /** @example Sexta-feira é a data da revisão do orçamento feita por Caio. */
+      feedback: string;
+      /** @example Sexta-feira é a data da revisão do orçamento feita por Caio. */
+      explanation: string;
+      /** @example Compare qual pessoa está ligada a "sexta" na ata original. */
+      hint?: string | null;
+      /** @example 50 */
+      progress: number;
+      /** @example true */
+      completed: boolean;
+      nextAction: components['schemas']['ExerciseNextActionDto'];
+    };
+    ImportPreviewGuideItemDto: {
+      guideId: string;
+      guideSlug: string;
+      guideTitle: string;
+      uniqueExercises: number;
+      attemptCount: number;
+    };
+    ImportPreviewResponseDto: {
+      eligible: boolean;
+      uniqueExercises: number;
+      totalAttempts: number;
+      guides: components['schemas']['ImportPreviewGuideItemDto'][];
+      targetAccountMasked: string;
+      retentionDays: number;
+      expiresAt: string | null;
+      previewToken: string | null;
+    };
+    MeuEspacoGuideCardDto: {
+      guideId: string;
+      guideSlug: string;
+      guideTitle: string;
+      /** @enum {string} */
+      guideStatus: 'PUBLISHED' | 'ARCHIVED';
+      isFavorite: boolean;
+      completedCount: number;
+      totalCount: number;
+      percent: number;
+      /** @enum {string} */
+      status: 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETED';
+      lastActivityAt: string | null;
+      nextExerciseSlug: string | null;
+      nextExerciseTitle: string | null;
+      /** @enum {string} */
+      actionLabel: 'Começar' | 'Continuar' | 'Revisar';
+      actionHref: string;
+      archivedNotice: string | null;
+    };
+    MeuEspacoDashboardResponseDto: {
+      /** @enum {string} */
+      actorKind: 'account' | 'visitor' | 'anonymous';
+      retentionDays: number;
+      lastActivityAt: string | null;
+      totals: components['schemas']['MeuEspacoTotalsDto'];
+      nextActivity: components['schemas']['MeuEspacoNextActivityDto'] | null;
+      importPreview: components['schemas']['ImportPreviewResponseDto'] | null;
+      continueGuides: components['schemas']['MeuEspacoGuideCardDto'][];
+      favoriteGuides: components['schemas']['MeuEspacoGuideCardDto'][];
+      completedGuides: components['schemas']['MeuEspacoGuideCardDto'][];
+      allGuides: components['schemas']['MeuEspacoGuideCardDto'][];
+    };
+    ExecuteImportRequestDto: {
+      confirm: boolean;
+      previewToken?: string | null;
+    };
+    ExecuteImportResponseDto: {
+      imported: boolean;
+      idempotentReplay: boolean;
+      importedAttempts: number;
+      totalTargetAttempts: number;
+      newCompletions: number;
+      totalDistinctCompletions: number;
+      guideProgress: number;
+      primaryGuideSlug: string | null;
+    };
+    RequestTutorHintDto: {
+      /**
+       * @description Identificador ou slug da aula/guia (ex.: trabalho-1, les_trabalho_04_orientado).
+       * @example trabalho-1
+       */
+      lessonId?: string;
+      /**
+       * @description Chave, slug ou ID do exercício (ex.: T1, trabalho-prazo-inventado-ata).
+       * @example T1
+       */
+      exerciseId?: string;
+      /**
+       * @description Nível da pista: 1 aponta o trecho relevante; 2 faz pergunta guiada sobre a evidência.
+       * @default 1
+       * @enum {number}
+       */
+      level: 1 | 2;
+      /** @description Pergunta opcional da pessoa sobre a aula (máximo de 500 caracteres). */
+      question?: string;
+    };
+    TutorSourceLinkDto: {
+      /** @example les_trabalho_04_orientado */
+      lessonId: string;
+      /** @example rev_gui_01J0000000000000000000002_v1 */
+      revision: string;
+      /** @example ata-bia-caio */
+      anchor: string;
+      /** @example /academy/trabalho/aulas/4#ata-bia-caio */
+      url: string;
+      excerpt: string;
+    };
+    TutorHintResponseDto: {
+      /** @enum {string} */
+      mode: 'local' | 'grounded';
+      reason: string | null;
+      hint: string;
+      sources: components['schemas']['TutorSourceLinkDto'][];
+      /** @enum {number} */
+      level: 1 | 2;
+      latencyMs: number;
+    };
+    TutorTelemetryResponseDto: {
+      totalRequests: number;
+      localCount: number;
+      groundedCount: number;
+      insufficientEvidenceCount: number;
+      budgetRejectedCount: number;
+      citationValidationFailedCount: number;
+      providerErrorCount: number;
+      avgLatencyMs: number;
+      totalEstimatedCostCents: number;
+      providerEnabled: boolean;
+      dailyBudgetCents: number;
+      remainingBudgetCents: number;
+    };
+    ToolSummaryDto: {
+      id: string;
+      slug: string;
+      name: string;
+      summary: string | null;
+      topic: string | null;
+      vendor: string;
+      websiteUrl: string;
+      pricingModel: string;
+      /** @enum {string} */
+      freeTier: 'yes' | 'no' | 'unknown';
+      /** @enum {string} */
+      interfacePortuguese: 'yes' | 'no' | 'unknown';
+      /** @enum {string} */
+      inputPortuguese: 'yes' | 'no' | 'unknown';
+      /** @enum {string} */
+      availableInBrazil: 'yes' | 'no' | 'unknown';
+      /** @enum {string} */
+      openSource: 'yes' | 'no' | 'unknown';
+      /** @enum {string} */
+      localExecution: 'yes' | 'no' | 'unknown';
+      /** @enum {string} */
+      apiAvailable: 'yes' | 'no' | 'unknown';
+      /** @enum {string} */
+      exportAvailable: 'yes' | 'no' | 'unknown';
+      tasks: string[];
+      /** Format: date-time */
+      lastVerifiedAt: string;
+      isFictional: boolean;
+    };
+    ListPublishedToolsResponseDto: {
+      items: components['schemas']['ToolSummaryDto'][];
+    };
+    ToolDetailDto: {
+      id: string;
+      slug: string;
+      name: string;
+      summary: string | null;
+      topic: string | null;
+      vendor: string;
+      websiteUrl: string;
+      pricingModel: string;
+      /** @enum {string} */
+      freeTier: 'yes' | 'no' | 'unknown';
+      /** @enum {string} */
+      interfacePortuguese: 'yes' | 'no' | 'unknown';
+      /** @enum {string} */
+      inputPortuguese: 'yes' | 'no' | 'unknown';
+      /** @enum {string} */
+      availableInBrazil: 'yes' | 'no' | 'unknown';
+      /** @enum {string} */
+      openSource: 'yes' | 'no' | 'unknown';
+      /** @enum {string} */
+      localExecution: 'yes' | 'no' | 'unknown';
+      /** @enum {string} */
+      apiAvailable: 'yes' | 'no' | 'unknown';
+      /** @enum {string} */
+      exportAvailable: 'yes' | 'no' | 'unknown';
+      tasks: string[];
+      /** Format: date-time */
+      lastVerifiedAt: string;
+      isFictional: boolean;
+      useCases: string[];
+      exportFormats: string[];
+      limits: {
+        [key: string]: unknown;
+      };
+      knownLimitations: string[];
+      example: string | null;
+      pricingDetails: {
+        [key: string]: unknown;
+      };
+      bodyMarkdown: string;
+      editorialOriginNote: string;
+    };
+    ToolComparisonCriterionDto: {
+      key: string;
+      label: string;
+    };
+    CompareToolsResponseDto: {
+      requestedSlugs: string[];
+      items: components['schemas']['ToolDetailDto'][];
+      unavailableSlugs: string[];
+      criteria: components['schemas']['ToolComparisonCriterionDto'][];
+      editorialOriginNote: string;
+    };
+    EstimateToolCostRequestDto: {
+      /** @example 10000 */
+      calls: number;
+      /** @example 800 */
+      inputTokens: number;
+      /** @example 200 */
+      outputTokens: number;
+      /**
+       * @example BRL
+       * @enum {string}
+       */
+      currency: 'BRL' | 'USD';
+      /** @example 2.00 */
+      inputPerMillion: string;
+      /** @example 8.00 */
+      outputPerMillion: string;
+    };
+    EstimateToolCostResponseDto: {
+      /** @example 16.00 */
+      input: string;
+      /** @example 16.00 */
+      output: string;
+      /** @example 32.00 */
+      total: string;
+      /**
+       * @example BRL
+       * @enum {string}
+       */
+      currency: 'BRL' | 'USD';
+      /** @example 16.00 */
+      exactInput: string;
+      /** @example 16.00 */
+      exactOutput: string;
+      /** @example 32.00 */
+      exactTotal: string;
+      /** @example false */
+      roundedItemsDiffer: boolean;
+      roundingNote?: string | null;
+    };
+    HubLatestCommentPreviewDto: {
+      /** @example cmt_01J00000000000000001 */
+      id: string;
+      /** @example Onde está o prazo mencionado na ata? */
+      bodyPreview: string;
+      /** @example Ana Membro */
+      authorDisplayName: string;
+      /**
+       * Format: date-time
+       * @example 2026-12-27T18:00:00.000Z
+       */
+      createdAt: string;
+    };
+    HubDiscussionSummaryDto: {
+      /** @example cnt_art_01J0000000000000000000003 */
+      articleId: string;
+      /** @example como-conferir-uma-ata-com-ia */
+      articleSlug: string;
+      /** @example Como conferir uma ata resumida por IA sem inventar prazos */
+      articleTitle: string;
+      /** @example trabalho */
+      topic: string | null;
+      /**
+       * Format: date-time
+       * @example 2026-01-12T12:00:00.000Z
+       */
+      publishedAt: string;
+      /** @example 5 */
+      visibleCommentCount: number;
+      /**
+       * Format: date-time
+       * @example 2026-12-27T18:00:00.000Z
+       */
+      lastActivityAt: string;
+      latestComment: components['schemas']['HubLatestCommentPreviewDto'] | null;
+    };
+    HubDiscussionsResponseDto: {
+      items: components['schemas']['HubDiscussionSummaryDto'][];
+      /** @example null */
+      nextCursor: string | null;
+    };
+    PublicCommentAuthorDto: {
+      /** @example usr_01J00000000000000001 */
+      id: string;
+      /** @example Ana Membro */
+      displayName: string;
+    };
+    PublicCommentDto: {
+      /** @example cmt_01J00000000000000001 */
+      id: string;
+      /** @example cnt_art_01J0000000000000000000003 */
+      articleId: string;
+      /** @example null */
+      parentId?: string | null;
+      /**
+       * @example VISIBLE
+       * @enum {string}
+       */
+      status: 'VISIBLE' | 'HIDDEN' | 'REMOVED';
+      /**
+       * @description Sempre null quando status != VISIBLE.
+       * @example Onde está o prazo mencionado na ata?
+       */
+      body: string | null;
+      /** @example 1 */
+      version: number;
+      /** @description Apenas apelido público. Sempre null quando status != VISIBLE. */
+      author: components['schemas']['PublicCommentAuthorDto'] | null;
+      /**
+       * Format: date-time
+       * @example null
+       */
+      editedAt: string | null;
+      /**
+       * Format: date-time
+       * @example 2026-12-27T18:00:00.000Z
+       */
+      createdAt: string;
+    };
+    PublicCommentThreadDto: {
+      /** @example cmt_01J00000000000000001 */
+      id: string;
+      /** @example cnt_art_01J0000000000000000000003 */
+      articleId: string;
+      /** @example null */
+      parentId?: string | null;
+      /**
+       * @example VISIBLE
+       * @enum {string}
+       */
+      status: 'VISIBLE' | 'HIDDEN' | 'REMOVED';
+      /**
+       * @description Sempre null quando status != VISIBLE.
+       * @example Onde está o prazo mencionado na ata?
+       */
+      body: string | null;
+      /** @example 1 */
+      version: number;
+      /** @description Apenas apelido público. Sempre null quando status != VISIBLE. */
+      author: components['schemas']['PublicCommentAuthorDto'] | null;
+      /**
+       * Format: date-time
+       * @example null
+       */
+      editedAt: string | null;
+      /**
+       * Format: date-time
+       * @example 2026-12-27T18:00:00.000Z
+       */
+      createdAt: string;
+      repliesPreview: components['schemas']['PublicCommentDto'][];
+      /** @example 4 */
+      replyCount: number;
+      /** @example true */
+      hasMoreReplies: boolean;
+      /** @example null */
+      nextRepliesCursor: string | null;
+    };
+    ArticleCommentsResponseDto: {
+      /** @example cnt_art_01J0000000000000000000003 */
+      articleId: string;
+      /** @example como-conferir-uma-ata-com-ia */
+      articleSlug: string;
+      /** @example 5 */
+      visibleCount: number;
+      threads: components['schemas']['PublicCommentThreadDto'][];
+      /** @example null */
+      nextCursor: string | null;
+    };
+    CreateCommentBodyDto: {
+      /**
+       * @description Texto simples entre 2 e 1500 caracteres.
+       * @example Onde está o prazo de Bia na ata original?
+       */
+      body: string;
+      /**
+       * @description Opcional: ID do comentário raiz do mesmo artigo para resposta de 1 nível.
+       * @example cmt_01J00000000000000001
+       */
+      parentId?: string | null;
+    };
+    CommentThreadResponseDto: {
+      comment: components['schemas']['PublicCommentDto'];
+      thread: components['schemas']['PublicCommentThreadDto'];
+    };
+    CommentRepliesResponseDto: {
+      /** @example cmt_01J00000000000000001 */
+      parentCommentId: string;
+      /** @example cnt_art_01J0000000000000000000003 */
+      articleId: string;
+      items: components['schemas']['PublicCommentDto'][];
+      /** @example null */
+      nextCursor: string | null;
+    };
+    EditCommentBodyDto: {
+      /** @example Texto revisado com a referência da linha 2. */
+      body: string;
+    };
+    ReportCommentBodyDto: {
+      /**
+       * @example spam
+       * @enum {string}
+       */
+      reason: 'spam' | 'offensive' | 'off_topic' | 'misinformation' | 'other';
+      /** @example Divulgação repetida de link comercial fora do assunto. */
+      details?: string | null;
+    };
+    ReportCreatedResponseDto: {
+      /** @example rep_01J00000000000000001 */
+      id: string;
+      /** @example cmt_01J00000000000000001 */
+      commentId: string;
+      /**
+       * @example spam
+       * @enum {string}
+       */
+      reason: 'spam' | 'offensive' | 'off_topic' | 'misinformation' | 'other';
+      /**
+       * @example OPEN
+       * @enum {string}
+       */
+      status: 'OPEN' | 'REVIEWED' | 'DISMISSED' | 'ACTIONED';
+      /** @example 1 */
+      commentVersion: number;
+      /**
+       * Format: date-time
+       * @example 2026-12-27T18:00:00.000Z
+       */
+      createdAt: string;
+    };
+    LastModerationDecisionSummaryDto: {
+      /** @example mod_01J00000000000000001 */
+      id: string;
+      /**
+       * @example hide
+       * @enum {string}
+       */
+      action: 'keep' | 'hide' | 'restore';
+      /** @example Publicidade repetida sem relação com o tema. */
+      reason: string;
+      /** @example Clara Moderação */
+      moderatorDisplayName: string;
+      /**
+       * Format: date-time
+       * @example 2026-12-27T18:05:00.000Z
+       */
+      createdAt: string;
+    };
+    ModerationQueueItemDto: {
       /** @example rep_01J00000000000000001 */
       id: string;
       /** @example cmt_01J00000000000000001 */
       commentId: string;
       /** @example spam */
       reason: string;
+      /** @example null */
+      details?: string | null;
       /**
        * @example OPEN
        * @enum {string}
        */
       status: 'OPEN' | 'REVIEWED' | 'DISMISSED' | 'ACTIONED';
+      /** @example 1 */
+      commentVersion?: number;
+      /** @example 1 */
+      currentCommentVersion?: number;
+      /**
+       * @example VISIBLE
+       * @enum {string}
+       */
+      commentStatus?: 'VISIBLE' | 'HIDDEN' | 'REMOVED';
+      /** @example Confira esta oferta... */
+      commentBodyExcerpt?: string;
+      /** @example Autor Exemplo */
+      commentAuthorDisplayName?: string;
+      /** @example cnt_art_01J0000000000000000000003 */
+      articleId?: string;
+      /** @example como-conferir-uma-ata-com-ia */
+      articleSlug?: string;
+      /** @example Como conferir uma ata resumida por IA sem inventar prazos */
+      articleTitle?: string;
+      /** @example 2 */
+      openReportCount?: number;
+      /**
+       * @description Visível apenas à moderação autenticada.
+       * @example usr_reporter_01
+       */
+      reporterUserId?: string;
+      /**
+       * @description Visível apenas à moderação autenticada.
+       * @example Denunciante
+       */
+      reporterDisplayName?: string;
+      lastModerationAction?: components['schemas']['LastModerationDecisionSummaryDto'] | null;
       /**
        * Format: date-time
        * @example 2026-12-27T17:00:00.000Z
@@ -860,7 +2647,131 @@ export interface components {
       resolvedAt: string | null;
     };
     ListModerationReportsResponseDto: {
-      items: components['schemas']['ModerationReportItemDto'][];
+      items: components['schemas']['ModerationQueueItemDto'][];
+    };
+    ResolveModerationBodyDto: {
+      /**
+       * @example hide
+       * @enum {string}
+       */
+      action: 'keep' | 'hide' | 'restore';
+      /** @example Publicidade repetida sem relação com o artigo. */
+      reason: string;
+      /** @example 1 */
+      version: number;
+    };
+    ModerationActionAuditDto: {
+      /** @example mod_01J00000000000000001 */
+      id: string;
+      /** @example cmt_01J00000000000000001 */
+      commentId: string;
+      /** @example rep_01J00000000000000001 */
+      reportId: string | null;
+      /** @example usr_mod_01 */
+      moderatorUserId: string;
+      /** @example Clara Moderação */
+      moderatorDisplayName: string;
+      /**
+       * @example hide
+       * @enum {string}
+       */
+      action: 'keep' | 'hide' | 'restore';
+      /** @example Publicidade repetida. */
+      reason: string;
+      /**
+       * @example VISIBLE
+       * @enum {string}
+       */
+      previousStatus: 'VISIBLE' | 'HIDDEN' | 'REMOVED';
+      /**
+       * @example HIDDEN
+       * @enum {string}
+       */
+      newStatus: 'VISIBLE' | 'HIDDEN' | 'REMOVED';
+      /** @example 1 */
+      targetVersion: number;
+      /** @example 2 */
+      newVersion: number;
+      /** @example req_01 */
+      requestId: string | null;
+      /**
+       * Format: date-time
+       * @example 2026-12-27T18:05:00.000Z
+       */
+      createdAt: string;
+    };
+    ResolveReportResponseDto: {
+      /** @example rep_01J00000000000000001 */
+      reportId: string;
+      /** @example cmt_01J00000000000000001 */
+      commentId: string;
+      /**
+       * @example ACTIONED
+       * @enum {string}
+       */
+      status: 'OPEN' | 'REVIEWED' | 'DISMISSED' | 'ACTIONED';
+      /**
+       * @example HIDDEN
+       * @enum {string}
+       */
+      commentStatus: 'VISIBLE' | 'HIDDEN' | 'REMOVED';
+      /** @example 2 */
+      commentVersion: number;
+      /** @example 1 */
+      closedReportCount: number;
+      moderationAction: components['schemas']['ModerationActionAuditDto'];
+    };
+    ModerateCommentResponseDto: {
+      /** @example cmt_01J00000000000000001 */
+      commentId: string;
+      /**
+       * @example VISIBLE
+       * @enum {string}
+       */
+      commentStatus: 'VISIBLE' | 'HIDDEN' | 'REMOVED';
+      /** @example 3 */
+      commentVersion: number;
+      /** @example 0 */
+      closedReportCount: number;
+      moderationAction: components['schemas']['ModerationActionAuditDto'];
+    };
+    ListModerationActionsResponseDto: {
+      items: components['schemas']['ModerationActionAuditDto'][];
+    };
+    PublicTopicDto: {
+      name: string;
+      people: number;
+    };
+    PublicInsightsDto: {
+      periodStart: string;
+      periodEnd: string;
+      updatedAt: string;
+      timeZone: string;
+      source: string;
+      topics: components['schemas']['PublicTopicDto'][];
+    };
+    WeekDto: {
+      start: string;
+      end: string;
+      people: number;
+    };
+    FractionDto: {
+      numerator: number;
+      denominator: number;
+      rate: number | null;
+    };
+    RatesDto: {
+      completion: components['schemas']['FractionDto'];
+      secondCase: components['schemas']['FractionDto'];
+      return: components['schemas']['FractionDto'];
+    };
+    PrivateInsightsDto: {
+      periodStart: string;
+      periodEnd: string;
+      updatedAt: string;
+      timeZone: string;
+      weekly: components['schemas']['WeekDto'][];
+      rates: components['schemas']['RatesDto'];
     };
   };
   responses: never;
@@ -1241,6 +3152,633 @@ export interface operations {
       };
     };
   };
+  listAdminContents: {
+    parameters: {
+      query?: {
+        q?: string;
+        dateTo?: string;
+        dateFrom?: string;
+        topic?: string;
+        workingState?: string;
+        status?: string;
+        authorId?: string;
+        kind?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ListAdminContentsResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  createAdminContent: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateAdminContentRequestDto'];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AdminContentDetailDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  getAdminContentDetail: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AdminContentDetailDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  saveAdminContentRevision: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PatchAdminContentRequestDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AdminContentDetailDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  getAdminContentPreview: {
+    parameters: {
+      query?: {
+        revisionId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AdminContentPreviewDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  submitAdminContentRevision: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SubmitRevisionRequestDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AdminContentDetailDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  returnAdminContentToDraft: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SubmitRevisionRequestDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AdminContentDetailDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  publishAdminContentRevision: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PublishRevisionRequestDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PublishContentResponseDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  archiveAdminContent: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ArchiveContentRequestDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PublishContentResponseDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  restoreAdminContentToDraft: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AdminContentDetailDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  getEditorialPendencies: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['EditorialPendenciesResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  getEditorialReferences: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['EditorialReferencesResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  processEditorialEvents: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ProcessEditorialEventsResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  getEditorialTransitionsTable: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   getConceptGraph: {
     parameters: {
       query?: {
@@ -1389,9 +3927,1005 @@ export interface operations {
       };
     };
   };
+  searchPublishedContent: {
+    parameters: {
+      query?: {
+        cursor?: string;
+        limit?: number;
+        type?: 'all' | 'article' | 'concept' | 'guide' | 'tool';
+        q?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Resultados públicos ordenados por relevância. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UnifiedSearchResponseDto'];
+        };
+      };
+      /** @description Parâmetros inválidos ou cursor incompatível. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  listPublishedGuides: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Lista de guias publicados retornada com sucesso. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ListPublishedGuidesResponseDto'];
+        };
+      };
+    };
+  };
+  getPublishedGuideBySlug: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Slug único do guia publicado (estudos, trabalho ou desenvolvimento). */
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Detalhe completo do guia publicado. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['GuideDetailResponseDto'];
+        };
+      };
+      /** @description Guia não encontrado ou não publicado (GUIDE_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  getMyLearningProgress: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Progresso pessoal por guia retornado com sucesso. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MeLearningProgressResponseDto'];
+        };
+      };
+    };
+  };
+  listPublishedExercises: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Lista de exercícios publicados. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ListPublishedExercisesResponseDto'];
+        };
+      };
+    };
+  };
+  getPublishedExercise: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID estável ou slug do exercício. */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Detalhes públicos do exercício. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PublicExerciseDetailDto'];
+        };
+      };
+      /** @description Exercício não encontrado ou não publicado. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  startExercise: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID estável ou slug do exercício. */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Início do exercício registrado com sucesso. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ExerciseStartResponseDto'];
+        };
+      };
+      /** @description Exercício não encontrado ou não publicado. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  submitExerciseAttempt: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Chave única por ação intencional (ex.: UUID v4). */
+        'Idempotency-Key': string;
+      };
+      path: {
+        /** @description ID estável ou slug do exercício. */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SubmitExerciseAttemptRequestDto'];
+      };
+    };
+    responses: {
+      /** @description Reenvio idempotente com a mesma chave e mesmo corpo. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SubmitExerciseAttemptResponseDto'];
+        };
+      };
+      /** @description Nova tentativa corrigida e progresso atualizado em transação. */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SubmitExerciseAttemptResponseDto'];
+        };
+      };
+      /** @description Cabeçalho Idempotency-Key ou corpo inválido. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      /** @description Exercício não encontrado. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      /** @description IDEMPOTENCY_CONFLICT ou REVISION_EXPIRED. */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      /** @description INVALID_OPTION ou INVALID_REVISION (sem criar tentativa). */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  getMeuEspacoDashboard: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Painel Meu Espaço retornado com sucesso. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MeuEspacoDashboardResponseDto'];
+        };
+      };
+    };
+  };
+  getVisitorImportPreview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Prévia de importação retornada com sucesso. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ImportPreviewResponseDto'];
+        };
+      };
+      /** @description Sessão autenticada obrigatória. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  executeVisitorImport: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ExecuteImportRequestDto'];
+      };
+    };
+    responses: {
+      /** @description Resultado da decisão de importação. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ExecuteImportResponseDto'];
+        };
+      };
+      /** @description Payload ou previewToken inválido. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      /** @description Sessão autenticada obrigatória. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      /** @description Origem inválida ou token pertence a outra conta. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      /** @description Visitante já importado em outra conta ou prévia expirada/desatualizada. */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  favoriteGuide: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Guia favoritado com sucesso. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Sessão autenticada obrigatória. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      /** @description Guia não encontrado. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  unfavoriteGuide: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Guia removido dos favoritos com sucesso. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Sessão autenticada obrigatória. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      /** @description Guia não encontrado. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  requestTutorHint: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RequestTutorHintDto'];
+      };
+    };
+    responses: {
+      /** @description Orientação do tutor com modo e fontes verificadas. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TutorHintResponseDto'];
+        };
+      };
+      /** @description Pergunta acima de 500 caracteres ou ausência de lessonId/exerciseId. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  getTutorTelemetry: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Contadores agregados de modo local, fundamentado, orçamento e latência média. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TutorTelemetryResponseDto'];
+        };
+      };
+    };
+  };
+  listPublishedTools: {
+    parameters: {
+      query?: {
+        q?: string;
+        hasApi?: boolean;
+        free?: boolean;
+        interfaceLanguage?: string;
+        inputLanguage?: string;
+        task?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ListPublishedToolsResponseDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  comparePublishedTools: {
+    parameters: {
+      query: {
+        /** @description Lista de 2 a 4 slugs únicos separados por vírgula. */
+        slugs: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CompareToolsResponseDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  estimateToolApiCost: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['EstimateToolCostRequestDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['EstimateToolCostResponseDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  getPublishedToolBySlug: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ToolDetailDto'];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  listHubDiscussions: {
+    parameters: {
+      query?: {
+        /** @description Cursor opaco retornado pela página anterior. */
+        cursor?: string;
+        /** @description Quantidade de discussões por página (1 a 50). */
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Discussões retornadas com sucesso. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HubDiscussionsResponseDto'];
+        };
+      };
+      /** @description Parâmetro limit ou cursor inválido. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  listArticleComments: {
+    parameters: {
+      query?: {
+        cursor?: string;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        /** @description Identificador ou slug do artigo publicado. */
+        id: unknown;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ArticleCommentsResponseDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  createArticleComment: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Identificador ou slug do artigo publicado. */
+        id: unknown;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateCommentBodyDto'];
+      };
+    };
+    responses: {
+      /** @description Retentativa idempotente com a mesma Idempotency-Key retornou o comentário já criado. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PublicCommentDto'];
+        };
+      };
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PublicCommentDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  getCommentById: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID do comentário. */
+        id: unknown;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CommentThreadResponseDto'];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  editOwnComment: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID do comentário. */
+        id: unknown;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['EditCommentBodyDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PublicCommentDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  listCommentReplies: {
+    parameters: {
+      query?: {
+        cursor?: string;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        /** @description ID do comentário raiz. */
+        id: unknown;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CommentRepliesResponseDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  reportComment: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID do comentário denunciado. */
+        id: unknown;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReportCommentBodyDto'];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ReportCreatedResponseDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
   listModerationReports: {
     parameters: {
       query?: {
+        /** @description Filtra denúncias em aberto (OPEN) ou histórico completo (ALL). */
+        status?: 'OPEN' | 'ALL';
         /** @description Limite de registros (1 a 50, padrão 20). */
         limit?: number;
       };
@@ -1401,7 +4935,7 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
-      /** @description Lista de denúncias retornada com sucesso. */
+      /** @description Fila de denúncias retornada com sucesso. */
       200: {
         headers: {
           [name: string]: unknown;
@@ -1410,7 +4944,6 @@ export interface operations {
           'application/json': components['schemas']['ListModerationReportsResponseDto'];
         };
       };
-      /** @description Parâmetro limit inválido. */
       400: {
         headers: {
           [name: string]: unknown;
@@ -1419,7 +4952,6 @@ export interface operations {
           'application/json': components['schemas']['ApiErrorResponseDto'];
         };
       };
-      /** @description Sessão ausente. */
       401: {
         headers: {
           [name: string]: unknown;
@@ -1428,7 +4960,6 @@ export interface operations {
           'application/json': components['schemas']['ApiErrorResponseDto'];
         };
       };
-      /** @description Requer papel moderator com e-mail confirmado. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -1436,6 +4967,234 @@ export interface operations {
         content: {
           'application/json': components['schemas']['ApiErrorResponseDto'];
         };
+      };
+    };
+  };
+  resolveModerationReport: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID da denúncia. */
+        id: unknown;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ResolveModerationBodyDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ResolveReportResponseDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  moderateCommentDirectly: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID do comentário. */
+        id: unknown;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ResolveModerationBodyDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ModerateCommentResponseDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  listModerationActions: {
+    parameters: {
+      query?: {
+        limit?: number;
+        commentId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ListModerationActionsResponseDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  getPublicInsights: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PublicInsightsDto'];
+        };
+      };
+    };
+  };
+  getPrivateInsights: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PrivateInsightsDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };

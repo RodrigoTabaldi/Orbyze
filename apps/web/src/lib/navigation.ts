@@ -55,8 +55,8 @@ export const ORBYZE_NAV_DESTINATIONS: readonly NavDestination[] = [
     description: 'Mapa interativo de conceitos com níveis de leitura e pré-requisitos.',
     href: '/atlas',
     group: 'descoberta',
-    publicEnabled: false,
-    enabledInStage: 'Etapa 09',
+    publicEnabled: true,
+    enabledInStage: 'Etapa 09 (ativa)',
   },
   {
     id: 'academy',
@@ -65,8 +65,8 @@ export const ORBYZE_NAV_DESTINATIONS: readonly NavDestination[] = [
     description: 'Guias e trilhas de estudo em português com exemplos resolvidos.',
     href: '/academy',
     group: 'aprendizagem',
-    publicEnabled: false,
-    enabledInStage: 'Etapa 10',
+    publicEnabled: true,
+    enabledInStage: 'Etapa 10 (ativa)',
   },
   {
     id: 'labs',
@@ -75,8 +75,8 @@ export const ORBYZE_NAV_DESTINATIONS: readonly NavDestination[] = [
     description: 'Exercícios com correção imediata por gabarito revisado e pistas.',
     href: '/labs',
     group: 'aprendizagem',
-    publicEnabled: false,
-    enabledInStage: 'Etapa 11',
+    publicEnabled: true,
+    enabledInStage: 'Etapa 11 (ativa)',
   },
   {
     id: 'tools',
@@ -85,8 +85,8 @@ export const ORBYZE_NAV_DESTINATIONS: readonly NavDestination[] = [
     description: 'Catálogo, comparação de ferramentas e calculadora de consumo.',
     href: '/tools',
     group: 'descoberta',
-    publicEnabled: false,
-    enabledInStage: 'Etapa 13',
+    publicEnabled: true,
+    enabledInStage: 'Etapa 13 (ativa)',
   },
   {
     id: 'hub',
@@ -95,8 +95,8 @@ export const ORBYZE_NAV_DESTINATIONS: readonly NavDestination[] = [
     description: 'Conversas moderadas da comunidade em torno de dúvidas concretas.',
     href: '/hub',
     group: 'participacao',
-    publicEnabled: false,
-    enabledInStage: 'Etapa 14',
+    publicEnabled: true,
+    enabledInStage: 'Etapa 14 (ativa)',
   },
   {
     id: 'insights',
@@ -105,7 +105,7 @@ export const ORBYZE_NAV_DESTINATIONS: readonly NavDestination[] = [
     description: 'Indicadores agregados de aprendizagem e acompanhamento do piloto.',
     href: '/insights',
     group: 'participacao',
-    publicEnabled: false,
+    publicEnabled: true,
     enabledInStage: 'Etapa 18',
   },
   {
@@ -115,7 +115,7 @@ export const ORBYZE_NAV_DESTINATIONS: readonly NavDestination[] = [
     description: 'Guias salvos, histórico de prática e retomada em outro dispositivo.',
     href: '/meu-espaco',
     group: 'aprendizagem',
-    publicEnabled: false,
+    publicEnabled: true,
     enabledInStage: 'Etapa 12',
   },
 ] as const;

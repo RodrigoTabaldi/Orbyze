@@ -431,6 +431,819 @@
         "tags": ["Admin Editorial"]
       }
     },
+    "/api/v1/admin/contents": {
+      "get": {
+        "operationId": "listAdminContents",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dateTo",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dateFrom",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "topic",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workingState",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authorId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListAdminContentsResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Lista conteúdos do painel editorial com filtros por tipo, autor, status e data",
+        "tags": ["Admin Editorial"]
+      },
+      "post": {
+        "operationId": "createAdminContent",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAdminContentRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminContentDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Cria um novo conteúdo (artigo, conceito, guia, exercício ou ferramenta) em rascunho",
+        "tags": ["Admin Editorial"]
+      }
+    },
+    "/api/v1/admin/contents/{id}": {
+      "get": {
+        "operationId": "getAdminContentDetail",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminContentDetailDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Carrega revisão pública, revisão de trabalho, transições permitidas e histórico",
+        "tags": ["Admin Editorial"]
+      },
+      "patch": {
+        "operationId": "saveAdminContentRevision",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchAdminContentRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminContentDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Grava uma nova revisão em rascunho validando controle otimista de versão (baseVersion)",
+        "tags": ["Admin Editorial"]
+      }
+    },
+    "/api/v1/admin/contents/{id}/preview": {
+      "get": {
+        "operationId": "getAdminContentPreview",
+        "parameters": [
+          {
+            "name": "revisionId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminContentPreviewDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Prévia privada da revisão com comparação lado a lado contra a versão pública",
+        "tags": ["Admin Editorial"]
+      }
+    },
+    "/api/v1/admin/contents/{id}/submit": {
+      "post": {
+        "operationId": "submitAdminContentRevision",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitRevisionRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminContentDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Valida campos obrigatórios por tipo e referências, movendo a revisão para IN_REVIEW",
+        "tags": ["Admin Editorial"]
+      }
+    },
+    "/api/v1/admin/contents/{id}/return-draft": {
+      "post": {
+        "operationId": "returnAdminContentToDraft",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitRevisionRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminContentDetailDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Devolve uma revisão em análise (IN_REVIEW) para rascunho (DRAFT)",
+        "tags": ["Admin Editorial"]
+      }
+    },
+    "/api/v1/admin/contents/{id}/publish": {
+      "post": {
+        "operationId": "publishAdminContentRevision",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishRevisionRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishContentResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Promove transacionalmente a revisão para publicação vigente e registra evento durável ContentPublished",
+        "tags": ["Admin Editorial"]
+      }
+    },
+    "/api/v1/admin/contents/{id}/archive": {
+      "post": {
+        "operationId": "archiveAdminContent",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveContentRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishContentResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Arquiva o conteúdo com motivo obrigatório e registra evento ContentArchived",
+        "tags": ["Admin Editorial"]
+      }
+    },
+    "/api/v1/admin/contents/{id}/restore-draft": {
+      "post": {
+        "operationId": "restoreAdminContentToDraft",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminContentDetailDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Reabre um conteúdo arquivado criando uma nova revisão em rascunho",
+        "tags": ["Admin Editorial"]
+      }
+    },
+    "/api/v1/admin/editorial/pendencies": {
+      "get": {
+        "operationId": "getEditorialPendencies",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditorialPendenciesResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Lista pendências editoriais (revisões aguardando análise e eventos pendentes/falhos)",
+        "tags": ["Admin Editorial"]
+      }
+    },
+    "/api/v1/admin/editorial/references": {
+      "get": {
+        "operationId": "getEditorialReferences",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditorialReferencesResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Lista temas, autores, conceitos, guias e exercícios disponíveis para vínculo",
+        "tags": ["Admin Editorial"]
+      }
+    },
+    "/api/v1/admin/editorial/events/process": {
+      "post": {
+        "operationId": "processEditorialEvents",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcessEditorialEventsResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Executa o consumidor idempotente de eventos editoriais pendentes (ou reprocessa um eventId específico)",
+        "tags": ["Admin Editorial"]
+      }
+    },
+    "/api/v1/admin/editorial/transitions-table": {
+      "get": {
+        "operationId": "getEditorialTransitionsTable",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Retorna a tabela oficial de transições permitidas da máquina de estados editorial",
+        "tags": ["Admin Editorial"]
+      }
+    },
     "/api/v1/concepts": {
       "get": {
         "description": "Retorna apenas nós publicados e arestas com ambas as pontas visíveis, sem carregar todos os corpos de texto. Suporta expansão limitada a até 2 saltos e busca por sinônimo.",
@@ -637,10 +1450,1330 @@
         "tags": ["Admin Editorial"]
       }
     },
+    "/api/v1/search": {
+      "get": {
+        "description": "Pesquisa Article, Concept, Guide e Tool publicados com normalização de acentos, sinônimos editoriais e paginação por cursor.",
+        "operationId": "searchPublishedContent",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": ["all", "article", "concept", "guide", "tool"],
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultados públicos ordenados por relevância.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnifiedSearchResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos ou cursor incompatível.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Busca unificada em conteúdos públicos publicados",
+        "tags": ["Search"]
+      }
+    },
+    "/api/v1/guides": {
+      "get": {
+        "description": "Retorna os guias curtos publicados com objetivo, público, duração, resultado observável, revisão e vínculos com o Atlas. Leitura livre sem exigir cadastro.",
+        "operationId": "listPublishedGuides",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Lista de guias publicados retornada com sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListPublishedGuidesResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Lista os guias publicados da Orbyze Academy",
+        "tags": ["Academy"]
+      }
+    },
+    "/api/v1/guides/{slug}": {
+      "get": {
+        "description": "Retorna título, objetivo, público, duração, pré-requisito, aulas ordenadas, revisão, conceitos vinculados e referências públicas dos exercícios (sem gabarito privado).",
+        "operationId": "getPublishedGuideBySlug",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "description": "Slug único do guia publicado (estudos, trabalho ou desenvolvimento).",
+            "schema": {
+              "example": "trabalho",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detalhe completo do guia publicado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuideDetailResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Guia não encontrado ou não publicado (GUIDE_NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Obtém um guia publicado da Orbyze Academy pelo slug",
+        "tags": ["Academy"]
+      }
+    },
+    "/api/v1/me/progress": {
+      "get": {
+        "description": "Aceita sessão autenticada ou identidade visitante assinada pelo Labs. Na ausência de ambos, retorna progresso vazio (0 de 2) e permite leitura livre.",
+        "operationId": "getMyLearningProgress",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Progresso pessoal por guia retornado com sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeLearningProgressResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Obtém o progresso pessoal nos guias da Orbyze Academy",
+        "tags": ["Academy"]
+      }
+    },
+    "/api/v1/exercises": {
+      "get": {
+        "operationId": "listPublishedExercises",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Lista de exercícios publicados.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListPublishedExercisesResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Lista os exercícios publicados do Orbyze Labs sem expor gabaritos privados",
+        "tags": ["Labs"]
+      }
+    },
+    "/api/v1/exercises/{id}": {
+      "get": {
+        "operationId": "getPublishedExercise",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "ID estável ou slug do exercício.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detalhes públicos do exercício.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicExerciseDetailDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Exercício não encontrado ou não publicado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Retorna detalhes públicos de um exercício pelo slug ou ID (sem gabarito)",
+        "tags": ["Labs"]
+      }
+    },
+    "/api/v1/exercises/{id}/start": {
+      "post": {
+        "operationId": "startExercise",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "ID estável ou slug do exercício.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Início do exercício registrado com sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExerciseStartResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Exercício não encontrado ou não publicado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Emite ou recupera sessão visitante assinada e registra início explícito do exercício",
+        "tags": ["Labs"]
+      }
+    },
+    "/api/v1/exercises/{id}/attempts": {
+      "post": {
+        "operationId": "submitExerciseAttempt",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Chave única por ação intencional (ex.: UUID v4).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "ID estável ou slug do exercício.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitExerciseAttemptRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Reenvio idempotente com a mesma chave e mesmo corpo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmitExerciseAttemptResponseDto"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Nova tentativa corrigida e progresso atualizado em transação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmitExerciseAttemptResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Cabeçalho Idempotency-Key ou corpo inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Exercício não encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "IDEMPOTENCY_CONFLICT ou REVISION_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_OPTION ou INVALID_REVISION (sem criar tentativa).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Corrige tentativa de exercício de forma determinística e idempotente (201 novo, 200 replay, 409 conflito/revisão expirada, 422 opção inválida)",
+        "tags": ["Labs"]
+      }
+    },
+    "/api/v1/me/space": {
+      "get": {
+        "operationId": "getMeuEspacoDashboard",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Painel Meu Espaço retornado com sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeuEspacoDashboardResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Retorna o painel de retomada (Continuar, Favoritos, Concluídos, totais e prévia de importação)",
+        "tags": ["Meu Espaço"]
+      }
+    },
+    "/api/v1/me/import-preview": {
+      "get": {
+        "operationId": "getVisitorImportPreview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Prévia de importação retornada com sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportPreviewResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessão autenticada obrigatória.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Verifica atividades de visitante no cookie e gera prévia assinada para importação na conta",
+        "tags": ["Meu Espaço"]
+      }
+    },
+    "/api/v1/me/imports": {
+      "post": {
+        "operationId": "executeVisitorImport",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExecuteImportRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resultado da decisão de importação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecuteImportResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Payload ou previewToken inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessão autenticada obrigatória.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origem inválida ou token pertence a outra conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Visitante já importado em outra conta ou prévia expirada/desatualizada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Confirma (confirm=true) ou adia (\"Agora não\", confirm=false) a importação do progresso de visitante",
+        "tags": ["Meu Espaço"]
+      }
+    },
+    "/api/v1/me/favorites/guides/{slug}": {
+      "put": {
+        "operationId": "favoriteGuide",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Guia favoritado com sucesso."
+          },
+          "401": {
+            "description": "Sessão autenticada obrigatória.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Guia não encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Salva um guia nos favoritos da conta autenticada (idempotente)",
+        "tags": ["Meu Espaço"]
+      },
+      "delete": {
+        "operationId": "unfavoriteGuide",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Guia removido dos favoritos com sucesso."
+          },
+          "401": {
+            "description": "Sessão autenticada obrigatória.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Guia não encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Remove um guia dos favoritos da conta autenticada (idempotente)",
+        "tags": ["Meu Espaço"]
+      }
+    },
+    "/api/v1/tutor/hints": {
+      "post": {
+        "description": "Localiza evidências no material publicado da aula sem enviar gabaritos, tentativas privadas, comentários ou dados de conta ao serviço de IA.",
+        "operationId": "requestTutorHint",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestTutorHintDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Orientação do tutor com modo e fontes verificadas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TutorHintResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Pergunta acima de 500 caracteres ou ausência de lessonId/exerciseId.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Solicita uma pista com fontes ao tutor (modo local por padrão ou fundamentado)",
+        "tags": ["Tutor"]
+      }
+    },
+    "/api/v1/tutor/telemetry": {
+      "get": {
+        "operationId": "getTutorTelemetry",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Contadores agregados de modo local, fundamentado, orçamento e latência média.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TutorTelemetryResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Retorna telemetria agregada de uso do tutor sem armazenar perguntas",
+        "tags": ["Tutor"]
+      }
+    },
+    "/api/v1/tools": {
+      "get": {
+        "operationId": "listPublishedTools",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hasApi",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "free",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "interfaceLanguage",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "inputLanguage",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "task",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListPublishedToolsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Lista fichas publicadas do Orbyze Tools com filtros combináveis",
+        "tags": ["Catalog"]
+      }
+    },
+    "/api/v1/tools/compare": {
+      "get": {
+        "operationId": "comparePublishedTools",
+        "parameters": [
+          {
+            "name": "slugs",
+            "required": true,
+            "in": "query",
+            "description": "Lista de 2 a 4 slugs únicos separados por vírgula.",
+            "schema": {
+              "example": "organizador-atas-demo,api-texto-compacta-demo",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompareToolsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Compara de 2 a 4 ferramentas únicas mantendo a ordem definida na URL",
+        "tags": ["Catalog"]
+      }
+    },
+    "/api/v1/tools/estimate": {
+      "post": {
+        "operationId": "estimateToolApiCost",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EstimateToolCostRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstimateToolCostResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Simula gasto mensal com API a partir de preços manuais com precisão decimal",
+        "tags": ["Catalog"]
+      }
+    },
+    "/api/v1/tools/{slug}": {
+      "get": {
+        "operationId": "getPublishedToolBySlug",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolDetailDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Obtém a ficha editorial completa de uma ferramenta por slug",
+        "tags": ["Catalog"]
+      }
+    },
+    "/api/v1/hub/discussions": {
+      "get": {
+        "operationId": "listHubDiscussions",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Cursor opaco retornado pela página anterior.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Quantidade de discussões por página (1 a 50).",
+            "schema": {
+              "example": 12,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Discussões retornadas com sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HubDiscussionsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetro limit ou cursor inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Lista paginada de discussões do Hub ancoradas em artigos publicados do Radar",
+        "tags": ["Hub"]
+      }
+    },
+    "/api/v1/articles/{id}/comments": {
+      "get": {
+        "operationId": "listArticleComments",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Identificador ou slug do artigo publicado.",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArticleCommentsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Lista comentários raiz paginados de um artigo do Radar com prévia de até 3 respostas",
+        "tags": ["Hub"]
+      },
+      "post": {
+        "operationId": "createArticleComment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Identificador ou slug do artigo publicado.",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCommentBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Retentativa idempotente com a mesma Idempotency-Key retornou o comentário já criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicCommentDto"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicCommentDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Publica comentário raiz ou resposta de 1 nível em artigo publicado do Radar",
+        "tags": ["Hub"]
+      }
+    },
+    "/api/v1/comments/{id}": {
+      "get": {
+        "operationId": "getCommentById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "ID do comentário.",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentThreadResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Consulta um comentário por ID e sua conversa raiz preservada",
+        "tags": ["Hub"]
+      },
+      "patch": {
+        "operationId": "editOwnComment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "ID do comentário.",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditCommentBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicCommentDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Edita o texto simples do próprio comentário visível e incrementa sua versão",
+        "tags": ["Hub"]
+      }
+    },
+    "/api/v1/comments/{id}/replies": {
+      "get": {
+        "operationId": "listCommentReplies",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "ID do comentário raiz.",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentRepliesResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Lista paginada em ordem crescente de respostas visíveis de um comentário raiz",
+        "tags": ["Hub"]
+      }
+    },
+    "/api/v1/comments/{id}/reports": {
+      "post": {
+        "operationId": "reportComment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "ID do comentário denunciado.",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportCommentBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportCreatedResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Registra denúncia com motivo enumerado e bloqueia denúncia aberta duplicada do mesmo autor",
+        "tags": ["Hub"]
+      }
+    },
     "/api/v1/admin/reports": {
       "get": {
         "operationId": "listModerationReports",
         "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Filtra denúncias em aberto (OPEN) ou histórico completo (ALL).",
+            "schema": {
+              "enum": ["OPEN", "ALL"],
+              "type": "string",
+              "example": "OPEN"
+            }
+          },
           {
             "name": "limit",
             "required": false,
@@ -654,7 +2787,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Lista de denúncias retornada com sucesso.",
+            "description": "Fila de denúncias retornada com sucesso.",
             "content": {
               "application/json": {
                 "schema": {
@@ -664,7 +2797,7 @@
             }
           },
           "400": {
-            "description": "Parâmetro limit inválido.",
+            "description": "",
             "content": {
               "application/json": {
                 "schema": {
@@ -674,7 +2807,7 @@
             }
           },
           "401": {
-            "description": "Sessão ausente.",
+            "description": "",
             "content": {
               "application/json": {
                 "schema": {
@@ -684,7 +2817,7 @@
             }
           },
           "403": {
-            "description": "Requer papel moderator com e-mail confirmado.",
+            "description": "",
             "content": {
               "application/json": {
                 "schema": {
@@ -694,8 +2827,298 @@
             }
           }
         },
-        "summary": "Consulta denúncias da comunidade (requer papel moderator com e-mail confirmado)",
+        "summary": "Consulta fila privada de denúncias da comunidade (requer papel moderator)",
         "tags": ["Admin Moderation"]
+      }
+    },
+    "/api/v1/admin/reports/{id}/resolve": {
+      "post": {
+        "operationId": "resolveModerationReport",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "ID da denúncia.",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveModerationBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResolveReportResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Decide uma denúncia aberta (keep, hide ou restore) com justificativa e versão otimista",
+        "tags": ["Admin Moderation"]
+      }
+    },
+    "/api/v1/admin/comments/{id}/moderate": {
+      "post": {
+        "operationId": "moderateCommentDirectly",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "ID do comentário.",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveModerationBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModerateCommentResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Aplica keep, hide ou restore diretamente sobre um comentário com nova justificativa",
+        "tags": ["Admin Moderation"]
+      }
+    },
+    "/api/v1/admin/moderation-actions": {
+      "get": {
+        "operationId": "listModerationActions",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "commentId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListModerationActionsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Consulta trilha de auditoria das decisões de moderação sem expor corpo nem denunciante",
+        "tags": ["Admin Moderation"]
+      }
+    },
+    "/api/v1/insights": {
+      "get": {
+        "operationId": "getPublicInsights",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicInsightsDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Temas com pelo menos dez participantes distintos nos últimos 30 dias",
+        "tags": ["Insights"]
+      }
+    },
+    "/api/v1/admin/insights": {
+      "get": {
+        "operationId": "getPrivateInsights",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivateInsightsDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": ""
+          },
+          "403": {
+            "description": ""
+          }
+        },
+        "summary": "Indicadores privados do piloto para administradores",
+        "tags": ["Insights"]
       }
     }
   },
@@ -715,6 +3138,10 @@
       "description": "Mapa interativo de conceitos de IA e relações de pré-requisito."
     },
     {
+      "name": "Catalog",
+      "description": "Catálogo, comparação de ferramentas e calculadora de consumo (Tools)."
+    },
+    {
       "name": "Identity",
       "description": "Sessão autenticada, perfil próprio e configuração pública de login."
     },
@@ -729,6 +3156,18 @@
     {
       "name": "Admin Moderation",
       "description": "Fila privada de denúncias para moderação."
+    },
+    {
+      "name": "Academy",
+      "description": "Guias, aulas ordenadas e progresso na Orbyze Academy."
+    },
+    {
+      "name": "Labs",
+      "description": "Exercícios práticos e correção determinística no Orbyze Labs."
+    },
+    {
+      "name": "Tutor",
+      "description": "Tutor com fontes e modo local sem envio de gabaritos ou dados privados."
     }
   ],
   "servers": [],
@@ -809,6 +3248,19 @@
             "items": {
               "$ref": "#/components/schemas/ApiFieldErrorDto"
             }
+          },
+          "currentVersion": {
+            "type": "number",
+            "description": "Versão atual no servidor em casos de conflito de concorrência (409)."
+          },
+          "currentSnapshot": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Snapshot da revisão atual no servidor em casos de conflito de concorrência (409)."
+          },
+          "retryAfterSeconds": {
+            "type": "number",
+            "description": "Tempo em segundos para tentar novamente em respostas 429."
           }
         },
         "required": ["code", "message", "requestId"]
@@ -1360,6 +3812,837 @@
         },
         "required": ["id", "revisionId", "slug", "title", "summary", "topic", "status", "createdAt"]
       },
+      "EditorialRevisionSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "number": {
+            "type": "number"
+          },
+          "editorialState": {
+            "type": "string",
+            "enum": ["DRAFT", "IN_REVIEW", "PUBLISHED", "ARCHIVED"]
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          },
+          "authorId": {
+            "type": "string",
+            "nullable": true
+          },
+          "authorName": {
+            "type": "string",
+            "nullable": true
+          },
+          "reviewedById": {
+            "type": "string",
+            "nullable": true
+          },
+          "reviewedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "reviewedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "wordCount": {
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "editorialState",
+          "title",
+          "summary",
+          "authorId",
+          "authorName",
+          "reviewedById",
+          "reviewedByName",
+          "reviewedAt",
+          "wordCount",
+          "createdAt"
+        ]
+      },
+      "AdminContentListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["ARTICLE", "CONCEPT", "GUIDE", "EXERCISE", "TOOL"]
+          },
+          "slug": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string",
+            "nullable": true
+          },
+          "publicStatus": {
+            "type": "string",
+            "enum": ["DRAFT", "PUBLISHED", "ARCHIVED"]
+          },
+          "currentVersion": {
+            "type": "number"
+          },
+          "publishedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "archivedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "archiveReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "publicRevision": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EditorialRevisionSummaryDto"
+              }
+            ]
+          },
+          "workingRevision": {
+            "$ref": "#/components/schemas/EditorialRevisionSummaryDto"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "slug",
+          "topic",
+          "publicStatus",
+          "currentVersion",
+          "publishedAt",
+          "archivedAt",
+          "archiveReason",
+          "updatedAt",
+          "publicRevision",
+          "workingRevision"
+        ]
+      },
+      "ListAdminContentsResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminContentListItemDto"
+            }
+          }
+        },
+        "required": ["items"]
+      },
+      "CreateAdminContentRequestDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["ARTICLE", "CONCEPT", "GUIDE", "EXERCISE", "TOOL"]
+          },
+          "title": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string",
+            "nullable": true
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          },
+          "document": {
+            "type": "object"
+          }
+        },
+        "required": ["kind", "title", "slug"]
+      },
+      "EditorialRevisionFullDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "number": {
+            "type": "number"
+          },
+          "editorialState": {
+            "type": "string",
+            "enum": ["DRAFT", "IN_REVIEW", "PUBLISHED", "ARCHIVED"]
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          },
+          "authorId": {
+            "type": "string",
+            "nullable": true
+          },
+          "authorName": {
+            "type": "string",
+            "nullable": true
+          },
+          "reviewedById": {
+            "type": "string",
+            "nullable": true
+          },
+          "reviewedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "reviewedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "wordCount": {
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "document": {
+            "type": "object",
+            "description": "Documento estruturado no formato Tiptap."
+          },
+          "payload": {
+            "type": "object",
+            "description": "Carga completa validada por tipo."
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "editorialState",
+          "title",
+          "summary",
+          "authorId",
+          "authorName",
+          "reviewedById",
+          "reviewedByName",
+          "reviewedAt",
+          "wordCount",
+          "createdAt",
+          "document",
+          "payload"
+        ]
+      },
+      "AvailableTransitionDto": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "SAVE_REVISION",
+              "SUBMIT_REVIEW",
+              "RETURN_TO_DRAFT",
+              "PUBLISH",
+              "ARCHIVE",
+              "RESTORE_DRAFT"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "allowed": {
+            "type": "boolean"
+          },
+          "disabledReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "nextRevisionState": {
+            "type": "string",
+            "nullable": true,
+            "enum": ["DRAFT", "IN_REVIEW", "PUBLISHED", "ARCHIVED"]
+          }
+        },
+        "required": ["action", "label", "allowed", "disabledReason", "nextRevisionState"]
+      },
+      "EditorialTransitionRecordDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "contentId": {
+            "type": "string"
+          },
+          "revisionId": {
+            "type": "string"
+          },
+          "revisionNumber": {
+            "type": "number"
+          },
+          "fromState": {
+            "type": "string",
+            "nullable": true,
+            "enum": ["DRAFT", "IN_REVIEW", "PUBLISHED", "ARCHIVED"]
+          },
+          "toState": {
+            "type": "string",
+            "enum": ["DRAFT", "IN_REVIEW", "PUBLISHED", "ARCHIVED"]
+          },
+          "action": {
+            "type": "string"
+          },
+          "actorUserId": {
+            "type": "string"
+          },
+          "actorName": {
+            "type": "string"
+          },
+          "comment": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "contentId",
+          "revisionId",
+          "revisionNumber",
+          "fromState",
+          "toState",
+          "action",
+          "actorUserId",
+          "actorName",
+          "comment",
+          "createdAt"
+        ]
+      },
+      "AdminContentDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["ARTICLE", "CONCEPT", "GUIDE", "EXERCISE", "TOOL"]
+          },
+          "slug": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string",
+            "nullable": true
+          },
+          "publicStatus": {
+            "type": "string",
+            "enum": ["DRAFT", "PUBLISHED", "ARCHIVED"]
+          },
+          "currentVersion": {
+            "type": "number"
+          },
+          "publishedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "archivedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "archiveReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "publicRevision": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EditorialRevisionFullDto"
+              }
+            ]
+          },
+          "workingRevision": {
+            "$ref": "#/components/schemas/EditorialRevisionFullDto"
+          },
+          "availableTransitions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AvailableTransitionDto"
+            }
+          },
+          "transitions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EditorialTransitionRecordDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "slug",
+          "topic",
+          "publicStatus",
+          "currentVersion",
+          "publishedAt",
+          "archivedAt",
+          "archiveReason",
+          "createdAt",
+          "updatedAt",
+          "publicRevision",
+          "workingRevision",
+          "availableTransitions",
+          "transitions"
+        ]
+      },
+      "EditorialFieldDiffDto": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "before": {
+            "type": "string"
+          },
+          "after": {
+            "type": "string"
+          },
+          "changed": {
+            "type": "boolean"
+          }
+        },
+        "required": ["field", "label", "before", "after", "changed"]
+      },
+      "AdminContentPreviewDto": {
+        "type": "object",
+        "properties": {
+          "contentId": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["ARTICLE", "CONCEPT", "GUIDE", "EXERCISE", "TOOL"]
+          },
+          "slug": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string",
+            "nullable": true
+          },
+          "publicStatus": {
+            "type": "string",
+            "enum": ["DRAFT", "PUBLISHED", "ARCHIVED"]
+          },
+          "currentVersion": {
+            "type": "number"
+          },
+          "previewRevision": {
+            "$ref": "#/components/schemas/EditorialRevisionFullDto"
+          },
+          "publicRevision": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EditorialRevisionFullDto"
+              }
+            ]
+          },
+          "diffsAgainstPublic": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EditorialFieldDiffDto"
+            }
+          }
+        },
+        "required": [
+          "contentId",
+          "kind",
+          "slug",
+          "topic",
+          "publicStatus",
+          "currentVersion",
+          "previewRevision",
+          "publicRevision",
+          "diffsAgainstPublic"
+        ]
+      },
+      "PatchAdminContentRequestDto": {
+        "type": "object",
+        "properties": {
+          "baseVersion": {
+            "type": "number",
+            "example": 3,
+            "description": "Versão observada pelo editor antes de salvar (controle otimista de concorrência)."
+          },
+          "changes": {
+            "type": "object",
+            "description": "Campos alterados da revisão."
+          },
+          "comment": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": ["baseVersion", "changes"]
+      },
+      "SubmitRevisionRequestDto": {
+        "type": "object",
+        "properties": {
+          "revisionId": {
+            "type": "string"
+          },
+          "comment": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": ["revisionId"]
+      },
+      "PublishRevisionRequestDto": {
+        "type": "object",
+        "properties": {
+          "revisionId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "number"
+          },
+          "comment": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": ["revisionId", "version"]
+      },
+      "PublishContentResponseDto": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "$ref": "#/components/schemas/AdminContentDetailDto"
+          },
+          "eventId": {
+            "type": "string"
+          }
+        },
+        "required": ["content", "eventId"]
+      },
+      "ArchiveContentRequestDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string"
+          },
+          "version": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": ["reason"]
+      },
+      "EditorialPendenciesCountsDto": {
+        "type": "object",
+        "properties": {
+          "draftsInProgress": {
+            "type": "number"
+          },
+          "awaitingReview": {
+            "type": "number"
+          },
+          "publishedWithNewDraft": {
+            "type": "number"
+          },
+          "archivedCount": {
+            "type": "number"
+          },
+          "pendingEvents": {
+            "type": "number"
+          },
+          "failedEvents": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "draftsInProgress",
+          "awaitingReview",
+          "publishedWithNewDraft",
+          "archivedCount",
+          "pendingEvents",
+          "failedEvents"
+        ]
+      },
+      "EditorialEventDeliveryDto": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["PENDING", "SUCCEEDED", "FAILED"]
+          },
+          "attempts": {
+            "type": "number"
+          },
+          "executedCount": {
+            "type": "number"
+          },
+          "lastError": {
+            "type": "string",
+            "nullable": true
+          },
+          "completedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          }
+        },
+        "required": ["target", "status", "attempts", "executedCount", "lastError", "completedAt"]
+      },
+      "EditorialEventRecordDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "eventType": {
+            "type": "string",
+            "enum": ["ContentPublished", "ContentArchived"]
+          },
+          "contentId": {
+            "type": "string"
+          },
+          "revisionId": {
+            "type": "string",
+            "nullable": true
+          },
+          "revisionNumber": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["PENDING", "PROCESSING", "PROCESSED", "FAILED"]
+          },
+          "attempts": {
+            "type": "number"
+          },
+          "lastError": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "processedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "deliveries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EditorialEventDeliveryDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "eventType",
+          "contentId",
+          "revisionId",
+          "revisionNumber",
+          "status",
+          "attempts",
+          "lastError",
+          "createdAt",
+          "processedAt",
+          "deliveries"
+        ]
+      },
+      "EditorialPendenciesResponseDto": {
+        "type": "object",
+        "properties": {
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/EditorialPendenciesCountsDto"
+          },
+          "awaitingReviewItems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminContentListItemDto"
+            }
+          },
+          "pendingOrFailedEvents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EditorialEventRecordDto"
+            }
+          }
+        },
+        "required": ["generatedAt", "counts", "awaitingReviewItems", "pendingOrFailedEvents"]
+      },
+      "EditorialReferencesTopicDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": ["slug", "name"]
+      },
+      "EditorialReferencesAuthorDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": ["id", "name"]
+      },
+      "EditorialReferencesContentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["DRAFT", "PUBLISHED", "ARCHIVED"]
+          }
+        },
+        "required": ["id", "slug", "title", "status"]
+      },
+      "EditorialReferencesResponseDto": {
+        "type": "object",
+        "properties": {
+          "topics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EditorialReferencesTopicDto"
+            }
+          },
+          "authors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EditorialReferencesAuthorDto"
+            }
+          },
+          "concepts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EditorialReferencesContentDto"
+            }
+          },
+          "guides": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EditorialReferencesContentDto"
+            }
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EditorialReferencesContentDto"
+            }
+          }
+        },
+        "required": ["topics", "authors", "concepts", "guides", "exercises"]
+      },
+      "ProcessEditorialEventsResponseDto": {
+        "type": "object",
+        "properties": {
+          "scanned": {
+            "type": "number"
+          },
+          "processedEvents": {
+            "type": "number"
+          },
+          "failedEvents": {
+            "type": "number"
+          },
+          "targetExecutions": {
+            "type": "number"
+          },
+          "skippedAlreadyDelivered": {
+            "type": "number"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EditorialEventRecordDto"
+            }
+          }
+        },
+        "required": [
+          "scanned",
+          "processedEvents",
+          "failedEvents",
+          "targetExecutions",
+          "skippedAlreadyDelivered",
+          "events"
+        ]
+      },
       "ConceptNodePositionDto": {
         "type": "object",
         "properties": {
@@ -1823,7 +5106,2273 @@
         },
         "required": ["id", "fromId", "toId", "fromSlug", "toSlug", "kind", "label", "graphVersion"]
       },
-      "ModerationReportItemDto": {
+      "UnifiedSearchItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "cnt_01"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["article", "concept", "guide", "tool"],
+            "example": "concept"
+          },
+          "slug": {
+            "type": "string",
+            "example": "rag"
+          },
+          "title": {
+            "type": "string",
+            "example": "RAG (Busca por Fontes)"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          },
+          "url": {
+            "type": "string",
+            "example": "/atlas/rag"
+          },
+          "publishedAt": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-27T10:00:00.000Z"
+          },
+          "topicSlug": {
+            "type": "string",
+            "nullable": true,
+            "example": "fundamentos"
+          },
+          "exactMatch": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "slug",
+          "title",
+          "summary",
+          "url",
+          "publishedAt",
+          "topicSlug",
+          "exactMatch"
+        ]
+      },
+      "UnifiedSearchResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnifiedSearchItemDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          }
+        },
+        "required": ["items", "nextCursor"]
+      },
+      "GuideConceptLinkDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "example": "contexto"
+          },
+          "title": {
+            "type": "string",
+            "example": "Contexto"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": ["slug", "title", "summary"]
+      },
+      "GuideRelatedLinkDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "example": "desenvolvimento"
+          },
+          "title": {
+            "type": "string",
+            "example": "Desenvolvimento com IA"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": ["slug", "title", "summary"]
+      },
+      "GuideSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "cnt_gui_01J0000000000000000000002"
+          },
+          "slug": {
+            "type": "string",
+            "example": "trabalho"
+          },
+          "title": {
+            "type": "string",
+            "example": "IA no trabalho"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          },
+          "topic": {
+            "type": "string",
+            "nullable": true,
+            "example": "trabalho"
+          },
+          "objective": {
+            "type": "string"
+          },
+          "audience": {
+            "type": "string"
+          },
+          "prerequisite": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string"
+          },
+          "deliverable": {
+            "type": "string"
+          },
+          "estimatedMinutes": {
+            "type": "number",
+            "example": 15
+          },
+          "revisionId": {
+            "type": "string",
+            "example": "rev_gui_01J0000000000000000000002_v1"
+          },
+          "revisionNumber": {
+            "type": "number",
+            "example": 1
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reviewedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "lessonCount": {
+            "type": "number",
+            "example": 5
+          },
+          "exerciseCount": {
+            "type": "number",
+            "example": 2
+          },
+          "concepts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuideConceptLinkDto"
+            }
+          },
+          "relatedGuide": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GuideRelatedLinkDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "summary",
+          "topic",
+          "objective",
+          "audience",
+          "prerequisite",
+          "level",
+          "deliverable",
+          "estimatedMinutes",
+          "revisionId",
+          "revisionNumber",
+          "publishedAt",
+          "reviewedAt",
+          "lessonCount",
+          "exerciseCount",
+          "concepts",
+          "relatedGuide"
+        ]
+      },
+      "ListPublishedGuidesResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuideSummaryDto"
+            }
+          }
+        },
+        "required": ["items"]
+      },
+      "GuideWorkedExampleDto": {
+        "type": "object",
+        "properties": {
+          "scenario": {
+            "type": "string"
+          },
+          "sourceText": {
+            "type": "string"
+          },
+          "aiDraft": {
+            "type": "string"
+          },
+          "verifiedOutput": {
+            "type": "string"
+          },
+          "whyItWorks": {
+            "type": "string"
+          }
+        },
+        "required": ["scenario", "sourceText", "aiDraft", "verifiedOutput", "whyItWorks"]
+      },
+      "GuideLessonDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "les_trabalho_01_objetivo"
+          },
+          "position": {
+            "type": "number",
+            "example": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["CONCEPT_LINK", "WORKED_EXAMPLE", "EXPLANATION", "CHECKLIST"],
+            "example": "EXPLANATION"
+          },
+          "title": {
+            "type": "string"
+          },
+          "bodyMarkdown": {
+            "type": "string"
+          },
+          "workedExample": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GuideWorkedExampleDto"
+              }
+            ]
+          },
+          "destinationExerciseSlug": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "position",
+          "kind",
+          "title",
+          "bodyMarkdown",
+          "workedExample",
+          "destinationExerciseSlug"
+        ]
+      },
+      "GuideExerciseOptionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "opt_nao"
+          },
+          "label": {
+            "type": "string",
+            "example": "A definir (sexta é a revisão de Caio)"
+          }
+        },
+        "required": ["id", "label"]
+      },
+      "GuideExercisePublicRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "cnt_exe_01J0000000000000000000003"
+          },
+          "revisionId": {
+            "type": "string",
+            "example": "rev_exe_01J0000000000000000000003_v1"
+          },
+          "slug": {
+            "type": "string",
+            "example": "trabalho-prazo-inventado-ata"
+          },
+          "position": {
+            "type": "number",
+            "example": 1
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          },
+          "promptMarkdown": {
+            "type": "string"
+          },
+          "sourceExcerpt": {
+            "type": "string",
+            "nullable": true
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuideExerciseOptionDto"
+            }
+          },
+          "hintText": {
+            "type": "string",
+            "nullable": true
+          },
+          "difficulty": {
+            "type": "string",
+            "example": "iniciante"
+          }
+        },
+        "required": [
+          "id",
+          "revisionId",
+          "slug",
+          "position",
+          "title",
+          "summary",
+          "promptMarkdown",
+          "sourceExcerpt",
+          "options",
+          "hintText",
+          "difficulty"
+        ]
+      },
+      "GuideDetailResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "cnt_gui_01J0000000000000000000002"
+          },
+          "slug": {
+            "type": "string",
+            "example": "trabalho"
+          },
+          "title": {
+            "type": "string",
+            "example": "IA no trabalho"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          },
+          "topic": {
+            "type": "string",
+            "nullable": true,
+            "example": "trabalho"
+          },
+          "objective": {
+            "type": "string"
+          },
+          "audience": {
+            "type": "string"
+          },
+          "prerequisite": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string"
+          },
+          "deliverable": {
+            "type": "string"
+          },
+          "estimatedMinutes": {
+            "type": "number",
+            "example": 15
+          },
+          "revisionId": {
+            "type": "string",
+            "example": "rev_gui_01J0000000000000000000002_v1"
+          },
+          "revisionNumber": {
+            "type": "number",
+            "example": 1
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reviewedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "lessonCount": {
+            "type": "number",
+            "example": 5
+          },
+          "exerciseCount": {
+            "type": "number",
+            "example": 2
+          },
+          "concepts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuideConceptLinkDto"
+            }
+          },
+          "relatedGuide": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GuideRelatedLinkDto"
+              }
+            ]
+          },
+          "lessons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuideLessonDto"
+            }
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuideExercisePublicRefDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "summary",
+          "topic",
+          "objective",
+          "audience",
+          "prerequisite",
+          "level",
+          "deliverable",
+          "estimatedMinutes",
+          "revisionId",
+          "revisionNumber",
+          "publishedAt",
+          "reviewedAt",
+          "lessonCount",
+          "exerciseCount",
+          "concepts",
+          "relatedGuide",
+          "lessons",
+          "exercises"
+        ]
+      },
+      "NextExerciseRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "position": {
+            "type": "number"
+          },
+          "href": {
+            "type": "string"
+          }
+        },
+        "required": ["id", "slug", "title", "position", "href"]
+      },
+      "CompletedExerciseExplanationDto": {
+        "type": "object",
+        "properties": {
+          "exerciseId": {
+            "type": "string"
+          },
+          "exerciseSlug": {
+            "type": "string"
+          },
+          "exerciseTitle": {
+            "type": "string"
+          },
+          "position": {
+            "type": "number"
+          },
+          "explanationMarkdown": {
+            "type": "string"
+          },
+          "isCorrect": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "exerciseId",
+          "exerciseSlug",
+          "exerciseTitle",
+          "position",
+          "explanationMarkdown",
+          "isCorrect"
+        ]
+      },
+      "GuideProgressItemDto": {
+        "type": "object",
+        "properties": {
+          "guideId": {
+            "type": "string"
+          },
+          "guideSlug": {
+            "type": "string"
+          },
+          "guideTitle": {
+            "type": "string"
+          },
+          "completedCount": {
+            "type": "number"
+          },
+          "totalCount": {
+            "type": "number"
+          },
+          "percent": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["NOT_STARTED", "IN_PROGRESS", "COMPLETED"]
+          },
+          "ctaLabel": {
+            "type": "string",
+            "enum": ["Começar", "Continuar", "Revisar"]
+          },
+          "nextExercise": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NextExerciseRefDto"
+              }
+            ]
+          },
+          "relatedGuide": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GuideRelatedLinkDto"
+              }
+            ]
+          },
+          "completedExplanations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompletedExerciseExplanationDto"
+            }
+          }
+        },
+        "required": [
+          "guideId",
+          "guideSlug",
+          "guideTitle",
+          "completedCount",
+          "totalCount",
+          "percent",
+          "status",
+          "ctaLabel",
+          "nextExercise",
+          "relatedGuide",
+          "completedExplanations"
+        ]
+      },
+      "MeuEspacoTotalsDto": {
+        "type": "object",
+        "properties": {
+          "totalGuides": {
+            "type": "number"
+          },
+          "completedGuides": {
+            "type": "number"
+          },
+          "inProgressGuides": {
+            "type": "number"
+          },
+          "favoriteGuides": {
+            "type": "number"
+          },
+          "completedExercises": {
+            "type": "number"
+          },
+          "totalExercises": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "totalGuides",
+          "completedGuides",
+          "inProgressGuides",
+          "favoriteGuides",
+          "completedExercises",
+          "totalExercises"
+        ]
+      },
+      "MeuEspacoNextActivityDto": {
+        "type": "object",
+        "properties": {
+          "guideSlug": {
+            "type": "string"
+          },
+          "guideTitle": {
+            "type": "string"
+          },
+          "exerciseSlug": {
+            "type": "string",
+            "nullable": true
+          },
+          "exerciseTitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "label": {
+            "type": "string"
+          },
+          "href": {
+            "type": "string"
+          }
+        },
+        "required": ["guideSlug", "guideTitle", "exerciseSlug", "exerciseTitle", "label", "href"]
+      },
+      "MeLearningProgressResponseDto": {
+        "type": "object",
+        "properties": {
+          "actorKind": {
+            "type": "string",
+            "enum": ["account", "visitor", "anonymous"]
+          },
+          "guides": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuideProgressItemDto"
+            }
+          },
+          "totals": {
+            "$ref": "#/components/schemas/MeuEspacoTotalsDto"
+          },
+          "nextActivity": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MeuEspacoNextActivityDto"
+              }
+            ]
+          }
+        },
+        "required": ["actorKind", "guides"]
+      },
+      "ExerciseGuideContextDto": {
+        "type": "object",
+        "properties": {
+          "guideId": {
+            "type": "string",
+            "example": "cnt_gui_01J0000000000000000000002"
+          },
+          "guideSlug": {
+            "type": "string",
+            "example": "trabalho"
+          },
+          "guideTitle": {
+            "type": "string",
+            "example": "IA no trabalho"
+          },
+          "position": {
+            "type": "number",
+            "example": 1
+          },
+          "totalExercises": {
+            "type": "number",
+            "example": 2
+          }
+        },
+        "required": ["guideId", "guideSlug", "guideTitle", "position", "totalExercises"]
+      },
+      "PublicExerciseSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "cnt_exe_01J0000000000000000000003"
+          },
+          "slug": {
+            "type": "string",
+            "example": "trabalho-prazo-inventado-ata"
+          },
+          "revisionId": {
+            "type": "string",
+            "example": "rev_exe_01J0000000000000000000003_v1"
+          },
+          "title": {
+            "type": "string",
+            "example": "A IA inventou um prazo. Você perceberia?"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true,
+            "example": "Identifique se o prazo aparece na ata."
+          },
+          "difficulty": {
+            "type": "string",
+            "example": "iniciante"
+          },
+          "topicSlug": {
+            "type": "string",
+            "nullable": true,
+            "example": "trabalho"
+          },
+          "guide": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExerciseGuideContextDto"
+              }
+            ]
+          },
+          "completed": {
+            "type": "boolean",
+            "example": false
+          },
+          "firstAttemptCorrect": {
+            "type": "boolean",
+            "nullable": true,
+            "example": null
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "revisionId",
+          "title",
+          "summary",
+          "difficulty",
+          "topicSlug",
+          "guide",
+          "completed",
+          "firstAttemptCorrect"
+        ]
+      },
+      "ListPublishedExercisesResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicExerciseSummaryDto"
+            }
+          }
+        },
+        "required": ["items"]
+      },
+      "ExerciseOptionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "opt_nao"
+          },
+          "label": {
+            "type": "string",
+            "example": "Não, a data é de outra tarefa"
+          }
+        },
+        "required": ["id", "label"]
+      },
+      "PublicExerciseDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "cnt_exe_01J0000000000000000000003"
+          },
+          "slug": {
+            "type": "string",
+            "example": "trabalho-prazo-inventado-ata"
+          },
+          "revisionId": {
+            "type": "string",
+            "example": "rev_exe_01J0000000000000000000003_v1"
+          },
+          "title": {
+            "type": "string",
+            "example": "A IA inventou um prazo. Você perceberia?"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true,
+            "example": "Identifique se o prazo aparece na ata."
+          },
+          "difficulty": {
+            "type": "string",
+            "example": "iniciante"
+          },
+          "topicSlug": {
+            "type": "string",
+            "nullable": true,
+            "example": "trabalho"
+          },
+          "guide": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExerciseGuideContextDto"
+              }
+            ]
+          },
+          "completed": {
+            "type": "boolean",
+            "example": false
+          },
+          "firstAttemptCorrect": {
+            "type": "boolean",
+            "nullable": true,
+            "example": null
+          },
+          "promptMarkdown": {
+            "type": "string",
+            "example": "O prazo da proposta de Bia aparece confirmado na ata original?"
+          },
+          "sourceExcerpt": {
+            "type": "string",
+            "nullable": true,
+            "example": "ATA ORIGINAL: \"Bia prepara a proposta. Na sexta, Caio revisa o orçamento.\""
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExerciseOptionDto"
+            }
+          },
+          "nextExerciseSlug": {
+            "type": "string",
+            "nullable": true,
+            "example": "trabalho-quem-envia-minuta"
+          },
+          "guideProgress": {
+            "type": "number",
+            "example": 0
+          },
+          "attemptCount": {
+            "type": "number",
+            "example": 0
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "revisionId",
+          "title",
+          "summary",
+          "difficulty",
+          "topicSlug",
+          "guide",
+          "completed",
+          "firstAttemptCorrect",
+          "promptMarkdown",
+          "sourceExcerpt",
+          "options",
+          "nextExerciseSlug",
+          "guideProgress",
+          "attemptCount"
+        ]
+      },
+      "ExerciseStartResponseDto": {
+        "type": "object",
+        "properties": {
+          "actorKind": {
+            "type": "string",
+            "enum": ["VISITOR", "ACCOUNT"],
+            "example": "VISITOR"
+          },
+          "exerciseId": {
+            "type": "string",
+            "example": "cnt_exe_01J0000000000000000000003"
+          },
+          "exerciseSlug": {
+            "type": "string",
+            "example": "trabalho-prazo-inventado-ata"
+          },
+          "revisionId": {
+            "type": "string",
+            "example": "rev_exe_01J0000000000000000000003_v1"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-27T18:00:00.000Z"
+          }
+        },
+        "required": ["actorKind", "exerciseId", "exerciseSlug", "revisionId", "startedAt"]
+      },
+      "SubmitExerciseAttemptRequestDto": {
+        "type": "object",
+        "properties": {
+          "revisionId": {
+            "type": "string",
+            "example": "rev_exe_01J0000000000000000000003_v1",
+            "description": "Identificador da revisão exibida ao usuário no momento do envio."
+          },
+          "optionId": {
+            "type": "string",
+            "example": "opt_nao",
+            "description": "Identificador da alternativa escolhida."
+          }
+        },
+        "required": ["revisionId", "optionId"]
+      },
+      "ExerciseNextActionDto": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "example": "Próximo exercício"
+          },
+          "href": {
+            "type": "string",
+            "example": "/labs/trabalho-quem-envia-minuta"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["next_exercise", "back_to_guide", "back_to_labs"],
+            "example": "next_exercise"
+          }
+        },
+        "required": ["label", "href", "kind"]
+      },
+      "SubmitExerciseAttemptResponseDto": {
+        "type": "object",
+        "properties": {
+          "attemptId": {
+            "type": "string",
+            "example": "att_01J00000000000000001"
+          },
+          "exerciseId": {
+            "type": "string",
+            "example": "cnt_exe_01J0000000000000000000003"
+          },
+          "exerciseSlug": {
+            "type": "string",
+            "example": "trabalho-prazo-inventado-ata"
+          },
+          "revisionId": {
+            "type": "string",
+            "example": "rev_exe_01J0000000000000000000003_v1"
+          },
+          "correct": {
+            "type": "boolean",
+            "example": false
+          },
+          "firstAttempt": {
+            "type": "boolean",
+            "example": true
+          },
+          "attemptOrder": {
+            "type": "number",
+            "example": 1
+          },
+          "feedback": {
+            "type": "string",
+            "example": "Sexta-feira é a data da revisão do orçamento feita por Caio."
+          },
+          "explanation": {
+            "type": "string",
+            "example": "Sexta-feira é a data da revisão do orçamento feita por Caio."
+          },
+          "hint": {
+            "type": "string",
+            "nullable": true,
+            "example": "Compare qual pessoa está ligada a \"sexta\" na ata original."
+          },
+          "progress": {
+            "type": "number",
+            "example": 50
+          },
+          "completed": {
+            "type": "boolean",
+            "example": true
+          },
+          "nextAction": {
+            "$ref": "#/components/schemas/ExerciseNextActionDto"
+          }
+        },
+        "required": [
+          "attemptId",
+          "exerciseId",
+          "exerciseSlug",
+          "revisionId",
+          "correct",
+          "firstAttempt",
+          "attemptOrder",
+          "feedback",
+          "explanation",
+          "progress",
+          "completed",
+          "nextAction"
+        ]
+      },
+      "ImportPreviewGuideItemDto": {
+        "type": "object",
+        "properties": {
+          "guideId": {
+            "type": "string"
+          },
+          "guideSlug": {
+            "type": "string"
+          },
+          "guideTitle": {
+            "type": "string"
+          },
+          "uniqueExercises": {
+            "type": "number"
+          },
+          "attemptCount": {
+            "type": "number"
+          }
+        },
+        "required": ["guideId", "guideSlug", "guideTitle", "uniqueExercises", "attemptCount"]
+      },
+      "ImportPreviewResponseDto": {
+        "type": "object",
+        "properties": {
+          "eligible": {
+            "type": "boolean"
+          },
+          "uniqueExercises": {
+            "type": "number"
+          },
+          "totalAttempts": {
+            "type": "number"
+          },
+          "guides": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportPreviewGuideItemDto"
+            }
+          },
+          "targetAccountMasked": {
+            "type": "string"
+          },
+          "retentionDays": {
+            "type": "number"
+          },
+          "expiresAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "previewToken": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "eligible",
+          "uniqueExercises",
+          "totalAttempts",
+          "guides",
+          "targetAccountMasked",
+          "retentionDays",
+          "expiresAt",
+          "previewToken"
+        ]
+      },
+      "MeuEspacoGuideCardDto": {
+        "type": "object",
+        "properties": {
+          "guideId": {
+            "type": "string"
+          },
+          "guideSlug": {
+            "type": "string"
+          },
+          "guideTitle": {
+            "type": "string"
+          },
+          "guideStatus": {
+            "type": "string",
+            "enum": ["PUBLISHED", "ARCHIVED"]
+          },
+          "isFavorite": {
+            "type": "boolean"
+          },
+          "completedCount": {
+            "type": "number"
+          },
+          "totalCount": {
+            "type": "number"
+          },
+          "percent": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["NOT_STARTED", "IN_PROGRESS", "COMPLETED"]
+          },
+          "lastActivityAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "nextExerciseSlug": {
+            "type": "string",
+            "nullable": true
+          },
+          "nextExerciseTitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "actionLabel": {
+            "type": "string",
+            "enum": ["Começar", "Continuar", "Revisar"]
+          },
+          "actionHref": {
+            "type": "string"
+          },
+          "archivedNotice": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "guideId",
+          "guideSlug",
+          "guideTitle",
+          "guideStatus",
+          "isFavorite",
+          "completedCount",
+          "totalCount",
+          "percent",
+          "status",
+          "lastActivityAt",
+          "nextExerciseSlug",
+          "nextExerciseTitle",
+          "actionLabel",
+          "actionHref",
+          "archivedNotice"
+        ]
+      },
+      "MeuEspacoDashboardResponseDto": {
+        "type": "object",
+        "properties": {
+          "actorKind": {
+            "type": "string",
+            "enum": ["account", "visitor", "anonymous"]
+          },
+          "retentionDays": {
+            "type": "number"
+          },
+          "lastActivityAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "totals": {
+            "$ref": "#/components/schemas/MeuEspacoTotalsDto"
+          },
+          "nextActivity": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MeuEspacoNextActivityDto"
+              }
+            ]
+          },
+          "importPreview": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ImportPreviewResponseDto"
+              }
+            ]
+          },
+          "continueGuides": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MeuEspacoGuideCardDto"
+            }
+          },
+          "favoriteGuides": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MeuEspacoGuideCardDto"
+            }
+          },
+          "completedGuides": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MeuEspacoGuideCardDto"
+            }
+          },
+          "allGuides": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MeuEspacoGuideCardDto"
+            }
+          }
+        },
+        "required": [
+          "actorKind",
+          "retentionDays",
+          "lastActivityAt",
+          "totals",
+          "nextActivity",
+          "importPreview",
+          "continueGuides",
+          "favoriteGuides",
+          "completedGuides",
+          "allGuides"
+        ]
+      },
+      "ExecuteImportRequestDto": {
+        "type": "object",
+        "properties": {
+          "confirm": {
+            "type": "boolean"
+          },
+          "previewToken": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": ["confirm"]
+      },
+      "ExecuteImportResponseDto": {
+        "type": "object",
+        "properties": {
+          "imported": {
+            "type": "boolean"
+          },
+          "idempotentReplay": {
+            "type": "boolean"
+          },
+          "importedAttempts": {
+            "type": "number"
+          },
+          "totalTargetAttempts": {
+            "type": "number"
+          },
+          "newCompletions": {
+            "type": "number"
+          },
+          "totalDistinctCompletions": {
+            "type": "number"
+          },
+          "guideProgress": {
+            "type": "number"
+          },
+          "primaryGuideSlug": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "imported",
+          "idempotentReplay",
+          "importedAttempts",
+          "totalTargetAttempts",
+          "newCompletions",
+          "totalDistinctCompletions",
+          "guideProgress",
+          "primaryGuideSlug"
+        ]
+      },
+      "RequestTutorHintDto": {
+        "type": "object",
+        "properties": {
+          "lessonId": {
+            "type": "string",
+            "example": "trabalho-1",
+            "description": "Identificador ou slug da aula/guia (ex.: trabalho-1, les_trabalho_04_orientado)."
+          },
+          "exerciseId": {
+            "type": "string",
+            "example": "T1",
+            "description": "Chave, slug ou ID do exercício (ex.: T1, trabalho-prazo-inventado-ata)."
+          },
+          "level": {
+            "type": "number",
+            "enum": [1, 2],
+            "default": 1,
+            "description": "Nível da pista: 1 aponta o trecho relevante; 2 faz pergunta guiada sobre a evidência."
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Pergunta opcional da pessoa sobre a aula (máximo de 500 caracteres)."
+          }
+        }
+      },
+      "TutorSourceLinkDto": {
+        "type": "object",
+        "properties": {
+          "lessonId": {
+            "type": "string",
+            "example": "les_trabalho_04_orientado"
+          },
+          "revision": {
+            "type": "string",
+            "example": "rev_gui_01J0000000000000000000002_v1"
+          },
+          "anchor": {
+            "type": "string",
+            "example": "ata-bia-caio"
+          },
+          "url": {
+            "type": "string",
+            "example": "/academy/trabalho/aulas/4#ata-bia-caio"
+          },
+          "excerpt": {
+            "type": "string"
+          }
+        },
+        "required": ["lessonId", "revision", "anchor", "url", "excerpt"]
+      },
+      "TutorHintResponseDto": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": ["local", "grounded"]
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "hint": {
+            "type": "string"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TutorSourceLinkDto"
+            }
+          },
+          "level": {
+            "type": "number",
+            "enum": [1, 2]
+          },
+          "latencyMs": {
+            "type": "number"
+          }
+        },
+        "required": ["mode", "reason", "hint", "sources", "level", "latencyMs"]
+      },
+      "TutorTelemetryResponseDto": {
+        "type": "object",
+        "properties": {
+          "totalRequests": {
+            "type": "number"
+          },
+          "localCount": {
+            "type": "number"
+          },
+          "groundedCount": {
+            "type": "number"
+          },
+          "insufficientEvidenceCount": {
+            "type": "number"
+          },
+          "budgetRejectedCount": {
+            "type": "number"
+          },
+          "citationValidationFailedCount": {
+            "type": "number"
+          },
+          "providerErrorCount": {
+            "type": "number"
+          },
+          "avgLatencyMs": {
+            "type": "number"
+          },
+          "totalEstimatedCostCents": {
+            "type": "number"
+          },
+          "providerEnabled": {
+            "type": "boolean"
+          },
+          "dailyBudgetCents": {
+            "type": "number"
+          },
+          "remainingBudgetCents": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "totalRequests",
+          "localCount",
+          "groundedCount",
+          "insufficientEvidenceCount",
+          "budgetRejectedCount",
+          "citationValidationFailedCount",
+          "providerErrorCount",
+          "avgLatencyMs",
+          "totalEstimatedCostCents",
+          "providerEnabled",
+          "dailyBudgetCents",
+          "remainingBudgetCents"
+        ]
+      },
+      "ToolSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          },
+          "topic": {
+            "type": "string",
+            "nullable": true
+          },
+          "vendor": {
+            "type": "string"
+          },
+          "websiteUrl": {
+            "type": "string"
+          },
+          "pricingModel": {
+            "type": "string"
+          },
+          "freeTier": {
+            "type": "string",
+            "enum": ["yes", "no", "unknown"]
+          },
+          "interfacePortuguese": {
+            "type": "string",
+            "enum": ["yes", "no", "unknown"]
+          },
+          "inputPortuguese": {
+            "type": "string",
+            "enum": ["yes", "no", "unknown"]
+          },
+          "availableInBrazil": {
+            "type": "string",
+            "enum": ["yes", "no", "unknown"]
+          },
+          "openSource": {
+            "type": "string",
+            "enum": ["yes", "no", "unknown"]
+          },
+          "localExecution": {
+            "type": "string",
+            "enum": ["yes", "no", "unknown"]
+          },
+          "apiAvailable": {
+            "type": "string",
+            "enum": ["yes", "no", "unknown"]
+          },
+          "exportAvailable": {
+            "type": "string",
+            "enum": ["yes", "no", "unknown"]
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "lastVerifiedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isFictional": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "summary",
+          "topic",
+          "vendor",
+          "websiteUrl",
+          "pricingModel",
+          "freeTier",
+          "interfacePortuguese",
+          "inputPortuguese",
+          "availableInBrazil",
+          "openSource",
+          "localExecution",
+          "apiAvailable",
+          "exportAvailable",
+          "tasks",
+          "lastVerifiedAt",
+          "isFictional"
+        ]
+      },
+      "ListPublishedToolsResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ToolSummaryDto"
+            }
+          }
+        },
+        "required": ["items"]
+      },
+      "ToolDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          },
+          "topic": {
+            "type": "string",
+            "nullable": true
+          },
+          "vendor": {
+            "type": "string"
+          },
+          "websiteUrl": {
+            "type": "string"
+          },
+          "pricingModel": {
+            "type": "string"
+          },
+          "freeTier": {
+            "type": "string",
+            "enum": ["yes", "no", "unknown"]
+          },
+          "interfacePortuguese": {
+            "type": "string",
+            "enum": ["yes", "no", "unknown"]
+          },
+          "inputPortuguese": {
+            "type": "string",
+            "enum": ["yes", "no", "unknown"]
+          },
+          "availableInBrazil": {
+            "type": "string",
+            "enum": ["yes", "no", "unknown"]
+          },
+          "openSource": {
+            "type": "string",
+            "enum": ["yes", "no", "unknown"]
+          },
+          "localExecution": {
+            "type": "string",
+            "enum": ["yes", "no", "unknown"]
+          },
+          "apiAvailable": {
+            "type": "string",
+            "enum": ["yes", "no", "unknown"]
+          },
+          "exportAvailable": {
+            "type": "string",
+            "enum": ["yes", "no", "unknown"]
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "lastVerifiedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isFictional": {
+            "type": "boolean"
+          },
+          "useCases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "exportFormats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limits": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "knownLimitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "example": {
+            "type": "string",
+            "nullable": true
+          },
+          "pricingDetails": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "bodyMarkdown": {
+            "type": "string"
+          },
+          "editorialOriginNote": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "summary",
+          "topic",
+          "vendor",
+          "websiteUrl",
+          "pricingModel",
+          "freeTier",
+          "interfacePortuguese",
+          "inputPortuguese",
+          "availableInBrazil",
+          "openSource",
+          "localExecution",
+          "apiAvailable",
+          "exportAvailable",
+          "tasks",
+          "lastVerifiedAt",
+          "isFictional",
+          "useCases",
+          "exportFormats",
+          "limits",
+          "knownLimitations",
+          "example",
+          "pricingDetails",
+          "bodyMarkdown",
+          "editorialOriginNote"
+        ]
+      },
+      "ToolComparisonCriterionDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": ["key", "label"]
+      },
+      "CompareToolsResponseDto": {
+        "type": "object",
+        "properties": {
+          "requestedSlugs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ToolDetailDto"
+            }
+          },
+          "unavailableSlugs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "criteria": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ToolComparisonCriterionDto"
+            }
+          },
+          "editorialOriginNote": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "requestedSlugs",
+          "items",
+          "unavailableSlugs",
+          "criteria",
+          "editorialOriginNote"
+        ]
+      },
+      "EstimateToolCostRequestDto": {
+        "type": "object",
+        "properties": {
+          "calls": {
+            "type": "number",
+            "example": 10000
+          },
+          "inputTokens": {
+            "type": "number",
+            "example": 800
+          },
+          "outputTokens": {
+            "type": "number",
+            "example": 200
+          },
+          "currency": {
+            "type": "string",
+            "enum": ["BRL", "USD"],
+            "example": "BRL"
+          },
+          "inputPerMillion": {
+            "type": "string",
+            "example": "2.00"
+          },
+          "outputPerMillion": {
+            "type": "string",
+            "example": "8.00"
+          }
+        },
+        "required": [
+          "calls",
+          "inputTokens",
+          "outputTokens",
+          "currency",
+          "inputPerMillion",
+          "outputPerMillion"
+        ]
+      },
+      "EstimateToolCostResponseDto": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string",
+            "example": "16.00"
+          },
+          "output": {
+            "type": "string",
+            "example": "16.00"
+          },
+          "total": {
+            "type": "string",
+            "example": "32.00"
+          },
+          "currency": {
+            "type": "string",
+            "enum": ["BRL", "USD"],
+            "example": "BRL"
+          },
+          "exactInput": {
+            "type": "string",
+            "example": "16.00"
+          },
+          "exactOutput": {
+            "type": "string",
+            "example": "16.00"
+          },
+          "exactTotal": {
+            "type": "string",
+            "example": "32.00"
+          },
+          "roundedItemsDiffer": {
+            "type": "boolean",
+            "example": false
+          },
+          "roundingNote": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "input",
+          "output",
+          "total",
+          "currency",
+          "exactInput",
+          "exactOutput",
+          "exactTotal",
+          "roundedItemsDiffer"
+        ]
+      },
+      "HubLatestCommentPreviewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "cmt_01J00000000000000001"
+          },
+          "bodyPreview": {
+            "type": "string",
+            "example": "Onde está o prazo mencionado na ata?"
+          },
+          "authorDisplayName": {
+            "type": "string",
+            "example": "Ana Membro"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-27T18:00:00.000Z"
+          }
+        },
+        "required": ["id", "bodyPreview", "authorDisplayName", "createdAt"]
+      },
+      "HubDiscussionSummaryDto": {
+        "type": "object",
+        "properties": {
+          "articleId": {
+            "type": "string",
+            "example": "cnt_art_01J0000000000000000000003"
+          },
+          "articleSlug": {
+            "type": "string",
+            "example": "como-conferir-uma-ata-com-ia"
+          },
+          "articleTitle": {
+            "type": "string",
+            "example": "Como conferir uma ata resumida por IA sem inventar prazos"
+          },
+          "topic": {
+            "type": "string",
+            "nullable": true,
+            "example": "trabalho"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-01-12T12:00:00.000Z"
+          },
+          "visibleCommentCount": {
+            "type": "number",
+            "example": 5
+          },
+          "lastActivityAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-27T18:00:00.000Z"
+          },
+          "latestComment": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HubLatestCommentPreviewDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "articleId",
+          "articleSlug",
+          "articleTitle",
+          "topic",
+          "publishedAt",
+          "visibleCommentCount",
+          "lastActivityAt",
+          "latestComment"
+        ]
+      },
+      "HubDiscussionsResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HubDiscussionSummaryDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          }
+        },
+        "required": ["items", "nextCursor"]
+      },
+      "PublicCommentAuthorDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "usr_01J00000000000000001"
+          },
+          "displayName": {
+            "type": "string",
+            "example": "Ana Membro"
+          }
+        },
+        "required": ["id", "displayName"]
+      },
+      "PublicCommentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "cmt_01J00000000000000001"
+          },
+          "articleId": {
+            "type": "string",
+            "example": "cnt_art_01J0000000000000000000003"
+          },
+          "parentId": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "status": {
+            "type": "string",
+            "enum": ["VISIBLE", "HIDDEN", "REMOVED"],
+            "example": "VISIBLE"
+          },
+          "body": {
+            "type": "string",
+            "nullable": true,
+            "example": "Onde está o prazo mencionado na ata?",
+            "description": "Sempre null quando status != VISIBLE."
+          },
+          "version": {
+            "type": "number",
+            "example": 1
+          },
+          "author": {
+            "nullable": true,
+            "description": "Apenas apelido público. Sempre null quando status != VISIBLE.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PublicCommentAuthorDto"
+              }
+            ]
+          },
+          "editedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": null
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-27T18:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "articleId",
+          "status",
+          "body",
+          "version",
+          "author",
+          "editedAt",
+          "createdAt"
+        ]
+      },
+      "PublicCommentThreadDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "cmt_01J00000000000000001"
+          },
+          "articleId": {
+            "type": "string",
+            "example": "cnt_art_01J0000000000000000000003"
+          },
+          "parentId": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "status": {
+            "type": "string",
+            "enum": ["VISIBLE", "HIDDEN", "REMOVED"],
+            "example": "VISIBLE"
+          },
+          "body": {
+            "type": "string",
+            "nullable": true,
+            "example": "Onde está o prazo mencionado na ata?",
+            "description": "Sempre null quando status != VISIBLE."
+          },
+          "version": {
+            "type": "number",
+            "example": 1
+          },
+          "author": {
+            "nullable": true,
+            "description": "Apenas apelido público. Sempre null quando status != VISIBLE.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PublicCommentAuthorDto"
+              }
+            ]
+          },
+          "editedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": null
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-27T18:00:00.000Z"
+          },
+          "repliesPreview": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicCommentDto"
+            }
+          },
+          "replyCount": {
+            "type": "number",
+            "example": 4
+          },
+          "hasMoreReplies": {
+            "type": "boolean",
+            "example": true
+          },
+          "nextRepliesCursor": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          }
+        },
+        "required": [
+          "id",
+          "articleId",
+          "status",
+          "body",
+          "version",
+          "author",
+          "editedAt",
+          "createdAt",
+          "repliesPreview",
+          "replyCount",
+          "hasMoreReplies",
+          "nextRepliesCursor"
+        ]
+      },
+      "ArticleCommentsResponseDto": {
+        "type": "object",
+        "properties": {
+          "articleId": {
+            "type": "string",
+            "example": "cnt_art_01J0000000000000000000003"
+          },
+          "articleSlug": {
+            "type": "string",
+            "example": "como-conferir-uma-ata-com-ia"
+          },
+          "visibleCount": {
+            "type": "number",
+            "example": 5
+          },
+          "threads": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicCommentThreadDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          }
+        },
+        "required": ["articleId", "articleSlug", "visibleCount", "threads", "nextCursor"]
+      },
+      "CreateCommentBodyDto": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "example": "Onde está o prazo de Bia na ata original?",
+            "description": "Texto simples entre 2 e 1500 caracteres."
+          },
+          "parentId": {
+            "type": "string",
+            "nullable": true,
+            "example": "cmt_01J00000000000000001",
+            "description": "Opcional: ID do comentário raiz do mesmo artigo para resposta de 1 nível."
+          }
+        },
+        "required": ["body"]
+      },
+      "CommentThreadResponseDto": {
+        "type": "object",
+        "properties": {
+          "comment": {
+            "$ref": "#/components/schemas/PublicCommentDto"
+          },
+          "thread": {
+            "$ref": "#/components/schemas/PublicCommentThreadDto"
+          }
+        },
+        "required": ["comment", "thread"]
+      },
+      "CommentRepliesResponseDto": {
+        "type": "object",
+        "properties": {
+          "parentCommentId": {
+            "type": "string",
+            "example": "cmt_01J00000000000000001"
+          },
+          "articleId": {
+            "type": "string",
+            "example": "cnt_art_01J0000000000000000000003"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicCommentDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          }
+        },
+        "required": ["parentCommentId", "articleId", "items", "nextCursor"]
+      },
+      "EditCommentBodyDto": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "example": "Texto revisado com a referência da linha 2."
+          }
+        },
+        "required": ["body"]
+      },
+      "ReportCommentBodyDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": ["spam", "offensive", "off_topic", "misinformation", "other"],
+            "example": "spam"
+          },
+          "details": {
+            "type": "string",
+            "nullable": true,
+            "example": "Divulgação repetida de link comercial fora do assunto."
+          }
+        },
+        "required": ["reason"]
+      },
+      "ReportCreatedResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "rep_01J00000000000000001"
+          },
+          "commentId": {
+            "type": "string",
+            "example": "cmt_01J00000000000000001"
+          },
+          "reason": {
+            "type": "string",
+            "enum": ["spam", "offensive", "off_topic", "misinformation", "other"],
+            "example": "spam"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["OPEN", "REVIEWED", "DISMISSED", "ACTIONED"],
+            "example": "OPEN"
+          },
+          "commentVersion": {
+            "type": "number",
+            "example": 1
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-27T18:00:00.000Z"
+          }
+        },
+        "required": ["id", "commentId", "reason", "status", "commentVersion", "createdAt"]
+      },
+      "LastModerationDecisionSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "mod_01J00000000000000001"
+          },
+          "action": {
+            "type": "string",
+            "enum": ["keep", "hide", "restore"],
+            "example": "hide"
+          },
+          "reason": {
+            "type": "string",
+            "example": "Publicidade repetida sem relação com o tema."
+          },
+          "moderatorDisplayName": {
+            "type": "string",
+            "example": "Clara Moderação"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-27T18:05:00.000Z"
+          }
+        },
+        "required": ["id", "action", "reason", "moderatorDisplayName", "createdAt"]
+      },
+      "ModerationQueueItemDto": {
         "type": "object",
         "properties": {
           "id": {
@@ -1838,10 +7387,71 @@
             "type": "string",
             "example": "spam"
           },
+          "details": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
           "status": {
             "type": "string",
             "enum": ["OPEN", "REVIEWED", "DISMISSED", "ACTIONED"],
             "example": "OPEN"
+          },
+          "commentVersion": {
+            "type": "number",
+            "example": 1
+          },
+          "currentCommentVersion": {
+            "type": "number",
+            "example": 1
+          },
+          "commentStatus": {
+            "type": "string",
+            "enum": ["VISIBLE", "HIDDEN", "REMOVED"],
+            "example": "VISIBLE"
+          },
+          "commentBodyExcerpt": {
+            "type": "string",
+            "example": "Confira esta oferta..."
+          },
+          "commentAuthorDisplayName": {
+            "type": "string",
+            "example": "Autor Exemplo"
+          },
+          "articleId": {
+            "type": "string",
+            "example": "cnt_art_01J0000000000000000000003"
+          },
+          "articleSlug": {
+            "type": "string",
+            "example": "como-conferir-uma-ata-com-ia"
+          },
+          "articleTitle": {
+            "type": "string",
+            "example": "Como conferir uma ata resumida por IA sem inventar prazos"
+          },
+          "openReportCount": {
+            "type": "number",
+            "example": 2
+          },
+          "reporterUserId": {
+            "type": "string",
+            "example": "usr_reporter_01",
+            "description": "Visível apenas à moderação autenticada."
+          },
+          "reporterDisplayName": {
+            "type": "string",
+            "example": "Denunciante",
+            "description": "Visível apenas à moderação autenticada."
+          },
+          "lastModerationAction": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LastModerationDecisionSummaryDto"
+              }
+            ]
           },
           "createdAt": {
             "type": "string",
@@ -1863,11 +7473,307 @@
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ModerationReportItemDto"
+              "$ref": "#/components/schemas/ModerationQueueItemDto"
             }
           }
         },
         "required": ["items"]
+      },
+      "ResolveModerationBodyDto": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["keep", "hide", "restore"],
+            "example": "hide"
+          },
+          "reason": {
+            "type": "string",
+            "example": "Publicidade repetida sem relação com o artigo."
+          },
+          "version": {
+            "type": "number",
+            "example": 1
+          }
+        },
+        "required": ["action", "reason", "version"]
+      },
+      "ModerationActionAuditDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "mod_01J00000000000000001"
+          },
+          "commentId": {
+            "type": "string",
+            "example": "cmt_01J00000000000000001"
+          },
+          "reportId": {
+            "type": "string",
+            "nullable": true,
+            "example": "rep_01J00000000000000001"
+          },
+          "moderatorUserId": {
+            "type": "string",
+            "example": "usr_mod_01"
+          },
+          "moderatorDisplayName": {
+            "type": "string",
+            "example": "Clara Moderação"
+          },
+          "action": {
+            "type": "string",
+            "enum": ["keep", "hide", "restore"],
+            "example": "hide"
+          },
+          "reason": {
+            "type": "string",
+            "example": "Publicidade repetida."
+          },
+          "previousStatus": {
+            "type": "string",
+            "enum": ["VISIBLE", "HIDDEN", "REMOVED"],
+            "example": "VISIBLE"
+          },
+          "newStatus": {
+            "type": "string",
+            "enum": ["VISIBLE", "HIDDEN", "REMOVED"],
+            "example": "HIDDEN"
+          },
+          "targetVersion": {
+            "type": "number",
+            "example": 1
+          },
+          "newVersion": {
+            "type": "number",
+            "example": 2
+          },
+          "requestId": {
+            "type": "string",
+            "nullable": true,
+            "example": "req_01"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-27T18:05:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "commentId",
+          "reportId",
+          "moderatorUserId",
+          "moderatorDisplayName",
+          "action",
+          "reason",
+          "previousStatus",
+          "newStatus",
+          "targetVersion",
+          "newVersion",
+          "requestId",
+          "createdAt"
+        ]
+      },
+      "ResolveReportResponseDto": {
+        "type": "object",
+        "properties": {
+          "reportId": {
+            "type": "string",
+            "example": "rep_01J00000000000000001"
+          },
+          "commentId": {
+            "type": "string",
+            "example": "cmt_01J00000000000000001"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["OPEN", "REVIEWED", "DISMISSED", "ACTIONED"],
+            "example": "ACTIONED"
+          },
+          "commentStatus": {
+            "type": "string",
+            "enum": ["VISIBLE", "HIDDEN", "REMOVED"],
+            "example": "HIDDEN"
+          },
+          "commentVersion": {
+            "type": "number",
+            "example": 2
+          },
+          "closedReportCount": {
+            "type": "number",
+            "example": 1
+          },
+          "moderationAction": {
+            "$ref": "#/components/schemas/ModerationActionAuditDto"
+          }
+        },
+        "required": [
+          "reportId",
+          "commentId",
+          "status",
+          "commentStatus",
+          "commentVersion",
+          "closedReportCount",
+          "moderationAction"
+        ]
+      },
+      "ModerateCommentResponseDto": {
+        "type": "object",
+        "properties": {
+          "commentId": {
+            "type": "string",
+            "example": "cmt_01J00000000000000001"
+          },
+          "commentStatus": {
+            "type": "string",
+            "enum": ["VISIBLE", "HIDDEN", "REMOVED"],
+            "example": "VISIBLE"
+          },
+          "commentVersion": {
+            "type": "number",
+            "example": 3
+          },
+          "closedReportCount": {
+            "type": "number",
+            "example": 0
+          },
+          "moderationAction": {
+            "$ref": "#/components/schemas/ModerationActionAuditDto"
+          }
+        },
+        "required": [
+          "commentId",
+          "commentStatus",
+          "commentVersion",
+          "closedReportCount",
+          "moderationAction"
+        ]
+      },
+      "ListModerationActionsResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModerationActionAuditDto"
+            }
+          }
+        },
+        "required": ["items"]
+      },
+      "PublicTopicDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "people": {
+            "type": "number"
+          }
+        },
+        "required": ["name", "people"]
+      },
+      "PublicInsightsDto": {
+        "type": "object",
+        "properties": {
+          "periodStart": {
+            "type": "string"
+          },
+          "periodEnd": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicTopicDto"
+            }
+          }
+        },
+        "required": ["periodStart", "periodEnd", "updatedAt", "timeZone", "source", "topics"]
+      },
+      "WeekDto": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string"
+          },
+          "end": {
+            "type": "string"
+          },
+          "people": {
+            "type": "number"
+          }
+        },
+        "required": ["start", "end", "people"]
+      },
+      "FractionDto": {
+        "type": "object",
+        "properties": {
+          "numerator": {
+            "type": "number"
+          },
+          "denominator": {
+            "type": "number"
+          },
+          "rate": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": ["numerator", "denominator", "rate"]
+      },
+      "RatesDto": {
+        "type": "object",
+        "properties": {
+          "completion": {
+            "$ref": "#/components/schemas/FractionDto"
+          },
+          "secondCase": {
+            "$ref": "#/components/schemas/FractionDto"
+          },
+          "return": {
+            "$ref": "#/components/schemas/FractionDto"
+          }
+        },
+        "required": ["completion", "secondCase", "return"]
+      },
+      "PrivateInsightsDto": {
+        "type": "object",
+        "properties": {
+          "periodStart": {
+            "type": "string"
+          },
+          "periodEnd": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "weekly": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeekDto"
+            }
+          },
+          "rates": {
+            "$ref": "#/components/schemas/RatesDto"
+          }
+        },
+        "required": ["periodStart", "periodEnd", "updatedAt", "timeZone", "weekly", "rates"]
       }
     }
   }

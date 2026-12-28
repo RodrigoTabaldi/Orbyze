@@ -4,6 +4,7 @@ const FORWARDED_REQUEST_HEADERS = [
   'accept',
   'content-type',
   'cookie',
+  'idempotency-key',
   'origin',
   'referer',
   'sec-fetch-site',
@@ -87,7 +88,11 @@ export async function proxyRequestToApi(request: Request, targetPath: string): P
     responseHeaders.append('set-cookie', cookie);
   }
 
-  const responseBody = await upstreamResponse.arrayBuffer();
+  const isNullBodyStatus =
+    upstreamResponse.status === 204 ||
+    upstreamResponse.status === 205 ||
+    upstreamResponse.status === 304;
+  const responseBody = isNullBodyStatus ? null : await upstreamResponse.arrayBuffer();
   return new Response(responseBody, {
     status: upstreamResponse.status,
     headers: responseHeaders,

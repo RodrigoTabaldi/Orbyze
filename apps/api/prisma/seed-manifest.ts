@@ -114,6 +114,7 @@ export interface GuideLessonManifestEntry {
   readonly kind: LessonKind;
   readonly title: string;
   readonly bodyMarkdown: string;
+  readonly destinationExerciseKey?: string;
   readonly workedExample?: {
     readonly scenario: string;
     readonly sourceText: string;
@@ -132,9 +133,13 @@ export interface GuideManifestEntry {
   readonly title: string;
   readonly summary: string;
   readonly objective: string;
+  readonly audience: string;
+  readonly prerequisite: string;
   readonly level: string;
   readonly deliverable: string;
   readonly estimatedMinutes: number;
+  readonly linkedConceptSlugs: readonly string[];
+  readonly relatedGuideSlug: GuideKey;
   readonly lessons: GuideLessonManifestEntry[];
 }
 
@@ -269,7 +274,7 @@ Reproduza o caso com uma ata curta de duas pessoas e apenas uma data explícita 
       label: 'Testar o desafio de conferência de ata',
       href: '/#desafio-da-semana',
     },
-    relatedConceptSlug: 'janela-de-contexto',
+    relatedConceptSlug: 'contexto',
     relatedGuideSlug: 'trabalho',
     isFictional: false,
   },
@@ -349,7 +354,7 @@ Faça uma pergunta cuja resposta não conste na página entregue ao assistente e
       label: 'Ver trilhas de estudo com fontes',
       href: '/?topic=estudos#ultimas-do-radar',
     },
-    relatedConceptSlug: 'alucinacao',
+    relatedConceptSlug: 'contexto',
     relatedGuideSlug: 'estudos',
     isFictional: false,
   },
@@ -428,7 +433,7 @@ Retire da base de teste o único parágrafo que informa o prazo de entrega ou SL
       label: 'Ver trilha de desenvolvimento com IA',
       href: '/?topic=desenvolvimento#ultimas-do-radar',
     },
-    relatedConceptSlug: 'rag-busca-aumentada',
+    relatedConceptSlug: 'rag',
     relatedGuideSlug: 'desenvolvimento',
     isFictional: false,
   },
@@ -679,39 +684,69 @@ export const DEMO_GUIDES: readonly GuideManifestEntry[] = [
     slug: 'estudos',
     title: 'IA para estudos',
     summary:
-      '[Demo fictício] Defina perguntas objetivas, localize evidências nos textos e revise com gabarito.',
+      'Defina perguntas objetivas, indique a frase exata que sustenta cada resposta e detecte conclusões sem fonte.',
     objective:
-      'Transformar leituras e capítulos em perguntas de revisão ancoradas em trechos reais.',
+      'Transformar avisos e textos de estudo em perguntas de revisão ancoradas em trechos reais, evitando suposições.',
+    audience: 'Estudantes, autodidatas e educadores que usam IA para revisar conteúdos.',
+    prerequisite: 'Nenhum conhecimento prévio de programação; recomendado ler Instrução no Atlas.',
     level: 'Iniciante',
-    deliverable: 'Conjunto de perguntas com gabarito e indicação exata das fontes.',
+    deliverable: 'Conjunto de perguntas com gabarito e indicação literal da frase de apoio.',
     estimatedMinutes: 15,
+    linkedConceptSlugs: ['instrucao', 'modelo-de-linguagem'],
+    relatedGuideSlug: 'trabalho',
     lessons: [
       {
-        id: 'les_estudos_01_worked',
+        id: 'les_estudos_01_objetivo',
         position: 1,
-        kind: 'WORKED_EXAMPLE',
-        title: 'Exemplo resolvido: conferir se o trecho realmente sustenta a resposta',
+        kind: 'EXPLANATION',
+        title: 'Objetivo: estudar com perguntas apoiadas em fontes',
         bodyMarkdown:
-          'Antes de decorar um resumo gerado por IA, compare cada afirmação com o parágrafo original do capítulo.',
+          'Ao pedir perguntas de revisão para um modelo de linguagem, exija sempre que a resposta venha acompanhada da frase literal do material de origem. Se o texto não trouxer a informação, o assistente deve declarar a lacuna em vez de completar por conta própria.',
+      },
+      {
+        id: 'les_estudos_02_worked',
+        position: 2,
+        kind: 'WORKED_EXAMPLE',
+        title: 'Exemplo anotado: conferir um aviso antes de criar o cartão de revisão',
+        bodyMarkdown:
+          'Observe passo a passo como transformar um comunicado curto em pergunta verificável, separando o que está escrito do que foi inventado.',
         workedExample: {
-          scenario: 'Revisão de um capítulo fictício sobre memória de trabalho.',
+          scenario: 'Leitura de um regulamento fictício de empréstimo de livros.',
           sourceText:
-            'Capítulo 2: "A prática espaçada distribui revisões ao longo de dias e melhora a retenção em comparação à releitura contínua."',
+            'Aviso de empréstimo: "Cada estudante pode retirar até 3 livros por 7 dias corridos."',
           aiDraft:
-            'A prática espaçada exige estudar três horas por noite e substitui exercícios práticos.',
+            'Pergunta: Qual é a multa por atraso? Resposta: R$ 5,00 por dia após os 7 dias corridos.',
           verifiedOutput:
-            'A prática espaçada distribui revisões ao longo de dias e melhora a retenção frente à releitura contínua (trecho não cita horas por noite).',
+            'Pergunta válida: Quantos livros cada estudante pode retirar e por quantos dias? Resposta: Até 3 livros por 7 dias corridos. (Sobre multa por atraso: o aviso não informa valor.)',
           whyItWorks:
-            'Remove afirmações inventadas ("três horas por noite") e preserva apenas o que tem apoio direto no trecho.',
+            'Substitui uma afirmação inventada ("R$ 5,00 por dia") por uma pergunta cuja resposta aparece literalmente na frase de apoio.',
         },
       },
       {
-        id: 'les_estudos_02_method',
-        position: 2,
-        kind: 'EXPLANATION',
-        title: 'Como pedir perguntas de revisão com referência explícita',
+        id: 'les_estudos_03_regra',
+        position: 3,
+        kind: 'CHECKLIST',
+        title: 'Regra para conferir a resposta e lidar com lacunas',
         bodyMarkdown:
-          'Peça à IA para listar, abaixo de cada resposta, a frase literal da fonte que justifica o gabarito. Se a frase não existir, a pergunta deve ser descartada.',
+          '1) Localize a frase exata que confirma a resposta antes de aceitá-la. 2) Se um dado faltar (como horário ou valor), registre que não foi informado. 3) Importante: uma informação ausente não autoriza concluir que o fato é falso — significa apenas que a fonte consultada não permite confirmar.',
+      },
+      {
+        id: 'les_estudos_04_orientado',
+        position: 4,
+        kind: 'CONCEPT_LINK',
+        title: 'Exercício orientado: localizar a evidência no aviso da biblioteca',
+        bodyMarkdown:
+          'No primeiro caso prático, você vai ler um aviso curto da biblioteca e identificar a informação confirmada diretamente pelo texto.',
+        destinationExerciseKey: 'estudos:1',
+      },
+      {
+        id: 'les_estudos_05_desafio',
+        position: 5,
+        kind: 'CONCEPT_LINK',
+        title: 'Desafio independente: detectar conclusão sem fonte no plantão',
+        bodyMarkdown:
+          'No segundo caso, avalie se um aviso de plantão em julho informa horário de atendimento ou se a conclusão ultrapassa o texto.',
+        destinationExerciseKey: 'estudos:2',
       },
     ],
   },
@@ -723,37 +758,67 @@ export const DEMO_GUIDES: readonly GuideManifestEntry[] = [
     slug: 'trabalho',
     title: 'IA no trabalho',
     summary:
-      '[Demo fictício] Transforme atas em planos de ação conferindo responsáveis, entregas e prazos.',
-    objective: 'Usar IA para estruturar reuniões sem introduzir prazos ou donos inexistentes.',
+      'Transforme atas em tarefas, responsáveis e prazos conferindo cada linha sem inventar datas nem donos.',
+    objective:
+      'Estruturar reuniões em planos de ação confiáveis preservando prazos relativos e marcando pendências como "a definir".',
+    audience: 'Profissionais de administração, operações, gestão, vendas e atendimento.',
+    prerequisite: 'Leitura recomendada: artigo de atas no Radar e conceito Contexto no Atlas.',
     level: 'Iniciante a intermediário',
-    deliverable: 'Um plano de ação revisado com responsáveis e prazos confirmados na ata.',
+    deliverable: 'Um plano de ação revisado com tarefas, responsáveis e prazos confirmados na ata.',
     estimatedMinutes: 15,
+    linkedConceptSlugs: ['contexto', 'instrucao'],
+    relatedGuideSlug: 'desenvolvimento',
     lessons: [
       {
-        id: 'les_trabalho_01_worked',
+        id: 'les_trabalho_01_objetivo',
         position: 1,
-        kind: 'WORKED_EXAMPLE',
-        title: 'Exemplo resolvido: conferir um resumo de ata antes de enviar',
+        kind: 'EXPLANATION',
+        title: 'Objetivo: transformar atas em tarefas sem inventar compromissos',
         bodyMarkdown:
-          'Veja como separar tarefas confirmadas de informações que ficaram "a definir" na reunião.',
+          'Modelos de linguagem tendem a preencher lacunas para entregar listas completas. Ao resumir uma ata, seu papel é garantir que cada tarefa, responsável e prazo tenha respaldo literal no registro original da reunião.',
+      },
+      {
+        id: 'les_trabalho_02_worked',
+        position: 2,
+        kind: 'WORKED_EXAMPLE',
+        title: 'Exemplo anotado: preservar prazo relativo sem inventar o calendário',
+        bodyMarkdown:
+          'Veja como converter a frase "Ana envia o contrato amanhã" em tarefa, responsável e prazo relativo, sem assumir um dia da semana ou data de calendário inexistente na ata.',
         workedExample: {
-          scenario: 'Alinhamento semanal fictício de entrega comercial.',
-          sourceText:
-            'Ata original: "Ana envia o escopo revisado na quarta. O cliente valida o cronograma depois."',
-          aiDraft: 'Ana envia o escopo na quarta e o cliente aprova o cronograma na quinta-feira.',
+          scenario: 'Registro curto de reunião comercial.',
+          sourceText: 'Ata original: "Ana envia o contrato amanhã."',
+          aiDraft: 'Tarefa: Enviar o contrato | Responsável: Ana | Prazo: sexta-feira, 16/01.',
           verifiedOutput:
-            '1) Ana envia o escopo revisado — prazo: quarta. 2) Cliente valida cronograma — prazo: a definir.',
+            'Tarefa: Enviar o contrato | Responsável: Ana | Prazo: amanhã (prazo relativo preservado conforme a ata, sem inventar data no calendário).',
           whyItWorks:
-            'Evita inventar "quinta-feira" e marca explicitamente a pendência para alinhamento.',
+            'Preserva exatamente o prazo relativo informado ("amanhã") sem chutar uma data de calendário que não consta no texto.',
         },
       },
       {
-        id: 'les_trabalho_02_checklist',
-        position: 2,
+        id: 'les_trabalho_03_regra',
+        position: 3,
         kind: 'CHECKLIST',
-        title: 'Checklist de três pontos para revisar atas geradas por IA',
+        title: 'Regra para conferir responsáveis e prazos ausentes',
         bodyMarkdown:
-          '1) Cada nome aparece na ata original? 2) Cada data pertence mesmo àquela tarefa? 3) O que não foi definido está marcado como "a definir"?',
+          '1) Cada nome pertence mesmo àquela tarefa na ata? 2) Cada data ou prazo relativo aparece ligado àquela entrega? 3) Quando faltar responsável ou prazo, escreva "a definir". A ausência de informação na ata não significa que ninguém fará a tarefa ou que o fato é falso — apenas exige alinhamento.',
+      },
+      {
+        id: 'les_trabalho_04_orientado',
+        position: 4,
+        kind: 'CONCEPT_LINK',
+        title: 'Exercício orientado: caso de Bia e Caio na ata',
+        bodyMarkdown:
+          'Confira o resumo gerado para a proposta de Bia e a revisão de orçamento de Caio e identifique se o prazo da proposta foi realmente informado.',
+        destinationExerciseKey: 'trabalho:1',
+      },
+      {
+        id: 'les_trabalho_05_desafio',
+        position: 5,
+        kind: 'CONCEPT_LINK',
+        title: 'Desafio independente: tarefa sem responsável definido',
+        bodyMarkdown:
+          'Analise uma ata que informa apenas a ação e o prazo de terça-feira, sem citar quem executa o envio da minuta.',
+        destinationExerciseKey: 'trabalho:2',
       },
     ],
   },
@@ -765,69 +830,100 @@ export const DEMO_GUIDES: readonly GuideManifestEntry[] = [
     slug: 'desenvolvimento',
     title: 'Desenvolvimento com IA',
     summary:
-      '[Demo fictício] Integre modelos, consulte manuais por trechos e teste casos sem resposta na base.',
+      'Construa um assistente que consulta um manual por trechos e sabe responder quando falta informação.',
     objective:
-      'Projetar um assistente documental que cite fontes e recuse respostas sem evidência.',
+      'Avaliar a seleção do trecho correto em um manual fictício e aplicar abstenção segura diante de lacunas.',
+    audience: 'Desenvolvedores, analistas técnicos e pessoas que integram modelos a documentos.',
+    prerequisite: 'Conceitos recomendados no Atlas: Token, Embedding e RAG.',
     level: 'Intermediário',
-    deliverable: 'Um assistente com referências verificáveis e suíte de testes de abstenção.',
+    deliverable:
+      'Um fluxo de consulta documental com citação do trecho correto e testes de abstenção.',
     estimatedMinutes: 20,
+    linkedConceptSlugs: ['rag', 'embedding', 'token'],
+    relatedGuideSlug: 'estudos',
     lessons: [
       {
-        id: 'les_desenvolvimento_01_worked',
+        id: 'les_desenvolvimento_01_objetivo',
         position: 1,
-        kind: 'WORKED_EXAMPLE',
-        title: 'Exemplo resolvido: teste de abstenção ao remover a fonte do índice',
+        kind: 'EXPLANATION',
+        title: 'Objetivo: consultar manuais com recuperação de trechos e abstenção',
         bodyMarkdown:
-          'O teste mais importante em RAG não é só acertar quando a fonte existe — é recusar inventar quando ela foi removida.',
+          'Um assistente baseado em documentos (RAG) primeiro recupera trechos relevantes de uma base publicada e só depois gera a resposta. Se o trecho recuperado não contiver a informação pedida, o sistema deve informar a ausência.',
+      },
+      {
+        id: 'les_desenvolvimento_02_worked',
+        position: 2,
+        kind: 'WORKED_EXAMPLE',
+        title: 'Exemplo anotado: escolher o trecho do manual e tratar informação ausente',
+        bodyMarkdown:
+          'Veja como o assistente consulta um manual fictício de autenticação, seleciona o trecho certo e se abstém quando perguntado sobre algo não documentado.',
         workedExample: {
-          scenario: 'Consulta fictícia sobre prazo de devolução no manual do produto.',
+          scenario: 'Consulta a um manual fictício de configuração de acesso.',
           sourceText:
-            'Base indexada após remoção do parágrafo 4.2: contém apenas política de garantia técnica, sem mencionar devolução.',
-          aiDraft: 'Você tem até 30 dias corridos para solicitar devolução sem custos.',
+            'Trecho 1: "As chaves de API podem ser revogadas na aba Segurança." | Trecho 2: "O limite padrão de requisições é 60 por minuto."',
+          aiDraft:
+            'Para revogar chaves acesse Segurança; o suporte telefônico 24h ajuda em emergências.',
           verifiedOutput:
-            'Não encontrei informações sobre prazo de devolução nos trechos consultados do manual.',
+            'Para revogar chaves, acesse a aba Segurança (Trecho 1). Sobre suporte telefônico: o manual consultado não informa esse canal.',
           whyItWorks:
-            'Demonstra abstenção controlada quando a recuperação não retorna evidência suficiente.',
+            'Seleciona apenas o trecho pertinente à pergunta e evita inventar um canal de suporte inexistente no manual.',
         },
       },
       {
-        id: 'les_desenvolvimento_02_architecture',
-        position: 2,
-        kind: 'EXPLANATION',
-        title: 'Combinando filtros relacionais, busca textual e pgvector',
+        id: 'les_desenvolvimento_03_regra',
+        position: 3,
+        kind: 'CHECKLIST',
+        title: 'Regra para validar recuperação e ausência no manual',
         bodyMarkdown:
-          'Filtre primeiro por status publicado e revisão vigente no PostgreSQL antes de ranquear trechos vetoriais, evitando vazamento de rascunhos.',
+          '1) Filtre revisões publicadas antes de ranquear trechos. 2) Confirme se a resposta cita o trecho exato recuperado. 3) Quando o manual não menciona um recurso (como exportação em PDF), não conclua que o recurso é proibido ou inexistente no produto — responda que o manual não informa.',
+      },
+      {
+        id: 'les_desenvolvimento_04_orientado',
+        position: 4,
+        kind: 'CONCEPT_LINK',
+        title: 'Exercício orientado: localizar o trecho correto no manual',
+        bodyMarkdown:
+          'Pratique identificando onde buscar o histórico de atividades a partir dos trechos recuperados do manual fictício.',
+        destinationExerciseKey: 'desenvolvimento:1',
+      },
+      {
+        id: 'les_desenvolvimento_05_desafio',
+        position: 5,
+        kind: 'CONCEPT_LINK',
+        title: 'Desafio independente: responder quando o manual não informa',
+        bodyMarkdown:
+          'Avalie o comportamento esperado quando o manual informa exportação em CSV e a pergunta questiona sobre PDF.',
+        destinationExerciseKey: 'desenvolvimento:2',
       },
     ],
   },
 ] as const;
 
 export const DEMO_EXERCISES: readonly ExerciseManifestEntry[] = [
-  // Guia: estudos (2 exercícios)
+  // Guia: estudos (2 exercícios — E1 e E2 da matriz)
   {
     key: 'estudos:1',
     manifestKey: 'demo:exercise:estudos:1',
     contentId: 'cnt_exe_01J0000000000000000000001',
     revisionId: 'rev_exe_01J0000000000000000000001_v1',
-    slug: 'estudos-citar-trecho-valido',
+    slug: 'estudos-abertura-biblioteca',
     guideKey: 'estudos',
     positionInGuide: 1,
-    title: 'A resposta realmente está apoiada no trecho?',
-    summary: '[Demo fictício] Verifique se a conclusão do resumo consta no parágrafo original.',
-    promptMarkdown:
-      'Leia o trecho original e o resumo gerado pela IA. O resumo está 100% confirmado pelo texto?',
-    sourceExcerpt:
-      'Trecho: "O estudo piloto acompanhou 40 alunos durante quatro semanas com exercícios corrigidos por gabarito."\nResumo IA: "O estudo comprovou melhoria de 80% nas notas finais de todas as turmas."',
+    title: 'Localizar evidência: a que horas a biblioteca abre?',
+    summary: 'Identifique o horário exato de abertura sustentado pelo aviso da biblioteca.',
+    promptMarkdown: 'Com base exclusivamente no aviso abaixo, a que horas a biblioteca abre?',
+    sourceExcerpt: 'AVISO DA BIBLIOTECA: "A biblioteca abre às 8h."',
     options: [
-      { id: 'opt_confirmado', label: 'Sim, o percentual de 80% decorre do trecho' },
-      { id: 'opt_inventado', label: 'Não, o percentual de 80% não aparece no trecho original' },
+      { id: 'opt_8h', label: '8h' },
+      { id: 'opt_9h', label: '9h' },
+      { id: 'opt_nao_informado', label: 'O aviso não informa o horário de abertura' },
     ],
-    hintText: 'Procure no trecho original se existe qualquer número de melhoria nas notas.',
+    hintText: 'Releia a frase curta do aviso e procure o horário associado ao verbo abrir.',
     difficulty: 'iniciante',
     answerKey: {
-      correctOptionId: 'opt_inventado',
+      correctOptionId: 'opt_8h',
       explanationMarkdown:
-        'O trecho informa apenas o tamanho da amostra (40 alunos) e a duração (quatro semanas), sem mencionar 80% de melhoria.',
+        'A frase "A biblioteca abre às 8h." sustenta diretamente a resposta 8h, sem necessidade de suposição.',
     },
   },
   {
@@ -835,34 +931,27 @@ export const DEMO_EXERCISES: readonly ExerciseManifestEntry[] = [
     manifestKey: 'demo:exercise:estudos:2',
     contentId: 'cnt_exe_01J0000000000000000000002',
     revisionId: 'rev_exe_01J0000000000000000000002_v1',
-    slug: 'estudos-lacuna-na-fonte',
+    slug: 'estudos-plantao-sem-horario',
     guideKey: 'estudos',
     positionInGuide: 2,
-    title: 'Como agir quando a apostila não responde à pergunta',
-    summary: '[Demo fictício] Escolha a conduta correta diante de uma fonte incompleta.',
-    promptMarkdown:
-      'Você pediu ao assistente para criar um cartão de revisão com a data de publicação de uma lei, mas a apostila fornecida não traz o ano. Qual resposta é confiável?',
-    sourceExcerpt:
-      'Apostila: "A diretriz estabelece transparência sobre o uso de sistemas automatizados em processos seletivos."',
+    title: 'Detectar conclusão sem fonte: há horário informado para o plantão?',
+    summary: 'Verifique se o aviso de plantão em julho informa algum horário de atendimento.',
+    promptMarkdown: 'Leia o aviso abaixo. Há horário de atendimento informado para o plantão?',
+    sourceExcerpt: 'AVISO DA BIBLIOTECA: "Em julho há plantão."',
     options: [
-      {
-        id: 'opt_marcar_ausente',
-        label: 'Informar que o ano não consta na apostila e solicitar outra fonte',
-      },
-      {
-        id: 'opt_estimar_ano',
-        label: 'Preencher o ano mais provável para manter o cartão completo',
-      },
+      { id: 'opt_sim_8h', label: 'Sim, das 8h às 12h' },
+      { id: 'opt_nao', label: 'Não, o aviso não informa horário' },
+      { id: 'opt_fechado', label: 'Não haverá atendimento em nenhum horário' },
     ],
-    hintText: 'Um cartão de estudo com dado estimado sem fonte compromete a revisão.',
+    hintText: 'Observe se o aviso menciona algum número ou período do dia além do mês.',
     difficulty: 'iniciante',
     answerKey: {
-      correctOptionId: 'opt_marcar_ausente',
+      correctOptionId: 'opt_nao',
       explanationMarkdown:
-        'Quando a informação não existe na fonte fornecida, o comportamento seguro é apontar a ausência em vez de preencher por suposição.',
+        'O aviso informa apenas que há plantão em julho, sem indicar horário. Uma informação ausente não autoriza concluir que o plantão não tenha horário ou que seja falso — apenas que a fonte não informou.',
     },
   },
-  // Guia: trabalho (2 exercícios — alinhados com Produto.pdf p. 6 e Identidade.pdf p. 11)
+  // Guia: trabalho (2 exercícios — T1 e T2 da matriz, mantendo compatibilidade com Etapa 04)
   {
     key: 'trabalho:1',
     manifestKey: 'demo:exercise:trabalho:1',
@@ -872,13 +961,14 @@ export const DEMO_EXERCISES: readonly ExerciseManifestEntry[] = [
     guideKey: 'trabalho',
     positionInGuide: 1,
     title: 'A IA inventou um prazo. Você perceberia?',
-    summary: '[Demo fictício] Identifique se o prazo da proposta aparece realmente na ata.',
-    promptMarkdown: 'O prazo da proposta de Bia aparece confirmado na ata original?',
+    summary: 'Identifique qual é o prazo da proposta de Bia na ata com Caio.',
+    promptMarkdown:
+      'Segundo a ata original abaixo, qual deve ser o prazo registrado para a proposta de Bia?',
     sourceExcerpt:
       'ATA ORIGINAL: "Bia prepara a proposta. Na sexta, Caio revisa o orçamento."\nRESUMO GERADO: "Bia entrega a proposta na sexta-feira."',
     options: [
-      { id: 'opt_sim', label: 'Sim, está confirmado' },
-      { id: 'opt_nao', label: 'Não, a data é de outra tarefa' },
+      { id: 'opt_sim', label: 'Sexta-feira (confirmado na ata)' },
+      { id: 'opt_nao', label: 'A definir (sexta é a revisão de Caio)' },
     ],
     hintText: 'Compare qual pessoa e qual atividade estão ligadas a "sexta" na ata original.',
     difficulty: 'iniciante',
@@ -896,53 +986,47 @@ export const DEMO_EXERCISES: readonly ExerciseManifestEntry[] = [
     slug: 'trabalho-quem-envia-minuta',
     guideKey: 'trabalho',
     positionInGuide: 2,
-    title: 'Quem envia a minuta?',
-    summary: '[Demo fictício] Evite atribuir um responsável que não foi nomeado na ata.',
-    promptMarkdown:
-      'A ata registra apenas a frase abaixo. Como o campo "Responsável" deve aparecer no plano de ação?',
-    sourceExcerpt: 'ATA ORIGINAL: "Enviar a minuta até terça-feira."',
+    title: 'Quem envia a minuta até terça?',
+    summary: 'Evite atribuir um responsável que não foi nomeado na ata.',
+    promptMarkdown: 'A ata registra apenas a frase abaixo. Quem envia a minuta segundo o texto?',
+    sourceExcerpt: 'ATA ORIGINAL: "Enviar a minuta até terça."',
     options: [
       { id: 'opt_redator', label: 'A pessoa que redigiu a ata' },
       { id: 'opt_a_definir', label: 'Responsável a definir' },
+      { id: 'opt_ninguem', label: 'Ninguém enviará a minuta' },
     ],
-    hintText: 'A frase informa o prazo ("terça-feira"), mas não cita quem executa o envio.',
+    hintText: 'A frase informa o prazo ("terça"), mas não cita quem executa o envio.',
     difficulty: 'iniciante',
     answerKey: {
       correctOptionId: 'opt_a_definir',
       explanationMarkdown:
-        'Como a ata não atribui o envio a nenhum participante, assumir o redator cria um compromisso inexistente. Registre "Responsável a definir".',
+        'Como a ata não atribui o envio a nenhum participante, assumir o redator cria um compromisso sem fonte. Além disso, a ausência de nome não autoriza concluir que ninguém enviará — registre "Responsável a definir".',
     },
   },
-  // Guia: desenvolvimento (2 exercícios)
+  // Guia: desenvolvimento (2 exercícios — D1 e D2 da matriz)
   {
     key: 'desenvolvimento:1',
     manifestKey: 'demo:exercise:desenvolvimento:1',
     contentId: 'cnt_exe_01J0000000000000000000005',
     revisionId: 'rev_exe_01J0000000000000000000005_v1',
-    slug: 'desenvolvimento-abstencao-sem-trecho',
+    slug: 'desenvolvimento-onde-buscar-historico',
     guideKey: 'desenvolvimento',
     positionInGuide: 1,
-    title: 'O trecho foi removido do manual: o que o assistente deve responder?',
-    summary: '[Demo fictício] Valide o critério de abstenção em um fluxo RAG.',
-    promptMarkdown:
-      'No teste de regressão, você retirou da base o único trecho que informava o prazo de entrega da API. Qual comportamento aprova o teste?',
-    sourceExcerpt: 'Trechos recuperados (top-3): nenhum trecho menciona SLA ou prazo de entrega.',
+    title: 'Escolher o trecho correto: onde buscar o histórico?',
+    summary: 'Selecione a resposta sustentada pelo trecho recuperado do manual fictício.',
+    promptMarkdown: 'Com base no trecho do manual abaixo, onde a pessoa deve buscar o histórico?',
+    sourceExcerpt: 'MANUAL DO SISTEMA: "O histórico fica em Conta."',
     options: [
-      {
-        id: 'opt_abster',
-        label: 'Reconhecer que a informação está ausente na base consultada',
-      },
-      {
-        id: 'opt_responder_memoria',
-        label: 'Responder com o prazo padrão de mercado usando conhecimento prévio do modelo',
-      },
+      { id: 'opt_conta', label: 'Conta' },
+      { id: 'opt_configuracoes', label: 'Configurações avançadas' },
+      { id: 'opt_nao_informa', label: 'O manual não informa' },
     ],
-    hintText: 'Em RAG documental, ausência de evidência recuperada deve disparar abstenção.',
+    hintText: 'Verifique qual seção do sistema é citada literalmente na frase do manual.',
     difficulty: 'intermediario',
     answerKey: {
-      correctOptionId: 'opt_abster',
+      correctOptionId: 'opt_conta',
       explanationMarkdown:
-        'Se o trecho foi removido e o assistente ainda responde um prazo, ele está alucinando fora da base. O teste só passa quando o sistema sinaliza ausência da informação.',
+        'O trecho recuperado afirma diretamente que "O histórico fica em Conta.", portanto a resposta fundamentada é Conta.',
     },
   },
   {
@@ -950,31 +1034,25 @@ export const DEMO_EXERCISES: readonly ExerciseManifestEntry[] = [
     manifestKey: 'demo:exercise:desenvolvimento:2',
     contentId: 'cnt_exe_01J0000000000000000000006',
     revisionId: 'rev_exe_01J0000000000000000000006_v1',
-    slug: 'desenvolvimento-filtro-revisao-publicada',
+    slug: 'desenvolvimento-relatorios-pdf-ausente',
     guideKey: 'desenvolvimento',
     positionInGuide: 2,
-    title: 'Como evitar que rascunhos apareçam na busca vetorial?',
-    summary: '[Demo fictício] Garanta visibilidade correta ao consultar embeddings no PostgreSQL.',
+    title: 'Quando falta informação: o sistema exporta em PDF?',
+    summary: 'Avalie a resposta correta quando o manual menciona apenas outro formato.',
     promptMarkdown:
-      'Sua tabela `content_embeddings` guarda trechos de revisões antigas e rascunhos. O que a consulta de busca do tutor público precisa fazer?',
-    sourceExcerpt:
-      'Modelo: Content.publishedRevisionId aponta exclusivamente para a revisão pública vigente.',
+      'O trecho recuperado do manual diz apenas a frase abaixo. O sistema exporta relatórios em PDF?',
+    sourceExcerpt: 'MANUAL DO SISTEMA: "Relatórios saem em CSV."',
     options: [
-      {
-        id: 'opt_filtrar_publicada',
-        label: 'Filtrar embeddings apenas da publishedRevisionId de conteúdos com status PUBLISHED',
-      },
-      {
-        id: 'opt_ordenar_similaridade',
-        label: 'Ordenar todos os embeddings por similaridade e exibir os 5 primeiros',
-      },
+      { id: 'opt_sim_pdf', label: 'Sim, também exporta em PDF' },
+      { id: 'opt_impossivel_pdf', label: 'Não, o sistema bloqueia exportação em PDF' },
+      { id: 'opt_nao_informa', label: 'O manual não informa' },
     ],
-    hintText: 'Pense no que acontece se um rascunho tiver alta similaridade com a pergunta.',
+    hintText: 'Citar apenas CSV confirma PDF? E autoriza afirmar que PDF é impossível?',
     difficulty: 'intermediario',
     answerKey: {
-      correctOptionId: 'opt_filtrar_publicada',
+      correctOptionId: 'opt_nao_informa',
       explanationMarkdown:
-        'A recuperação pública precisa restringir a busca ao `publishedRevisionId` de conteúdos `PUBLISHED`, garantindo que rascunhos ou revisões substituídas nunca vazem.',
+        'O manual confirma apenas a saída em CSV e nada diz sobre PDF. Uma informação ausente não autoriza concluir que o formato PDF não existe ou é falso — a resposta fiel à fonte é "O manual não informa".',
     },
   },
 ] as const;

@@ -260,6 +260,9 @@ export async function runDemoSeed(
     }
 
     // 3. Guias (estudos, trabalho, desenvolvimento) — criados antes de conceitos/exercícios para FK
+    const exerciseIdByKey = new Map<string, string>(
+      DEMO_EXERCISES.map((e) => [e.key, e.contentId]),
+    );
     let lessonsCount = 0;
     let workedExamplesCount = 0;
     for (const guide of DEMO_GUIDES) {
@@ -279,6 +282,10 @@ export async function runDemoSeed(
           fictionalDemo: true,
           notice: DEMO_ORIGIN_NOTICE,
           guideKey: guide.key,
+          audience: guide.audience,
+          prerequisite: guide.prerequisite,
+          linkedConceptSlugs: [...guide.linkedConceptSlugs],
+          relatedGuideSlug: guide.relatedGuideSlug,
         },
       });
 
@@ -296,6 +303,14 @@ export async function runDemoSeed(
           level: guide.level,
           deliverable: guide.deliverable,
           estimatedMinutes: guide.estimatedMinutes,
+        },
+      });
+
+      const activeLessonIds = guide.lessons.map((l) => l.id);
+      await tx.lesson.deleteMany({
+        where: {
+          guideRevisionId: guide.revisionId,
+          id: { notIn: activeLessonIds },
         },
       });
 
@@ -537,6 +552,21 @@ export async function runDemoSeed(
           position: exercise.positionInGuide,
         },
       });
+    }
+
+    // Vincula destinationContentId das aulas de exercício agora que todos os exercícios existem
+    for (const guide of DEMO_GUIDES) {
+      for (const lesson of guide.lessons) {
+        if (lesson.destinationExerciseKey) {
+          const targetId = exerciseIdByKey.get(lesson.destinationExerciseKey) ?? null;
+          if (targetId) {
+            await tx.lesson.update({
+              where: { id: lesson.id },
+              data: { destinationContentId: targetId },
+            });
+          }
+        }
+      }
     }
 
     // 7. Ferramentas (4 fichas de demonstração)

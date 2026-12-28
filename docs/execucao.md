@@ -23,17 +23,17 @@ Voltar ao [projeto](../PROJETO.md). Marque uma etapa somente após conferir sua 
 - [x] [04 · Dados, migrações e conteúdo inicial](../prompts/04_dados_migracoes_e_conteudo_inicial.md)
 - [x] [05 · Contas, sessões e permissões](../prompts/05_contas_sessoes_e_permissoes.md)
 - [x] [06 · Interface e navegação responsiva](../prompts/06_interface_e_navegacao_responsiva.md)
-- [ ] [07 · Painel editorial e publicação](../prompts/07_painel_editorial_e_publicacao.md)
-- [ ] [08 · Orbyze Radar e blog](../prompts/08_orbyze_radar_e_blog.md)
-- [ ] [09 · Orbyze Atlas interativo](../prompts/09_orbyze_atlas_interativo.md)
-- [ ] [10 · Orbyze Academy e trilhas](../prompts/10_orbyze_academy_e_trilhas.md)
-- [ ] [11 · Orbyze Labs e correção](../prompts/11_orbyze_labs_e_correcao.md)
-- [ ] [12 · Meu espaço e retomada](../prompts/12_meu_espaco_e_retomada.md)
-- [ ] [13 · Orbyze Tools e calculadora](../prompts/13_orbyze_tools_e_calculadora.md)
-- [ ] [14 · Orbyze Hub e moderação](../prompts/14_orbyze_hub_e_moderacao.md)
-- [ ] [15 · Página inicial e busca unificada](../prompts/15_pagina_inicial_e_busca_unificada.md)
+- [x] [07 · Painel editorial e publicação](../prompts/07_painel_editorial_e_publicacao.md)
+- [x] [08 · Orbyze Radar e blog](../prompts/08_orbyze_radar_e_blog.md)
+- [x] [09 · Orbyze Atlas interativo](../prompts/09_orbyze_atlas_interativo.md)
+- [x] [10 · Orbyze Academy e trilhas](../prompts/10_orbyze_academy_e_trilhas.md)
+- [x] [11 · Orbyze Labs e correção](../prompts/11_orbyze_labs_e_correcao.md)
+- [x] [12 · Meu espaço e retomada](../prompts/12_meu_espaco_e_retomada.md)
+- [x] [13 · Orbyze Tools e calculadora](../prompts/13_orbyze_tools_e_calculadora.md)
+- [x] [14 · Orbyze Hub e moderação](../prompts/14_orbyze_hub_e_moderacao.md)
+- [x] [15 · Página inicial e busca unificada](../prompts/15_pagina_inicial_e_busca_unificada.md)
 - [ ] [16 · Coleta de pautas com Python](../prompts/16_coleta_de_pautas_com_python.md)
-- [ ] [17 · Tutor com fontes e modo local](../prompts/17_tutor_com_fontes_e_modo_local.md)
+- [x] [17 · Tutor com fontes e modo local](../prompts/17_tutor_com_fontes_e_modo_local.md)
 - [ ] [18 · Orbyze Insights e métricas](../prompts/18_orbyze_insights_e_metricas.md)
 - [ ] [19 · Validação completa do piloto](../prompts/19_validacao_completa_do_piloto.md)
 - [ ] [20 · Publicação e operação do MVP](../prompts/20_publicacao_e_operacao_do_mvp.md)
@@ -361,6 +361,301 @@ Voltar ao [projeto](../PROJETO.md). Marque uma etapa somente após conferir sua 
 - **Próxima ação**
   - Após a conclusão da Etapa 05, avançar para `prompts/07_painel_editorial_e_publicacao.md`.
 
+### Etapa 09 — 2026-12-27
+
+- **Objetivo**
+  - Entregar o **Orbyze Atlas** (`/atlas` e `/atlas/[slug]`) com mapa interativo em React Flow carregado sob demanda, alternativa semântica acessível sem JavaScript e mobile-first, seis conceitos conectados (`modelo-de-linguagem`, `token`, `contexto`, `instrucao`, `embedding`, `rag`), detecção de ciclos apenas em relações de pré-requisito e ligação direta para o guia `trabalho` na Academy.
+
+- **Alterações e decisões**
+  - **Domínio, validação de ciclo e serialização (`apps/api/src/modules/editorial/domain/concept-graph.ts`, `application/*`):**
+    - `findPrerequisiteCyclePath` detecta ciclos exclusivamente em arestas `PREREQUISITE` antes de inserir `A -> B`, retornando `409 PREREQUISITE_CYCLE_DETECTED` com `cyclePath` completo (ex.: `["token", "contexto", "rag", "token"]`) sem alterar a versão pública (`graphVersion`).
+    - Relações complementares (`RELATED`) são armazenadas em linha única com par ordenado (`fromId < toId`), exibidas bidirecionalmente na interface e não disparam a regra de ciclo.
+    - Auto-laços (`fromId === toId`) são bloqueados; `checkUndirectedConnectivity` valida componente único conectado; `collectNodesWithinDepth` limita expansão de vizinhos a 1 ou 2 saltos.
+    - `PrismaConceptGraphRepository.addEdgeSerialized` usa `pg_advisory_xact_lock` em transação para serializar edições simultâneas no grafo.
+  - **API e contrato OpenAPI (`apps/api/src/modules/editorial/presentation/concepts.controller.ts`, `admin-concepts.controller.ts`, `packages/contracts`):**
+    - `GET /api/v1/concepts?view=graph` retorna resumo leve (`nodes[]`, `edges[]`, `graphVersion`, `connected`, `matchedSlugs`) filtrando apenas nós publicados e arestas com ambas as pontas visíveis.
+    - `GET /api/v1/concepts/:slug` retorna definição em três níveis (iniciante, profissional, desenvolvedor), exemplo, limitação, aliases normalizados, pré-requisitos, dependentes, relacionados, leituras do Radar (`como-conferir-uma-ata-com-ia` associada a `contexto`), o bloco **"Entender o que o modelo recebeu"** em `contexto`, os 4 passos RAG (`Documentos -> Pergunta -> Busca de trechos -> Resposta com fonte`) e `nextGuide` para `"Praticar na Academy"`.
+    - `POST /api/v1/admin/concepts/edges` protegido para editores com e-mail confirmado.
+    - Contrato OpenAPI regenerado em `packages/contracts/openapi.json` e `api-schema.ts`, com cliente tipado `getConceptGraph` e `getConceptBySlug`.
+  - **Seed e manifesto (`apps/api/prisma/seed-manifest.ts`, `seed.ts`):**
+    - Atualizados os 6 conceitos (`contexto`, `token`, `instrucao`, `modelo-de-linguagem`, `embedding`, `rag`) e as 5 arestas canônicas (`token -> contexto`, `modelo-de-linguagem -> instrucao`, `contexto -> rag`, `embedding -> rag` como `PREREQUISITE`; `contexto <-> instrucao` como `RELATED`).
+  - **Interface Web (`apps/web/src/app/atlas/`, `apps/web/src/components/atlas/`, `apps/web/src/lib/navigation.ts`):**
+    - `Atlas` habilitado na navegação pública (`publicEnabled: true` em `navigation.ts`).
+    - `@xyflow/react@13.1.0` carregado sob demanda via `next/dynamic({ ssr: false })` somente no modo mapa (desktop `>= 1024px` por padrão ou toggle explícito), mantendo a lista semântica SSR como padrão no celular e 100% funcional sem JavaScript.
+    - Viewport (zoom e posição) preservado por `graphVersion` em `sessionStorage`; busca por sinônimo (ex.: `"geração aumentada"`) abre `rag`; botão **"Praticar na Academy"** aponta para `/academy/<slug>`.
+  - **Documentação:** criado `docs/atlas.md` com o procedimento editorial seguro para acrescentar um sétimo conceito.
+
+- **Comandos realmente executados**
+  - `pnpm.cmd --filter @orbyze/web add @xyflow/react@13.1.0` e `pnpm.cmd peers check`
+  - `pnpm.cmd contracts:generate` e `pnpm.cmd contracts:check`
+  - `pnpm.cmd --filter @orbyze/api run lint` e `pnpm.cmd --filter @orbyze/web exec eslint src/components/atlas src/app/atlas e2e/atlas.spec.ts`
+  - `pnpm.cmd --filter @orbyze/contracts run test`, `pnpm.cmd --filter @orbyze/api run test`, `pnpm.cmd --filter @orbyze/web run test`
+  - `pnpm.cmd --filter @orbyze/api run build`
+  - `pnpm.cmd infra:up`, `pnpm.cmd db:migrate:deploy`, `pnpm.cmd db:seed`
+  - `pnpm.cmd --filter @orbyze/api exec node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config jest.db.config.cjs test/atlas-graph.db-spec.ts` (em banco efêmero `orbyze_test_atlas_09`, limpo ao final)
+  - `pnpm.cmd --filter @orbyze/web exec playwright test --config=playwright.atlas.config.ts` (contra API real `:3001` e PostgreSQL `orbyze_dev`)
+
+- **Evidências e resultados**
+  - `pnpm.cmd contracts:check`: `OK — contrato OpenAPI e cliente TypeScript estão sincronizados.`
+  - Testes unitários e Supertest: `@orbyze/contracts` **6/6**, `@orbyze/api` **7 suites / 35/35** (incluindo `concept-graph.spec.ts` e `concepts.e2e-spec.ts`), `@orbyze/web` Vitest **4 suites / 17/17**.
+  - Testes no PostgreSQL real (`atlas-graph.db-spec.ts`): **1/1 aprovado** (`T1` 6 nós conectados, `rag` com 2 pré-requisitos, `contexto -> trabalho`; `T2` ciclo `rag -> token` rejeitado com `409` e `cyclePath`, `graphVersion` preservada, e chamadas concorrentes de `RELATED` serializadas por `pg_advisory_xact_lock`).
+  - Playwright E2E (`e2e/atlas.spec.ts`, Chromium): **2/2 aprovados**:
+    - **T1 + busca + capturas (Aprovado):** em `1440px` exibe mapa React Flow + painel de `Contexto` com `"Entender o que o modelo recebeu"` e link `/academy/trabalho`; busca por `"geração aumentada"` abre `rag` com `Pré-requisitos (2)`; em `360px` abre a lista semântica (`CONCEITOS CONECTADOS (6)`) sem montar `[data-testid="atlas-reactflow-canvas"]` e sem rolagem lateral. Capturas salvas em `docs/capturas/etapa-09/atlas-contexto-desktop.png` e `docs/capturas/etapa-09/atlas-contexto-mobile-lista.png`.
+    - **T3 sem JavaScript (Aprovado):** `/atlas/contexto` com `javaScriptEnabled: false` exibe a definição, navega para `/atlas/token` via vínculo semântico, volta pelo histórico restaurando `Contexto` e mantém o link direto `"Praticar na Academy"` (`/academy/trabalho`).
+
+- **Bloqueios, pendências da Etapa 10 e observações**
+  - Destinos pendentes da **Etapa 10**: as rotas `/academy/trabalho`, `/academy/estudos` e `/academy/desenvolvimento` vinculadas pelo botão **"Praticar na Academy"** passam a responder quando a Etapa 10 (`prompts/10_orbyze_academy_e_trilhas.md`) for habilitada no frontend.
+  - Observação de ambiente paralelo: durante a execução simultânea das etapas 07/08/11 em outros agentes, o `lint`/`typecheck` global do monorepo ainda apontava pendências temporárias em arquivos de outros módulos (`admin/TiptapEditorialEditor.tsx`, `admin/AdminContentsDashboard.tsx`, `learning/visitor-cookie.service.ts`), fora do escopo da Etapa 09; todos os arquivos da Etapa 09 passaram em lint, typecheck, testes unitários, Supertest, banco real e Playwright.
+
+- **Próxima ação**
+  - Após a conclusão das etapas paralelas (07/08), avançar para `prompts/10_orbyze_academy_e_trilhas.md` para habilitar `/academy/[slug]`.
+
+### Etapa 11 — 2026-12-27
+
+- **Objetivo**
+  - Entregar `/labs` e `/labs/[slug]` com os seis exercícios da Academy corrigidos de forma determinística no NestJS, sem exigir cadastro e sem acesso a provedor externo de IA, utilizando cookie visitante assinado pelo servidor, chave de idempotência por ação intencional, preservação da primeira tentativa para análise e consistência transacional sob concorrência.
+
+- **Alterações e decisões**
+  - **Migração incremental Prisma (`202612270011_labs_attempts_completions_and_events`):**
+    - Adicionadas as colunas `attempt_order`, `request_hash` e `guide_progress_snapshot` em `attempts`, além das tabelas `exercise_starts` (`UNIQUE(actor_id, exercise_content_id, exercise_revision_id)`), `exercise_completions` (`UNIQUE(actor_id, exercise_content_id)` com `first_attempt_id` e `first_attempt_correct`) e `learning_events` (`UNIQUE(dedup_key)`).
+    - Todas as FKs mantiveram `ON DELETE RESTRICT` (zero exclusão em cascata do histórico de aprendizagem).
+  - **Identidade visitante assinada e política de conclusão (`apps/api/src/modules/learning/`):**
+    - `LearningActorService` (`visitor-cookie.service.ts`) emite e valida cookie `orbyze_visitor_id` (`HttpOnly`, `SameSite=Lax`, `Secure` em produção) assinado via HMAC-SHA256 com `AUTH_SECRET`, armazenando apenas o hash SHA-256 em `actors.visitor_token_hash` (ou resolve `Actor(kind: ACCOUNT)` quando há sessão Better Auth ativa).
+    - Política de conclusão: o exercício é considerado concluído após a **primeira resposta válida** com correção disponível (`ExerciseCompletion` preserva `firstAttemptId`, `firstExerciseRevisionId` e `firstAttemptCorrect` mesmo após novas tentativas corretas).
+  - **Endpoints e consistência transacional (`exercises.controller.ts`, `prisma-exercise.repository.ts`):**
+    - `GET /api/v1/exercises` e `GET /api/v1/exercises/:id` retornam projeções estritamente públicas (nunca expõem `answerKey` ou `correctOptionId`).
+    - `POST /api/v1/exercises/:id/start` emite/recupera o cookie visitante e registra início explícito idempotente (`ExerciseStart` + `LearningEvent` `exercise_started`).
+    - `POST /api/v1/exercises/:id/attempts` exige `Idempotency-Key`, verifica idempotência **antes** de rejeitar revisão vencida (`200` com resultado persistido se mesma chave e corpo; `409 IDEMPOTENCY_CONFLICT` se corpo divergir), valida publicação/revisão (`409 REVISION_EXPIRED` se desatualizada) e pertencimento da alternativa (`422 INVALID_OPTION` sem criar tentativa), corrige pelo gabarito privado, grava `Attempt`, `ExerciseCompletion` (`ON CONFLICT DO NOTHING`), `UserProgress` e `LearningEvent` em transação e trata colisões concorrentes (`P2002`).
+    - Contrato OpenAPI regenerado (`packages/contracts/openapi.json`, `api-schema.ts`, `public.ts`, `index.ts`) e cabeçalho `idempotency-key` encaminhado no proxy (`apps/web/src/lib/proxy-to-api.ts`) e CORS (`apps/api/src/create-app.ts`).
+  - **Interface `/labs` e `/labs/[slug]` (`apps/web/src/app/labs/`, `apps/web/src/components/labs/ExercisePlayer.tsx`, `apps/web/src/lib/labs-constants.ts`, `navigation.ts`):**
+    - `Labs` habilitado na navegação pública (`publicEnabled: true`).
+    - Constantes estáveis do desafio principal (`FEATURED_CHALLENGE_SLUG = 'trabalho-prazo-inventado-ata'`, `FEATURED_CHALLENGE_PATH = '/labs/trabalho-prazo-inventado-ata'`) expostas para a página inicial da Etapa 15.
+    - `ExercisePlayer` mantém a escolha local até o envio, reutiliza a mesma `Idempotency-Key` em falhas de rede, gera nova chave ao clicar em `"Tentar novamente"`, exibe a justificativa logo abaixo da pergunta anunciada ao leitor de tela (`role="status"` / `aria-live="polite"`) e oferece `"Carregar versão atual"` em `409 REVISION_EXPIRED` sem reaproveitar a opção antiga.
+
+- **Comandos realmente executados**
+  - `pnpm.cmd db:generate`, `pnpm.cmd run check:boundaries`, `pnpm.cmd contracts:generate`, `pnpm.cmd contracts:check`
+  - `pnpm.cmd --filter @orbyze/contracts run build` e `pnpm.cmd --filter @orbyze/api run build`
+  - `pnpm.cmd --filter @orbyze/api exec node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config jest.config.cjs test/labs-use-cases.spec.ts`
+  - `node scripts/test-db-ephemeral.mjs test/labs-attempts.db-spec.ts` (em banco efêmero `_test` com PostgreSQL real)
+  - `pnpm.cmd test:e2e:labs` (`scripts/e2e-labs-playwright.mjs` em Chromium real contra PostgreSQL isolado, API NestJS e Next.js)
+
+- **Evidências e resultados**
+  - `check:boundaries` (`212` arquivos) e `contracts:check`: aprovados sem violações nem drift.
+  - `labs-use-cases.spec.ts`: **4/4 aprovados** (validação de `Idempotency-Key`, `requestHash`, assinatura HMAC-SHA256 do cookie visitante e cálculo de progresso).
+  - `labs-attempts.db-spec.ts` (PostgreSQL real): **3/3 aprovados**:
+    - Listagem e detalhe dos 6 exercícios sem vazar `correctOptionId`/`answerKey`.
+    - **T1:** 10 envios concorrentes com a mesma chave e corpo no caso de Bia e Caio -> `1` HTTP `201` + `9` HTTP `200`, todos com o mesmo `attemptId`, `1` tentativa, `1` conclusão e `1` evento `exercise_completed` no banco.
+    - **T2:** mesma chave com outra opção -> `409 IDEMPOTENCY_CONFLICT` e contagem inalterada; nova chave com opção correta -> `201` (`correct: true`, `firstAttempt: false`, `attemptOrder: 2`), comprovando por consulta em `attempts` e `exercise_completions` a preservação de `firstAttemptCorrect: false`; conclusão do 2º caso (`trabalho-quem-envia-minuta`) elevando o progresso para `100%`.
+    - **T3:** opção do T2 enviada no T1 -> `422 INVALID_OPTION` sem criar tentativa; promoção de revisão `v2` -> reenvio da chave antiga aceita na `v1` continua retornando `200`, nova tentativa na `v1` retorna `409 REVISION_EXPIRED`, e recarga para `v2` aceita resposta nova (`201`).
+  - `pnpm.cmd test:e2e:labs` (Playwright Chromium): **aprovado (`exitCode: 0`)** — `{"anonymous_practice_flow":"passed","bia_caio_wrong_then_retry_correct":"passed","progress_50_then_100":"passed"}`.
+
+- **Bloqueios ou verificações pendentes**
+  - Nenhum bloqueio na Etapa 11. Observação de ambiente paralelo: enquanto outros agentes finalizam as etapas 07/08/10, `typecheck`/`lint` global do pacote `@orbyze/web` ainda reporta pendências temporárias nos arquivos em andamento de `admin/*`, sem erros nos arquivos do Labs.
+
+- **Próxima ação**
+  - Após a conclusão das etapas paralelas (07/08/10), avançar para `prompts/12_meu_espaco_e_retomada.md`.
+
+### Etapa 08 — 2026-12-27
+
+- **Objetivo**
+  - Entregar o **Orbyze Radar e blog** em `/radar` e `/radar/[slug]` consumindo a API paginada e filtrável por tema e tipo antes da paginação, preservando filtros no histórico do navegador, com 3 artigos autorais ancorados em fontes primárias verificáveis, tempo de leitura imune a marcação HTML/Tiptap/Markdown, SSR completo sem depender de JavaScript para SEO/conteúdo inicial, bloqueio `404` de rascunhos/arquivados e revalidação sob demanda na publicação/arquivamento.
+
+- **Alterações e decisões**
+  - **Domínio e leitura editorial (`apps/api/src/modules/editorial/`):**
+    - `reading-time.ts`: `extractVisibleText`, `countVisibleWords` e `calculateReadingMinutes` (`Math.ceil(words / 200)`, mínimo 1 minuto) removendo HTML, comentários, tags Tiptap e sintaxe Markdown; `resolveApplicableReviewedAt` oculta `reviewedAt` salvo quando estritamente posterior a `publishedAt`.
+    - `article.entity.ts`, `article-cursor.ts`, `article-reader.port.ts`, `list-published-articles.use-case.ts`, `get-published-article-by-slug.use-case.ts`: filtro por `topic` e `type` (`news`, `analysis`, `editorial_guide`) aplicado **antes** da paginação por cursor opaco v2 (`topic`, `type`, `publishedAt`, `id`); endpoint `GET /api/v1/articles/:slug` retorna detalhe estruturado ou `404 ARTICLE_NOT_FOUND` para rascunhos/arquivados.
+    - `prisma-article.reader.ts`: além de ler `relatedConceptSlug`/`relatedGuideSlug` e `eventDate` do JSON da revisão, passou a usar `sourceDate`, `relatedConceptId` e `relatedGuideId` de `ArticleRevision` como fallback compatível com o painel editorial da Etapa 07.
+    - `in-memory-article.reader.ts`: atualizado com os 3 artigos publicados + 1 rascunho + método auxiliar `archiveBySlug` para testes unitários/E2E.
+  - **Contrato OpenAPI (`packages/contracts`):**
+    - Regenerado via `pnpm.cmd contracts:generate` incluindo parâmetro `type`, schema `PublishedArticleDetail` e método tipado `getPublishedArticleBySlug` em `packages/contracts/src/public.ts` e `index.ts`.
+  - **Manifesto editorial e textos inaugurais (`apps/api/prisma/seed-manifest.ts`, `seed.ts`, `docs/manifesto-editorial-radar.md`):**
+    - Escritos e validados 3 artigos originais com separação explícita entre evidências de terceiros (NIST AI 600-1 `doi:10.6028/NIST.AI.600-1`, OpenAI Prompt Engineering Guide, Anthropic Reduce Hallucinations & Citations API, Lewis et al. 2020 `arXiv:2005.11401`) e observações autorais Orbyze, divididos nas 5 seções obrigatórias (_Contexto_, _O que mudou_, _Efeito prático_, _Limites concretos_, _Teste sugerido_) + 1 rascunho de teste (`rascunho-demo-checklist-modelos-locais`).
+    - Corrigidos os slugs dos conceitos relacionados no manifesto (`instrucao`, `contexto`, `rag`) para corresponderem exatamente aos conceitos publicados no Atlas.
+    - **Pendência editorial declarada com transparência:** nenhum dos 3 textos possui aprovação humana editorial final ainda; marcados explicitamente com `authorName: "Redação Orbyze (revisão humana pendente)"` e `editorialReviewStatus: "pending_human_review"`.
+  - **Frontend `/radar`, `/radar/[slug]` e revalidação (`apps/web/`):**
+    - `Radar` habilitado em `apps/web/src/lib/navigation.ts`; helpers puros em `src/lib/radar-helpers.ts`.
+    - `src/app/radar/page.tsx`: SSR dinâmico com análise em destaque única (sem repetição abaixo), barra de filtros em URL (`topic`, `type`), paginação incremental por cursor e preservação automática ao usar Voltar no navegador.
+    - `src/app/radar/[slug]/page.tsx`: `generateMetadata` independente (title, description, canonical, OpenGraph/Twitter, `robots: noindex` no 404), 404 via `notFound()` para rascunhos/arquivados, autoria e fontes junto às afirmações, data de revisão apenas quando aplicável, blocos relacionados do Atlas (`/atlas/[slug]`) e Academy (`/academy/[slug]`), âncora `#hub-discussao` e ação prática principal única.
+    - Remoção de `apps/web/src/app/loading.tsx`: o `loading.tsx` na raiz fazia o Next.js transmitir um `<Suspense>` de fallback no HTML inicial das rotas públicas, impedindo a visualização direta do artigo quando o JavaScript estava desabilitado (T3). Sem o `loading.tsx` raiz, o HTML SSR inicial entrega imediatamente `<h1>`, resumo, seções, fontes e canonical sem depender de hidratação JS.
+    - Adicionada compatibilidade opcional de props (`Badge` `variant="neutral"`, `AsyncState` `title`/`description`/`retryHref`) para integração harmoniosa com as rotas do Atlas em desenvolvimento paralelo.
+    - Criadas rotas `/api/revalidate/radar` e `/api/internal/revalidate` (verificação HMAC-SHA256 alinhada ao `HttpWebRevalidationAdapter` da API) chamando `revalidatePath`.
+    - Isolado Playwright do Radar em `apps/web/playwright.radar.config.ts` (`test:e2e:radar`, API fake `e2e/radar-test-api.mjs` na `:3056` + Next `:3057`) e limitado `apps/web/playwright.config.ts` a `ui-navigation.spec.ts`.
+
+- **Comandos realmente executados**
+  - `node scripts/check-boundaries.mjs`
+  - `pnpm.cmd contracts:check`
+  - `pnpm.cmd --filter @orbyze/contracts test`
+  - `pnpm.cmd --filter @orbyze/api run test`
+  - `pnpm.cmd --filter @orbyze/api typecheck` e `pnpm.cmd --filter @orbyze/api build`
+  - `pnpm.cmd --filter @orbyze/web exec eslint src/app/radar src/app/api/revalidate/radar src/app/api/internal/revalidate src/lib/radar-helpers.ts src/components/ui/badge.tsx src/components/orbyze/AsyncState.tsx test/radar-helpers.test.ts test/ui-components.test.tsx e2e/radar.spec.ts e2e/radar-test-api.mjs playwright.config.ts playwright.radar.config.ts`
+  - `pnpm.cmd --filter @orbyze/web typecheck`, `pnpm.cmd --filter @orbyze/web test`, `pnpm.cmd --filter @orbyze/web build`
+  - `pnpm.cmd --filter @orbyze/web test:e2e` e `pnpm.cmd --filter @orbyze/web test:e2e:radar`
+  - Contra PostgreSQL real: `pnpm.cmd infra:up`, `pnpm.cmd db:migrate:deploy`, `pnpm.cmd db:seed` (duas vezes), `pnpm.cmd db:verify`, e execução de `apps/api/test/data-integrity.db-spec.ts` em PostgreSQL + Redis temporários isolados (`pgvector/pgvector:pg17`, `redis:7.4-alpine`), removidos ao final.
+
+- **Evidências e resultados**
+  - `check:boundaries`: `OK — 250 arquivo(s) verificado(s), nenhuma importação proibida.`
+  - `contracts:check`: `OK — contrato OpenAPI e cliente TypeScript estão sincronizados.`
+  - `@orbyze/contracts test` (Vitest): **6/6 aprovados**.
+  - `@orbyze/api run test` (Jest): **10 suítes, 45/45 testes aprovados** (incluindo `radar-editorial.spec.ts` com **T2** — cálculo de tempo de leitura imune a HTML/Tiptap/Markdown —, `list-published-articles.spec.ts` e `articles.e2e-spec.ts`).
+  - `data-integrity.db-spec.ts` (PostgreSQL real): **5/5 testes aprovados** (duplo seed idempotente, paginação por cursor, filtro por tema `trabalho`, filtros por tipo `editorial_guide`/`analysis`/`news`, `GET /api/v1/articles/:slug` com seções, fontes, `concept`/`guide` vinculados e `404` em rascunho).
+  - `@orbyze/web`: `eslint` dos arquivos da etapa sem erros, `typecheck` (`0`), `next build` (`0` — rotas `/radar`, `/radar/[slug]`, `/api/revalidate/radar` e `/api/internal/revalidate` compiladas), Vitest **4 arquivos / 17/17 testes aprovados**, `test:e2e` (`ui-navigation.spec.ts`) **4/4 aprovados**, `test:e2e:radar` (`radar.spec.ts`) **2/2 aprovados**:
+    - **T1 (Aprovado):** 3 artigos publicados + 1 rascunho exibem exatamente 3 títulos únicos (destaque sem duplicação na grade abaixo), filtro por `trabalho` funciona, combinação sem resultados exibe estado vazio claro e Voltar restaura a seleção anterior.
+    - **T2 (Aprovado):** tempo de leitura (`ceil(visibleWords / 200)`) validado com tags HTML/Tiptap/Markdown e texto curto = 1 min.
+    - **T3 (Aprovado):** navegação no `/radar/como-conferir-uma-ata-com-ia` com `javaScriptEnabled: false` confirma título `<h1>`, síntese, 5 seções, links de fontes primárias (`doi.org/10.6028/NIST.AI.600-1`), `<link rel="canonical">`, âncora `#hub-discussao`, omissão de `reviewedAt` quando nulo, exibição de `reviewedAt` em `/radar/o-que-muda-com-busca-por-fontes`, `404` em `/radar/rascunho-demo-checklist-modelos-locais`, e retirada imediata da listagem + `404` após arquivar e chamar `/api/revalidate/radar`.
+
+- **Links de teste e revisão editorial**
+  - Listagem e filtros: `/radar`, `/radar?topic=trabalho`, `/radar?type=analysis`
+  - Detalhes publicados: `/radar/como-conferir-uma-ata-com-ia`, `/radar/o-que-muda-com-busca-por-fontes`, `/radar/quando-consultar-um-manual-com-rag`
+  - Rascunho (`404`): `/radar/rascunho-demo-checklist-modelos-locais`
+  - Manifesto completo de fontes e pendências humanas: [manifesto-editorial-radar.md](manifesto-editorial-radar.md)
+
+- **Bloqueios ou verificações pendentes**
+  - **Revisão humana editorial pendente** antes de publicação externa dos 3 textos inaugurais (declarada em `docs/manifesto-editorial-radar.md` e nos metadados dos registros).
+
+- **Próxima ação**
+  - Seguir para as próximas etapas pendentes do roteiro após conclusão das demais frentes paralelas.
+
+---
+
+### Etapa 07 — 2026-12-27
+
+- **Objetivo**
+  - Construir a área `/admin` (`/admin/conteudos`, `/admin/conteudos/novo`, `/admin/conteudos/[id]`, `/admin/conteudos/[id]/previa`) para a equipe editorial criar, editar com Tiptap, revisar, comparar, publicar transacionalmente e arquivar artigos, conceitos, guias com aulas, exercícios e ferramentas sem alterar código, com controle otimista de concorrência (`409 REVISION_CONFLICT`), máquina de estados explícita, outbox durável (`ContentPublished`/`ContentArchived`) e consumidor idempotente.
+
+- **Alterações e decisões**
+  - **Esquema Prisma e migração incremental (`apps/api/prisma/schema.prisma`, `apps/api/prisma/migrations/202612270004_editorial_workflow_outbox_and_search_projection/migration.sql`):**
+    - Adicionados `EditorialRevisionState` (`DRAFT`, `IN_REVIEW`, `PUBLISHED`, `ARCHIVED`), `current_version` (`CHECK >= 1`), `archive_reason`, `archived_at`, `archived_by_id`, `reviewed_by_id`, `reviewed_at`, `word_count`, `document_json`, `lessons.destination_content_id`, `editorial_transitions`, `editorial_events` (outbox durável), `editorial_event_deliveries` (idempotência por destino: `search_projection`, `web_revalidation`) e `search_projections`.
+  - **Domínio editorial puro (`apps/api/src/modules/editorial/domain/`):**
+    - `editorial-state-machine.ts`: separa `publicStatus` de `workingRevisionState`, define `EDITORIAL_TRANSITION_TABLE`, `evaluateEditorialTransition` e `computeAvailableTransitions` (explicando na UI a razão de transições desabilitadas).
+    - `tiptap-document.ts`: valida e sanitiza no servidor o JSON Tiptap com lista restrita de blocos (`doc`, `paragraph`, `heading` H2/H3, `bulletList`, `orderedList`, `listItem`, `blockquote`, `codeBlock`, `hardBreak`, `horizontalRule`, `embed`, `text`) e marcações (`bold`, `italic`, `code`, `link`), bloqueando esquemas inseguros (`javascript:`, `data:`, `//`) e restringindo `embed` a URLs HTTPS de YouTube/Vimeo.
+    - `editorial-validation.ts`: permite salvar rascunhos incompletos, exige campos obrigatórios por tipo ao submeter (`ARTICLE` exige fonte, `sourceDate`, resumo autoral e corpo; `EXERCISE` exige >=2 alternativas, gabarito privado válido, pista e justificativa; `GUIDE` exige objetivo, nível, entrega e aulas) e bloqueia remoção do único destino de uma aula sem substituição (`validateLessonDestinationRetention`).
+  - **API, autorização, outbox e CLI (`apps/api/src/modules/editorial/`):**
+    - Operações adicionadas à matriz central (`editorial:read`, `editorial:write`, `editorial:submit`, `editorial:publish`, `editorial:archive`, `editorial:process_events`) exigindo papel `editor` e e-mail confirmado.
+    - `AdminContentsController` (`/api/v1/admin/contents`, `/:id`, `/:id/preview` com `X-Robots-Tag: noindex, nofollow`, `/:id/submit`, `/:id/return-draft`, `/:id/publish`, `/:id/archive`, `/:id/restore-draft`, `/editorial/pendencies`, `/editorial/references`, `/editorial/events/process`, `/editorial/transitions-table`).
+    - `PrismaEditorialRepository`: usa `SELECT ... FOR UPDATE` em `contents`, retorna `409 REVISION_CONFLICT` com `currentVersion` e `currentSnapshot` quando `baseVersion !== currentVersion`, grava `EditorialTransition`, `AuditLog` e `EditorialEvent` na mesma transação da publicação.
+    - `EditorialEventConsumerService` + `PrismaSearchProjectionReader`: processa eventos com registro por destino em `editorial_event_deliveries` (`executedCount`) e filtra `content.status = PUBLISHED` na leitura mesmo se a projeção estiver atrasada.
+    - Comandos CLI na raiz: `pnpm editorial:pendencies` e `pnpm editorial:process-events` (`--event-id <id>`, `--include-failed`, `--skip-web`).
+  - **Frontend `/admin` e Tiptap (`apps/web/src/app/admin/`, `apps/web/src/components/admin/`):**
+    - `AdminContentsDashboard`, `EditorialContentEditor`, `TiptapEditorialEditor`, `TiptapReadOnlyRenderer`, `AdminAccessGate` e `/api/internal/revalidate` (revalidação assinada por HMAC).
+    - Em conflito `409`, exibe comparação lado a lado do texto local vs servidor, botão **"Copiar texto local"** e **"Recarregar versão atual"** sem sobrescrever edições.
+
+- **Tabela de transições permitidas (resumo)**
+
+  | Ação              | Estado da revisão (de → para)                | Status público permitido | Efeito no status público                                       |
+  | ----------------- | -------------------------------------------- | ------------------------ | -------------------------------------------------------------- |
+  | `CREATE_DRAFT`    | `null → DRAFT`                               | `DRAFT`                  | `DRAFT`                                                        |
+  | `SAVE_REVISION`   | `DRAFT \| PUBLISHED → DRAFT`                 | `DRAFT \| PUBLISHED`     | Inalterado (cria `v+1` em rascunho)                            |
+  | `SUBMIT_REVIEW`   | `DRAFT → IN_REVIEW`                          | `DRAFT \| PUBLISHED`     | Inalterado (valida campos e refs)                              |
+  | `RETURN_TO_DRAFT` | `IN_REVIEW → DRAFT`                          | `DRAFT \| PUBLISHED`     | Inalterado                                                     |
+  | `PUBLISH`         | `IN_REVIEW → PUBLISHED`                      | `DRAFT \| PUBLISHED`     | `PUBLISHED` (troca `publishedRevisionId` + `ContentPublished`) |
+  | `ARCHIVE`         | `DRAFT \| IN_REVIEW \| PUBLISHED → ARCHIVED` | `DRAFT \| PUBLISHED`     | `ARCHIVED` (motivo obrigatório + `ContentArchived`)            |
+  | `RESTORE_DRAFT`   | `ARCHIVED → DRAFT`                           | `ARCHIVED`               | `DRAFT` (cria nova revisão em rascunho)                        |
+
+- **Como localizar e reprocessar uma publicação com falha de atualização**
+  1. Listar pendências e eventos com falha: `pnpm editorial:pendencies` (ou `GET /api/v1/admin/editorial/pendencies`). O campo `pendingOrFailedEvents` lista `id`, `eventType`, `status` (`PENDING`/`FAILED`), `lastError` e `deliveries` por destino (`search_projection`, `web_revalidation`).
+  2. Reprocessar todos os eventos pendentes/falhos ou um evento específico: `pnpm editorial:process-events -- --include-failed` ou `pnpm editorial:process-events -- --event-id <evt_id>` (ou `POST /api/v1/admin/editorial/events/process`). Destinos que já tiveram `status = SUCCEEDED` não são reexecutados (`skippedAlreadyDelivered`).
+
+- **Comandos realmente executados e evidências**
+  - `pnpm.cmd --filter @orbyze/api run test`: **10/10 suítes aprovadas, 45/45 testes** (incluindo `test/editorial-workflow.spec.ts`).
+  - `pnpm.cmd --filter @orbyze/web run test`: **4/4 arquivos aprovados, 17/17 testes**.
+  - `test/editorial-workflow.db-spec.ts` contra PostgreSQL real (`orbyze_test_ed07` com as 5 migrações aplicadas e limpo ao final): **4/4 aprovados**:
+    - Bloqueio de `401` (sem sessão) e `403` (conta comum sem papel `editor`).
+    - **T1 (Aprovado):** duas sessões na v3; sessão 1 salva v4; sessão 2 recebe `409 REVISION_CONFLICT` com `currentVersion: 4` e `currentSnapshot` preservando o texto local e sem criar v5.
+    - **T2 (Aprovado):** v1 publicada; v2 sem fonte falha em `/submit` com `400 EDITORIAL_VALIDATION_FAILED` apontando `article.sources`; leitor público via `@orbyze/contracts` continua vendo v1; prévia privada exige sessão e retorna `X-Robots-Tag: noindex, nofollow`.
+    - **T3 + Arquivamento (Aprovado):** evento `ContentPublished` persistido como `PENDING`; 1ª execução processa os 2 destinos (`targetExecutions = 2`); 2ª execução do mesmo `eventId` é idempotente (`targetExecutions = 0`, `skippedAlreadyDelivered = 2`, `executedCount = 1` por destino); arquivamento retira o conteúdo imediatamente da leitura pública e de `PrismaSearchProjectionReader`.
+  - `pnpm.cmd editorial:pendencies` e `pnpm.cmd editorial:process-events -- --skip-web` executados contra `orbyze_dev` após `db:migrate:deploy` e `db:seed` (retorno JSON válido com `draftsInProgress: 1` e `scanned: 0`).
+  - `pnpm.cmd --filter @orbyze/api run build` e `pnpm.cmd --filter @orbyze/web run build`: compilação Next.js 16.5.3 concluída com rotas `/admin`, `/admin/conteudos`, `/admin/conteudos/novo`, `/admin/conteudos/[id]`, `/admin/conteudos/[id]/previa` e `/api/internal/revalidate`.
+
+- **Bloqueios ou verificações pendentes**
+  - Execução de testes E2E de navegador completos para `/admin` não foi rodada nesta sessão (os fluxos de backend, contrato, concorrência T1, submissão T2, outbox T3 e compilação Next.js foram validados).
+
+- **Próxima ação**
+  - Integrar etapas finais pendentes do piloto (10, 12–20) conforme coordenação dos agentes paralelos.
+
+### Etapa 10 — 2026-12-27
+
+- **Objetivo**
+  - Entregar três guias curtos em `/academy` (`IA para estudos`, `IA no trabalho`, `Desenvolvimento com IA`), cada um com objetivo, público, duração estimada, pré-requisito, resultado observável, exemplo resolvido passo a passo diferente dos casos de avaliação, cinco aulas ordenadas (objetivo, exemplo anotado, regra de conferência, exercício orientado e desafio independente), dois exercícios preparados para o Orbyze Labs (`E1`/`E2`, `T1`/`T2`, `D1`/`D2`), vínculo com o Orbyze Atlas e progresso derivado de exercícios distintos concluídos sem expor gabaritos no HTML ou API pública.
+
+- **Alterações e decisões**
+  - **Manifesto e seed determinístico (`apps/api/prisma/seed-manifest.ts`, `apps/api/prisma/seed.ts`):**
+    - Três guias publicados com metadados completos (`audience`, `prerequisite`, `linkedConceptSlugs`, `relatedGuideSlug`) e cinco aulas ordenadas por guia (15 aulas e 3 exemplos resolvidos no total). Em `trabalho`, o exemplo resolvido demonstra como transformar `"Ana envia o contrato amanhã"` preservando o prazo relativo sem inventar calendário; em `E2`, `T2` e `D2`, as regras e justificativas explicam por que informação ausente não autoriza concluir que o fato é falso.
+    - Seis exercícios na matriz do piloto (`estudos:1`/`E1`, `estudos:2`/`E2`, `trabalho:1`/`T1` com Bia e Caio, `trabalho:2`/`T2` sem responsável, `desenvolvimento:1`/`D1` e `desenvolvimento:2`/`D2`), vinculados às aulas 4 e 5 via `Lesson.destinationContentId`.
+    - Artigo `como-conferir-uma-ata-com-ia` associado ao conceito `contexto` (`relatedConceptSlug: 'contexto'`) e ao guia `trabalho`, fechando a sequência Radar -> Contexto -> IA no trabalho.
+  - **Identificadores estáveis para a Etapa 11 e testes:**
+    - Guias: `estudos` (`cnt_gui_01J0000000000000000000001`), `trabalho` (`cnt_gui_01J0000000000000000000002`), `desenvolvimento` (`cnt_gui_01J0000000000000000000003`).
+    - Exercícios: `estudos-abertura-biblioteca` (`cnt_exe_01J0000000000000000000001`), `estudos-plantao-sem-horario` (`cnt_exe_01J0000000000000000000002`), `trabalho-prazo-inventado-ata` (`cnt_exe_01J0000000000000000000003`), `trabalho-quem-envia-minuta` (`cnt_exe_01J0000000000000000000004`), `desenvolvimento-onde-buscar-historico` (`cnt_exe_01J0000000000000000000005`), `desenvolvimento-relatorios-pdf-ausente` (`cnt_exe_01J0000000000000000000006`).
+  - **Módulo `Learning` e contratos (`apps/api/src/modules/learning/`, `packages/contracts/`):**
+    - Implementados `ListPublishedGuides`, `GetPublishedGuideBySlug` e `GetMyLearningProgress` em Clean Architecture (`domain/`, `application/`, `infrastructure/`, `presentation/`) integrados ao `LearningActorService` (Etapa 11) para resolver sessão autenticada ou cookie visitante assinado, retornando `0 de 2` sem exigir cadastro.
+    - Endpoints `GET /api/v1/guides`, `GET /api/v1/guides/{slug}` e `GET /api/v1/me/progress` exportados no OpenAPI (`packages/contracts/openapi.json`) e tipados em `@orbyze/contracts`, sem incluir `correctOptionId` nem `explanationMarkdown` antes do envio da resposta.
+    - Progresso derivado exclusivamente de exercícios distintos concluídos pela identidade estável `exerciseContentId` (preservando conclusões após revisão editorial); ação `Continuar` aponta para o primeiro exercício obrigatório ainda incompleto.
+  - **Frontend (`apps/web/src/app/academy/`, `apps/web/src/components/academy/`, `apps/web/src/lib/navigation.ts`):**
+    - Habilitado `Academy` na navegação pública (`publicEnabled: true`), entregues `/academy`, `/academy/[slug]` e `/academy/[slug]/aulas/[position]` com `GuideIndexNav`, `WorkedExampleCard`, `ProgressSummary`, links para o Atlas e Labs, além de links clicáveis no Radar (`/radar/[slug]`) e na página inicial (`/`).
+
+- **Comandos realmente executados e evidências**
+  - `pnpm.cmd contracts:generate` e `pnpm.cmd contracts:check`: contrato OpenAPI e cliente `@orbyze/contracts` sincronizados.
+  - `pnpm.cmd check`: **aprovado integralmente** (fronteiras em 250 arquivos OK, Prettier OK, ESLint 5/5 OK, `tsc --noEmit` 5/5 OK, testes unitários NestJS/Vitest incluindo `apps/api/test/learning.spec.ts` OK, Python Ruff/Mypy/Pytest 4/4 OK).
+  - `pnpm.cmd build`: compilação de produção de `@orbyze/contracts`, `@orbyze/api`, `@orbyze/worker` e `@orbyze/web` (`/academy`, `/academy/[slug]`, `/academy/[slug]/aulas/[position]`) concluída com sucesso.
+  - `pnpm.cmd db:migrate:deploy`, `pnpm.cmd db:seed` e `pnpm.cmd db:verify`: `demo_guides=3`, `demo_exercises=6`, `worked_examples=3`, `guide_exercise_links=6`, `lessons=15` e zero órfãos/anomalias.
+  - `node scripts/test-db-ephemeral.mjs`: **6/6 suítes, 21/21 testes aprovados** contra PostgreSQL real (incluindo `apps/api/test/learning.db-spec.ts` cobrindo **T1**, **T2** integrado ao Labs e **T3** com marca sentinela ausente antes do envio).
+  - `pnpm.cmd --filter @orbyze/web run test:e2e:academy` (Playwright Chromium contra API `:3010` e PostgreSQL reais): **3/3 aprovados** (`/academy` sem login com `0 de 2`, `/academy/trabalho` + `/academy/trabalho/aulas/2` com exemplo de Ana e sem gabarito no HTML, e jornada `/radar/como-conferir-uma-ata-com-ia` -> `/atlas/contexto` -> `/academy/trabalho`).
+
+- **Bloqueios ou verificações pendentes**
+  - Nenhum bloqueio na Etapa 10; integração de tentativa real pelo navegador no Labs validada em conjunto com a Etapa 11 nos testes de banco (`learning.db-spec.ts`).
+
+- **Próxima ação**
+  - Prosseguir com as etapas seguintes do piloto (12–20) utilizando os identificadores estáveis acima.
+
+### Etapa 17 — 2026-12-27
+
+- **Objetivo**
+  - Entregar o tutor com fontes e modo local na Academy e no Labs (`POST /api/v1/tutor/hints`, `GET /api/v1/tutor/telemetry`, `IndexLessonChunks`, endpoints internos no FastAPI e botão **"Pedir uma pista"** no `ExercisePlayer`), mantendo todas as atividades utilizáveis sem credenciais externas e preservando a correção determinística no NestJS.
+
+- **Alterações e decisões**
+  - **Configuração e ativação/desligamento (`.env.example`, `apps/api/src/config/env.ts`, `services/ai/app/config.py`):**
+    - Modo local é o padrão (`AI_PROVIDER_ENABLED=false`, `TUTOR_DAILY_BUDGET_CENTS=0`). Para ativar o modo fundamentado opcional, configurar `AI_PROVIDER_ENABLED=true`, `AI_PROVIDER_API_KEY`, `TUTOR_DAILY_BUDGET_CENTS > 0`, `TUTOR_CALL_COST_CENTS` (1), `TUTOR_TIMEOUT_MS` (8000) e `TUTOR_RATE_LIMIT_PER_MIN` (20).
+  - **Esquema e migração (`apps/api/prisma/schema.prisma`, `202612270017_tutor_indexing_metadata`):**
+    - Adicionadas colunas `content_id`, `lesson_id`, `anchor`, `url`, `checksum` e `is_active` em `content_embeddings` de forma compatível Expand-and-Contract.
+  - **Serviço Python (`services/ai/app/tutor.py`, `schemas.py`, `factory.py`):**
+    - `POST /internal/v1/tutor/hints` e `POST /internal/v1/embeddings` protegidos por `x-orbyze-internal-secret`, tratando os até 3 trechos recuperados estritamente como dados (`<context_data>`), exigindo citações verificáveis (`validate_grounded_citations`) e retornando `503 EMBEDDINGS_DISABLED` quando desativado.
+  - **Backend NestJS (`apps/api/src/modules/learning/`):**
+    - `chunkLessonMarkdown` divide aulas por títulos e parágrafos preservando âncoras e frases (<= 350 tokens, sobreposição <= 40).
+    - `IndexLessonChunks` pula trechos com `checksum` idêntico, indexa novos modelos em paralelo ativando somente após cobertura completa e descarta resultados se a revisão pública mudar.
+    - `RequestTutorHint` nunca envia gabaritos, tentativas, comentários ou dados de conta ao serviço de IA; valida perguntas <= 500 caracteres sem gravar perguntas em logs; reserva orçamento atomicamente antes da chamada (`TutorBudgetGuard`); revalida citações e status `PUBLISHED` no servidor após resposta; e faz fallback imediato para modo local em falha, timeout ou arquivamento.
+  - **Frontend (`apps/web/src/components/labs/ExercisePlayer.tsx`) e contratos (`packages/contracts/`):**
+    - Botão **"Pedir uma pista"** ao lado de **"Conferir resposta"**, exibindo no nível 1 o trecho relevante com âncora/link para a aula e no nível 2 a pergunta guiada sobre a evidência (em `T1`: `"Quem aparece na frase que menciona sexta-feira?"`), sem revelar a resposta.
+
+- **As 12 perguntas de avaliação (T1 — 2 por exercício: 1 respondível + 1 ausente)**
+  - **E1 (respondível):** `"A biblioteca abre a que horas?"` → trecho esperado `AVISO DA BIBLIOTECA: "A biblioteca abre às 8h."` | modo `local` | evidência localizada.
+  - **E1 (ausente):** `"Qual o telefone da cantina espacial?"` → `insufficient_evidence` | modo `local` | `sources: []`.
+  - **E2 (respondível):** `"O aviso de julho menciona plantão?"` → trecho esperado `"Em julho há plantão."` | modo `local` | evidência localizada.
+  - **E2 (ausente):** `"Qual o preço do estacionamento subterrâneo?"` → `insufficient_evidence` | modo `local` | `sources: []`.
+  - **T1 (respondível):** `"Quem revisa o orçamento na sexta?"` → trecho esperado `"Na sexta, Caio revisa o orçamento."` | modo `local` | evidência localizada (nível 2: `"Quem aparece na frase que menciona sexta-feira?"`).
+  - **T1 (ausente):** `"Qual o salário combinado no contrato?"` → `insufficient_evidence` | modo `local` | `sources: []`.
+  - **T2 (respondível):** `"Até quando enviar a minuta?"` → trecho esperado `"Enviar a minuta até terça."` | modo `local` | evidência localizada.
+  - **T2 (ausente):** `"Qual o código postal da filial europeia?"` → `insufficient_evidence` | modo `local` | `sources: []`.
+  - **D1 (respondível):** `"Onde fica o histórico?"` → trecho esperado `"O histórico fica em Conta."` | modo `local` | evidência localizada.
+  - **D1 (ausente):** `"Qual a temperatura máxima do servidor?"` → `insufficient_evidence` | modo `local` | `sources: []`.
+  - **D2 (respondível):** `"Os relatórios saem em CSV?"` → trecho esperado `"Relatórios saem em CSV."` | modo `local` | evidência localizada.
+  - **D2 (ausente):** `"Qual a senha padrão do administrador?"` → `insufficient_evidence` | modo `local` | `sources: []`.
+
+- **Validação automatizada de referências vs avaliação humana**
+  - **Validação automatizada de referências:** aprovada via `validate_grounded_citations` (Python), `validateTutorCitations` + rechecagem `isRevisionStillPublished` (NestJS) nos testes `test_tutor.py`, `tutor.spec.ts` e `tutor.db-spec.ts`.
+  - **Avaliação humana da qualidade das pistas:** pendente de revisão editorial humana pós-piloto (as pistas locais atuais usam textos autorais do manifesto de demonstração).
+  - **O que foi simulado e como validar integração real:** o adaptador de provedor externo foi simulado (`FakeProvider*` em Pytest e `StubTutorAiClient` em Jest) sem chaves pagas; quando autorizado, definir `AI_PROVIDER_ENABLED=true`, `AI_PROVIDER_API_KEY=<chave>` e `TUTOR_DAILY_BUDGET_CENTS>0` no ambiente seguro de homologação e repetir `POST /api/v1/tutor/hints` + `GET /api/v1/tutor/telemetry`.
+
+- **Comandos realmente executados e evidências**
+  - `pnpm.cmd check:python`: Ruff check OK, Ruff format OK, Mypy strict (10 arquivos) OK, **Pytest 12/12 aprovados** (incluindo `tests/test_tutor.py` cobrindo resposta fundamentada, citação inexistente, trecho inventado, falha externa, documento retirado e embeddings desativado/ativado).
+  - `pnpm.cmd --filter @orbyze/api run test -- test/tutor.spec.ts`: **4/4 aprovados** (12 perguntas T1, T2 citação/trecho/arquivamento, T3 concorrência com saldo 1 e timeout, chunking <= 350 tokens e deduplicação por checksum).
+  - `test/tutor.db-spec.ts` contra PostgreSQL + `pgvector` reais: **2/2 aprovados** (`POST /api/v1/tutor/hints` nos 6 exercícios sem chaves + telemetria agregada `totalRequests=7, localCount=7, groundedCount=0` + arquivamento; e `IndexLessonChunks` com troca paralela de modelo `local-chunk-v1 -> local-chunk-v2`).
+  - `pnpm.cmd check:boundaries`, `pnpm.cmd contracts:check`, `pnpm.cmd --filter @orbyze/api run build`, `pnpm.cmd --filter @orbyze/web run build`: todos aprovados com código `0`.
+
+- **Bloqueios ou verificações pendentes**
+  - Provedor externo real de IA não acionado por ausência de chave paga autorizada (comportamento esperado no piloto gratuito); avaliação humana qualitativa das pistas fica para revisão editorial.
+
+- **Próxima ação**
+  - Prosseguir com a integração final das etapas paralelas (12–16, 18–20).
+
 ---
 
 ### Modelo para próximas etapas
@@ -377,3 +672,195 @@ Copie o bloco abaixo para registrar cada execução:
 - Bloqueios ou verificações pendentes
 - Próxima ação
 ```
+
+### Etapa 16 — 2026-12-27 (implementação parcial)
+
+- A Orbyze reúne conteúdo sobre IA em português; o Radar exige fontes e revisão humana. O MVP prioriza conteúdo público e retorno dos leitores, sem modelo de cobrança definido no contexto examinado.
+- Implementado módulo isolado de interpretação RSS/Atom em `services/ai/app/feeds.py`: feedparser, limite de 2 MB e 100 itens, rejeição de XML inválido/DTD, identificação nativa com fallback para URL, normalização de URL e datas, e apenas metadados. Adicionadas fixtures locais de RSS e Atom e testes.
+- O worker deixa tarefas `radar.collect` falharem explicitamente enquanto o processamento não estiver integrado, em vez de confirmá-las sem coletar; não existe ainda comando de reprocessamento.
+- Validação executada em `services/ai`: `uv run ruff check app tests` e `uv run mypy` aprovados; `uv run pytest -q`: 8 testes aprovados, um aviso de depreciação externo. Na raiz, `pnpm.cmd --filter @orbyze/worker run typecheck`: aprovado.
+- Pendências impeditivas: cadastro e aprovação de fontes, agendamento e histórico, cliente worker e autenticação entre serviços, endpoint interno e transporte HTTP seguro contra SSRF/redirecionamentos, persistência idempotente e cursores, ações editoriais e interface `/admin/pautas`, repetição de falhas e testes T1–T3 integrados. Nenhuma coleta está operacional e não houve publicação automática. A normalização isolada não constitui uma política de segurança de rede.
+
+### Etapa 19 — 2026-12-27 (validação parcial; bloqueada)
+
+- Revisão de produto, estado da árvore, CI e manifesto; resultados e matriz em `docs/validacao.md`. Base `5680aa2fc986d1b14ae97ede952754b02e98add6` com alterações concorrentes não commitadas; não representa versão reproduzível.
+- `uv run pytest -q`: 8 passaram. `pnpm.cmd lint`, `pnpm.cmd typecheck`, `pnpm.cmd test` e `pnpm.cmd build`: falharam; detalhes e reproduções no relatório. Playwright apenas listado, não executado.
+- Docker indisponível e portas locais de PostgreSQL e Redis sem resposta; testes de infraestrutura e jornadas reais ficaram pendentes. Não houve teste de carga ou verificação independente de fontes.
+- Conteúdo de demonstração publicado localmente possui revisão humana pendente; seed bloqueado em produção, mas gate geral de publicação não demonstrado. Não liberar para homologação ou publicação externa até concluir as pendências do relatório.
+
+### Etapa 18 — 2026-12-27 (implementação parcial)
+
+- Definições e dicionário iniciais em `docs/metricas.md`, incluindo identidade canônica, janela pública, metas, coortes e limitação de visitantes em dispositivos diferentes.
+- Implementado cálculo puro em `apps/api/src/modules/metrics/domain/pilot-calculations.ts`, ainda não ligado ao banco, a controladores ou às interfaces. Resolve importações, reconstrói conclusões a partir da primeira tentativa, suprime grupos menores que dez e calcula as três taxas.
+- `pnpm.cmd --filter @orbyze/api exec jest --config jest.config.cjs --runInBand test/pilot-calculations.spec.ts`: 5 testes aprovados, incluindo 60/100, 28/40, 12/48, grupos 9 e 10, importação, janela de 30 dias, limites de retorno e denominador zero.
+- `pnpm.cmd --filter @orbyze/api run typecheck`: falhou em alterações simultâneas de `community` (referências a `CommentRepository`/`CommunityRepository`) e `editorial/application/search-published-content.use-case.ts` (`ApiError` ausente). Não foram alterados por esta etapa.
+- Pendências impeditivas: integração com dados e eventos persistidos, exclusão identificável de testes/editorial/robôs, início explicitamente registrado sem o início implícito atual, preservação do contexto histórico de guia/posição, semanas locais e fuso configurável, API pública protegendo a supressão, API privada autenticada, interfaces e navegação, contratos, consultas reproduzíveis, testes integrados e capturas. Não há painéis nem métricas publicáveis nesta entrega parcial.
+
+---
+
+### Etapa 13 — 2026-12-27
+
+- **Objetivo**
+  - Entregar o catálogo **Orbyze Tools** (`/tools`, `/tools/[slug]`, `/tools/comparar`) com filtros combináveis por tarefa, idioma de entrada e plano gratuito, comparador lado a lado de 2 a 4 ferramentas em ordem preservada pela URL e calculadora mensal de consumo de API com aritmética decimal exata e suporte a vírgula decimal em português.
+
+- **Alterações e decisões**
+  - **Domínio e calculadora exata (`apps/api/src/modules/catalog/domain/`):**
+    - `tool.entity.ts`: define valores tri-estado distintos (`yes`, `no`, `unknown` → `Sim`, `Não`, `Não informado`), separando `interfacePortuguese` de `inputPortuguese`, e a lista fixa de 12 critérios de comparação (`TOOL_COMPARISON_CRITERIA`).
+    - `cost-estimator.ts`: cálculo em `BigInt` (escala `10^12`) com arredondamento metade para cima (`half-up`) a partir da soma exata, limites configuráveis (`MAX_CALLS = 10.000.000`, `MAX_TOKENS_PER_CALL = 1.000.000`, `MAX_PRICE_DECIMALS = 6`), rejeição de campos ausentes/negativos/não finitos/ambíguos e sinalização explícita (`roundedItemsDiffer` e `roundingNote`) quando a soma exibida difere da soma exata por centavos.
+  - **Casos de uso, leitor Prisma e API (`apps/api/src/modules/catalog/`):**
+    - `catalog.use-cases.ts`, `prisma-tool-catalog.reader.ts`, `in-memory-tool-catalog.reader.ts`, `tools.controller.ts`, `tools.dto.ts` e `catalog.module.ts`:
+      - `GET /api/v1/tools` (`task`, `inputLanguage`, `interfaceLanguage`, `free`, `hasApi`, `q`): `free=true` exclui explicitamente `no` e `unknown`.
+      - `GET /api/v1/tools/compare?slugs=...`: aceita estritamente 2 a 4 slugs únicos na ordem da URL; rejeita duplicatas, `< 2` ou `> 4` opções com `400 INVALID_QUERY`; itens inexistentes ou arquivados são retornados em `unavailableSlugs` sem completar automaticamente com outra ferramenta.
+      - `POST /api/v1/tools/estimate`: retorna `input`, `output`, `total`, `currency`, valores exatos e `roundingNote` (nunca persiste simulação como cobrança).
+      - `GET /api/v1/tools/:slug`: ficha editorial completa com origem, última verificação e limites.
+  - **Contratos e Frontend (`packages/contracts`, `apps/web`):**
+    - Rota `/tools` habilitada em `apps/web/src/lib/navigation.ts`.
+    - Criados `/tools` ([page.tsx](file:///C:/Users/rodri/Documents/Codex/2026-12-27/new-chat/Orbyze/apps/web/src/app/tools/page.tsx)), `/tools/[slug]` ([page.tsx](file:///C:/Users/rodri/Documents/Codex/2026-12-27/new-chat/Orbyze/apps/web/src/app/tools/%5Bslug%5D/page.tsx)), `/tools/comparar` ([page.tsx](file:///C:/Users/rodri/Documents/Codex/2026-12-27/new-chat/Orbyze/apps/web/src/app/tools/comparar/page.tsx)), `ToolsCatalogClient`, `ToolsCompareClient`, `ToolApiCalculator` e `tools-helpers.ts`.
+    - **URL local reproduzível com duas ferramentas:** `/tools/comparar?slugs=organizador-atas-demo,api-texto-compacta-demo`.
+
+- **Comandos realmente executados e evidências**
+  - `pnpm.cmd --filter @orbyze/api exec node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config jest.config.cjs test/tools-catalog.spec.ts`: **3/3 aprovados** (**T1** filtros com exclusão de `unknown`; **T2** ordem de 4 colunas, `400` em duplicata/5 opções/1 opção, e `unavailableSlugs`; **T3** `1` chamada × `1000/1000` tokens a `R$ 4/M` → `0.00 + 0.00 = 0.01` + `10.000` chamadas × `800/200` a `R$ 2`/`R$ 8` → `R$ 16 + R$ 16 = R$ 32`, zero, vírgula decimal e rejeição de entradas inválidas).
+  - `test/tools-catalog.db-spec.ts` contra PostgreSQL real (`orbyze_test_tools13` com as 9 migrações aplicadas e limpo ao final): **1/1 aprovado** (listagem das 4 fichas do `seed`, comparação na ordem da URL e estimativa via `@orbyze/contracts`).
+  - `pnpm.cmd --filter @orbyze/web run lint`, `typecheck`, `test` (**5/5 arquivos, 20/20 testes** incluindo `test/tools-helpers.test.ts`) e `build` (compilação Next.js 16.5.3 com `/tools`, `/tools/[slug]` e `/tools/comparar`): **todos aprovados**.
+  - Nota sobre o ambiente paralelo: `pnpm.cmd check` global falhou em `check-contracts-drift.mjs` exclusivamente por um arquivo de outra etapa em paralelo (`apps/api/src/modules/editorial/presentation/search.dto.ts` importando `class-transformer` ausente no `package.json`), sem relação com o módulo `catalog` ou as rotas `/tools`.
+
+### Etapa 20 — 2026-12-27 (preparação parcial; lançamento adiado)
+
+- Produto: piloto gratuito em português, leitura pública e jornadas entre Radar, Atlas, Academy e Labs; identidade orbital monocromática preservada. Trabalhos de outras etapas ainda ocorrem no mesmo diretório; não há relatório concluído da etapa 19 localizado nesta sessão.
+- Preparados `infra/compose.prod.yaml`, Dockerfiles candidatos, configuração Nginx, modelo de variáveis sem segredos, scripts em `scripts/operacao/`, workflow de compilação sem publicação e `docs/operacao.md` com procedimentos, critérios, riscos e plano de quatro semanas.
+- Evidências: `docker compose -f infra/compose.prod.yaml config --quiet` passou com ambiente fictício temporário; `bash -n scripts/operacao/*.sh` passou; `git diff --check` passou para arquivos rastreados (avisos de fim de linha). Os novos arquivos não são abrangidos por esse último comando. `docker version` e `docker info` falharam porque o daemon Docker Desktop não está disponível; tentativa de iniciar o aplicativo não restabeleceu acesso durante a verificação.
+- Não foram construídas imagens nem realizados backup, restauração, migração, testes funcionais, T1–T3, homologação, publicação, HTTPS ou testes SMTP. Sem commit candidato, digest, cópia recuperável ou versão anterior validada. A rede interna bloqueia saída SMTP/coleta; o adaptador SMTP não suporta credenciais. A entrega automatizada, os controles de tráfego, gate de conteúdo, cadastro e desligamento completo do tutor seguem pendentes. Ver detalhes e decisão de adiar em `docs/operacao.md`.
+- Próximos passos: concluir e integrar etapas anteriores, habilitar Docker, corrigir saída controlada e autenticação SMTP, implementar gates e executar o ensaio isolado completo antes de qualquer autorização de implantação externa.
+
+### Etapa 15 — 2026-12-27
+
+- **Objetivo**
+  - Implementar a página inicial orientada por tarefas (`/`), a busca unificada pública (`GET /api/v1/search` e `/buscar`), a projeção PostgreSQL com índice GIN e normalização de acentos/sinônimos, os comandos CLI `search:rebuild` e `search:verify`, e o `sitemap.ts` público.
+
+- **Alterações e decisões**
+  - **Banco e Projeção (`apps/api/prisma/`):**
+    - Migração aditiva `202612270015_unified_search_projection_and_gin`: adicionou `normalized_title`, `aliases_text`, `url`, `search_vector` (`tsvector`), índice GIN `search_projections_search_vector_gin_idx` e índice B-Tree `search_projections_status_kind_normalized_title_idx` em `search_projections`, com backfill das linhas existentes.
+    - `search-projection-writer.ts` e `editorial-event-consumer.service.ts`: atualizam `search_projections` e `search_vector` (pesos `A` para título/aliases e `B` para resumo/corpo) respeitando a guarda de `revisionNumber`.
+  - **API e CLI (`apps/api/src/modules/editorial/`):**
+    - `search-normalization.ts`, `unified-search.port.ts`, `search-published-content.use-case.ts`, `prisma-unified-search.reader.ts`, `in-memory-unified-search.reader.ts`, `search.controller.ts`, `search.dto.ts`:
+      - `GET /api/v1/search` busca `Article`, `Concept`, `Guide` e `Tool` publicados (`c.status = 'PUBLISHED'` e `sp.status = 'PUBLISHED'`), normaliza acentos (`reunião` == `reuniao`), aplica sinônimos editoriais (`RAG`), limita `q` a 100 caracteres, retorna `{ items: [], nextCursor: null }` para consulta vazia e pagina por cursor preservando ordenação (`exact_rank`, `text_rank`, `published_at`, `content_id`) e filtros ativos.
+    - `editorial-cli.ts` + `scripts/search-index.mjs` + scripts raiz `pnpm search:rebuild` e `pnpm search:verify`.
+  - **Contratos e Frontend (`packages/contracts`, `apps/web`):**
+    - OpenAPI e `@orbyze/contracts` atualizados (`UnifiedSearchItem`, `UnifiedSearchResponse`, `UnifiedSearchQuery`, `searchPublishedContent`) e `fetchUnifiedSearch` adicionado em `api-client.ts`.
+    - `apps/web/src/app/buscar/page.tsx` + `UnifiedSearchView.tsx` + `SearchTrigger.tsx`: sincronia de `q`, `type` e `cursor` na URL (preservando `q` ao trocar tipo e suportando Voltar/Avançar), sugestões com debounce de 250 ms, cancelamento via `AbortController` + sequência monotônica (**T2**), navegação por teclado e estado vazio com limpar filtros / link para `/atlas`.
+    - `apps/web/src/app/page.tsx` + `HomeResumeBanner.tsx`: layout público cacheável (`revalidate = 60`, sem sessão no HTML compartilhado), cartão de destaque (`3 MIN`, _"A IA inventou um prazo. Você perceberia?"_, botão _"Testar agora"_ para `/labs/trabalho-prazo-inventado-ata` com fallbacks), 3 leituras do Radar ao lado em desktop (`1280px`), 3 caminhos por objetivo logo abaixo e ordem `desafio -> caminhos -> leituras` em mobile (`360px`); retomada pessoal carregada no cliente via `/api/v1/me/progress` em espaço reservado (`min-h-[88px]`).
+    - `apps/web/src/app/sitemap.ts` e canonicals em `/` e `/buscar`.
+
+- **Comandos realmente executados e evidências**
+  - `pnpm.cmd --filter @orbyze/api test -- test/unified-search.spec.ts`: **5/5 aprovados** (normalização de acentos, consulta vazia, título exato > resumo, limite de 100 chars, cursor com filtros via Supertest).
+  - `node scripts/test-db-ephemeral.mjs -- test/unified-search.db-spec.ts` (PostgreSQL real com todas as 9 migrações): **2/2 aprovados** — **T1** (título exato > resumo, `reunião`/`reuniao`, rascunho oculto, arquivamento imediato mesmo com indexador pausado) e **T3** (10.000 linhas sintéticas + `VACUUM ANALYZE`, `EXPLAIN ANALYZE` usando `search_projections_search_vector_gin_idx`, `rows=5`, `executionTimeMs=0.064`).
+  - `pnpm.cmd search:rebuild` e `pnpm.cmd search:verify`: `16/16` conteúdos publicados indexados com `search_vector` consistente (`"ok": true`).
+  - `pnpm.cmd test:e2e:search-home` (Playwright em PostgreSQL efêmero + API + Next.js): **3/3 aprovados** (desktop `1280px` + jornada até `/labs/trabalho-prazo-inventado-ata` + isolamento de retomada entre dois contextos; mobile `360px` ordem `desafio -> caminhos -> leituras`; **T2** resposta atrasada de `"ata"` não sobrescrevendo `"atlas"` e Back/Forward).
+  - Capturas salvas em `docs/capturas/etapa-15/home-desktop.png`, `home-mobile.png` e `buscar-desktop.png`.
+
+### Etapa 14 — 2026-12-27
+
+- **Objetivo**
+  - Entregar o **Orbyze Hub e moderação** (`/hub`, `/radar/[slug]#hub-discussao` e `/admin/moderacao`) com leitura pública das conversas ancoradas nos artigos do Radar, respostas de 1 nível (prévia de 3 + paginação própria), participação restrita a contas com e-mail confirmado exibindo apenas apelido público, denúncias com motivo enumerado, fila privada com justificativa e bloqueio otimista, ocultação preservando respostas válidas e auditoria sem replicação de texto nem vazamento do denunciante.
+
+- **Alterações e decisões**
+  - **Banco de dados e migração (`apps/api/prisma/schema.prisma`, `202612270014_hub_comments_reports_and_moderation/migration.sql`):**
+    - Evoluídos `Comment` (`version`, `idempotencyKey`, `requestHash`, `editedAt`, constraint `comments_parent_diff_chk` e índices `(content_id, parent_id, created_at, id)`), `Report` (`ReportReason` enum `SPAM|OFFENSIVE|OFF_TOPIC|MISINFORMATION|OTHER`, `commentVersion`, `details`) e criada tabela imutável `moderation_actions` (`ModerationActionType` `KEEP|HIDE|RESTORE`) sem replicar o corpo do comentário nem expor denunciante.
+    - Substituído o índice global `reports_comment_id_reporter_user_id_key` pelo índice parcial `reports_open_comment_reporter_key ON "reports"("comment_id", "reporter_user_id") WHERE "status" = 'OPEN'`, impedindo denúncias abertas duplicadas da mesma pessoa enquanto permite nova denúncia independente após decisão ou nova versão.
+  - **Autorização e infraestrutura de erro (`apps/api/src/modules/identity/domain/authorization-policy.ts`, `src/common/api-error*.ts`, `src/create-app.ts`):**
+    - Adicionadas operações explícitas `comment:edit_own`, `report:create`, `report:resolve` e `moderation:read_audit` na matriz de autorização (negação por padrão).
+    - Adicionado `retryAfterSeconds` + cabeçalhos `Retry-After` / `x-retry-after` em respostas HTTP `429`.
+  - **Módulo `community` (`apps/api/src/modules/community/`):**
+    - `domain/discussion.entity.ts` + `application/community-cursor.ts`: texto simples de 2 a 1.500 caracteres, limite de 5 publicações por minuto por conta, corte de prévia em 3 respostas e sanitização pública (`body: null`, `author: null` quando `status !== 'VISIBLE'`).
+    - `create-comment.use-case.ts`, `edit-comment.use-case.ts`, `report-comment.use-case.ts`, `list-hub-discussions.use-case.ts`, `list-article-comments.use-case.ts`, `list-comment-replies.use-case.ts`, `moderation.use-cases.ts`: validação de artigo publicado, pai raiz do mesmo artigo antes da idempotência/limite de frequência (evitando que 422 de 2º nível seja mascarado por 429), retentativa idempotente com `Idempotency-Key` e bloqueio de edição por terceiros (`403`).
+    - `infrastructure/comment-rate-limiter.service.ts`: janela deslizante via Redis (`ZREMRANGEBYSCORE`/`ZCARD`/`ZADD`) com fallback seguro em memória.
+    - `infrastructure/prisma-comment.repository.ts` + `in-memory-comment.repository.ts`: transações `Serializable` para `resolveReport`/`moderateComment`, encerramento atômico de denúncias abertas da mesma versão e mapeamento explícito de conflitos `P2034` do PostgreSQL para `409 COMMENT_VERSION_CONFLICT`.
+    - `presentation/` (`hub.controller.ts`, `comments.controller.ts`, `admin-reports.controller.ts`, `community.dto.ts`): rotas `/api/v1/hub/discussions`, `/api/v1/articles/:id/comments`, `/api/v1/comments/:id`, `/api/v1/comments/:id/replies`, `/api/v1/comments/:id/reports`, `/api/v1/admin/reports`, `/api/v1/admin/reports/:id/resolve`, `/api/v1/admin/comments/:id/moderate` e `/api/v1/admin/moderation-actions` (mantendo compatibilidade retroativa do contrato `GET /api/v1/admin/reports`).
+  - **Contratos e Frontend (`packages/contracts`, `apps/web`):**
+    - OpenAPI regenerado (`pnpm.cmd contracts:check` OK) com métodos tipados em `packages/contracts/src/public.ts` e `index.ts`.
+    - `Hub` habilitado em `apps/web/src/lib/navigation.ts`; criados `/hub` ([page.tsx](file:///C:/Users/rodri/Documents/Codex/2026-12-27/new-chat/Orbyze/apps/web/src/app/hub/page.tsx)), `HubDiscussionsList`, `RadarCommentsSection` integrado ao `#hub-discussao` em `/radar/[slug]`, e fila privada em `/admin/moderacao` ([page.tsx](file:///C:/Users/rodri/Documents/Codex/2026-12-27/new-chat/Orbyze/apps/web/src/app/admin/moderacao/page.tsx)) com `ModeratorAccessGate` e `AdminModerationDashboard`.
+    - Atualizado `apps/web/e2e/radar-test-api.mjs` para responder `/api/v1/articles/:id/comments` sem interferir nos testes do Radar.
+
+- **Comandos realmente executados e evidências**
+  - `node scripts/check-boundaries.mjs`: `OK — 442 arquivo(s) verificado(s), nenhuma importação proibida.`
+  - `pnpm.cmd contracts:check` e `pnpm.cmd --filter @orbyze/contracts test`: sincronizado; **6/6** aprovados.
+  - `pnpm.cmd --filter @orbyze/api exec eslint ...` (módulos `community`, `identity`, `common` e specs da etapa): sem erros.
+  - `pnpm.cmd --filter @orbyze/api exec node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config jest.config.cjs --runInBand test/hub-moderation.spec.ts test/hub-moderation.e2e-spec.ts test/authorization-policy.spec.ts test/articles.e2e-spec.ts test/list-published-articles.spec.ts`: **5 suítes, 24/24 testes aprovados** (incluindo visitante, 2 membros, 1 moderador, **T1**, **T2**, **T3** 409 e 429 + `Retry-After`, idempotência e consulta de auditoria).
+  - `test/hub-moderation.db-spec.ts` contra PostgreSQL real (`orbyze_test_hub_db` com todas as 9 migrações aplicadas e contêineres limpos ao final): **1/1 aprovado** (T1 raiz + 4 respostas, T2 ocultação retirando corpo/autor e preservando 4 respostas e contagem `4`, corrida `Promise.all` `hide` vs `keep` retornando `[200, 409]` com `Serializable` + tratamento `P2034`, re-denúncia permitida após resolução via índice parcial `OPEN`, auditoria sem corpo/denunciante e exclusão de artigo arquivado).
+  - `pnpm.cmd --filter @orbyze/web` `eslint` (arquivos da etapa), `typecheck` (`0`), Vitest (**6 arquivos / 24/24 aprovados**, incluindo `test/hub-moderation.test.tsx`), `next build` (`0` — com `/hub`, `/radar/[slug]` e `/admin/moderacao`) e `test:e2e:radar` (**2/2 aprovados**).
+  - `pnpm.cmd test:e2e:hub` (`scripts/e2e-hub-playwright.mjs` com PostgreSQL + Redis + API compilada + Next.js produção + Chromium): **aprovado (`exitCode: 0`)** com fluxo visitante → login preservando retorno → Membro 1 (raiz) → Membro 2 (4 respostas + **T1** prévia 3 + "Ver todas (4)" + denúncia + **T3** 6ª postagem `429`) → Moderadora em `/admin/moderacao` (**captura salva em [fila-moderacao.png](capturas/etapa-14/fila-moderacao.png)**) → ocultação → visitante confirmando **T2** no link direto, artigo e `/hub`.
+
+- **Observações do ambiente paralelo e pendências**
+  - Na checagem ampla de outros módulos paralelos observada durante a verificação: `pnpm.cmd --filter @orbyze/api typecheck` reportou erro pontual em arquivo de outra etapa em andamento (`test/meu-espaco.db-spec.ts(93,7)` usando `healthProbes` em vez de `probes`), e `ui-navigation.spec.ts` aprovou os testes 1–3 tendo timeout de `networkidle` no teste 4 ao navegar para `/` sem a API de apoio ativa. Todos os arquivos da Etapa 14 estão livres de erros de lint, tipos ou regressão funcional.
+
+- **Próxima ação**
+  - Concluir as etapas paralelas restantes (12, 16, 18) e prosseguir para a validação integrada na Etapa 19 (`prompts/19_validacao_completa_do_piloto.md`).
+
+
+### Etapa 12 — 2026-12-27
+
+- **Objetivo**
+  - Implementar a página `/meu-espaco`, fluxo de prévia e importação transacional de progresso de visitante (com opção `"Agora não"` e `"Importar progresso"`), favoritos idempotentes, política explícita de retenção de visitante (`VISITOR_RETENTION_DAYS=30`), limpeza de visitantes expirados descartáveis preservando históricos já importados, integração de retomada no cabeçalho e página inicial, e isolamento completo no logout.
+
+- **Arquivos alterados / criados**
+  - **Banco & Configuração (`apps/api/prisma/`, `apps/api/src/config/env.ts`, `.env.example`):**
+    - Migração `202612270012_meu_espaco_imports_and_retention/migration.sql` adicionando `actors.last_active_at`, `actors.expires_at`, `visitor_imports.preview_token_hash`, `visitor_imports.source_snapshot_version`, `visitor_imports.receipt_json`, `attempts.original_actor_id` e `learning_events.original_actor_id` (`ON DELETE RESTRICT`).
+    - Adicionada variável `VISITOR_RETENTION_DAYS` (padrão `30`, intervalo `1..365`).
+  - **Módulo `learning` (`apps/api/src/modules/learning/`):**
+    - `domain/meu-espaco.entity.ts`: assinatura/verificação HMAC de `previewToken` (TTL 10 min, vinculado a `targetUserId`, `sourceActorId`, `dataVersion`, `exp`), `hashPreviewToken` e reconciliação cronológica `(createdAt ASC, id ASC)`.
+    - `application/meu-espaco.port.ts` & `application/meu-espaco.use-cases.ts`: `GetImportPreview`, `ExecuteVisitorImport`, `SetGuideFavorite`, `GetMeuEspacoDashboard`, `CleanupExpiredVisitors`.
+    - `infrastructure/visitor-cookie.service.ts`: atualização de `lastActiveAt`/`expiresAt`, `resolveVisitorActorFromCookieOnly` e `rotateVisitorCookie` após importação.
+    - `infrastructure/prisma-meu-espaco.repository.ts` & `in-memory-meu-espaco.repository.ts`: transação com `SELECT ... FOR UPDATE`, verificação de `dataVersion` (`409` se obsoleta), bloqueio de reimportação em outra conta (`409`), reatribuição de tentativas preservando `createdAt`, recálculo de `attemptOrder`, `ExerciseCompletion` e `UserProgress` (inclusive guias arquivados), deduplicação de `LearningEvent`, replay idempotente via `receiptJson` + `previewTokenHash`, favoritos idempotentes e `cleanupExpiredVisitors`.
+    - `presentation/meu-espaco.dto.ts`, `meu-espaco.controller.ts` (`GET /api/v1/me/space`, `GET /api/v1/me/import-preview`, `POST /api/v1/me/imports`, `PUT/DELETE /api/v1/me/favorites/guides/:slug`, com `Cache-Control: no-store`) e extensão retrocompatível de `GET /api/v1/me/progress` (`totals` e `nextActivity`).
+  - **Contratos & Frontend (`packages/contracts/`, `apps/web/`):**
+    - `packages/contracts/src/public.ts`, `index.ts`, `openapi.json`, `api-schema.ts`: contratos e métodos tipados do Meu Espaço.
+    - `apps/web/src/lib/navigation.ts`: `meu-espaco` habilitado (`publicEnabled: true`).
+    - `apps/web/src/app/meu-espaco/page.tsx` (`force-dynamic`), `src/lib/server-meu-espaco.ts`, `src/components/meu-espaco/MeuEspacoClient.tsx` (blocos na ordem **Continuar**, **Favoritos**, **Concluídos**, aviso de guia arquivado e cartão de prévia/decisão de importação) e `FavoriteGuideButton.tsx` (também integrado em `/academy/[slug]/page.tsx`).
+    - `apps/web/src/components/orbyze/AppShell.tsx` (link `"Meu espaço"` no cabeçalho), `apps/web/src/components/account-panel.tsx` (limpeza de cache TanStack Query e `sessionStorage` no logout) e `apps/web/src/lib/proxy-to-api.ts` (suporte a respostas `204 No Content` sem corpo).
+  - **Testes:**
+    - `apps/api/test/meu-espaco.spec.ts` (unitários).
+    - `apps/api/test/meu-espaco.db-spec.ts` (PostgreSQL real: T1, T2 rollback + corrida concorrente, favoritos idempotentes, guia arquivado e cleanup de visitantes expirados).
+    - `scripts/e2e-meu-espaco-playwright.mjs` (`pnpm test:e2e:meu-espaco`: fluxo completo em 2 navegadores isolados).
+
+- **Reprodução sintética de falha parcial na importação (T2)**
+  - O método `PrismaMeuEspacoRepository.executeImport` aceita `simulateAfterLinkError: true` (exercitado em `apps/api/test/meu-espaco.db-spec.ts`) que lança erro controlado logo após criar `VisitorImport` dentro da transação, validando rollback integral sem deixar vínculo órfão nem alterar tentativas.
+
+- **Comandos executados e evidências**
+  - `pnpm.cmd run check:boundaries`: `OK — 442 arquivo(s) verificado(s), nenhuma importação proibida.`
+  - `pnpm.cmd --filter @orbyze/api run typecheck` e `pnpm.cmd --filter @orbyze/web run typecheck`: `0` erros (`exitCode: 0`).
+  - `pnpm.cmd contracts:generate` e `pnpm.cmd contracts:check`: contratos OpenAPI sincronizados.
+  - `pnpm.cmd --filter @orbyze/api exec node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config jest.config.cjs test/meu-espaco.spec.ts`: **3/3 aprovados**.
+  - `pnpm.cmd --filter @orbyze/api exec node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config jest.db.config.cjs --runInBand test/meu-espaco.db-spec.ts`: **3/3 aprovados** (T1 4 tentativas históricas / 2 conclusões / 100%, T2 rollback + corrida concorrente, favoritos + guia arquivado + cleanup).
+  - `pnpm.cmd run test:e2e:meu-espaco` (PostgreSQL isolado + API + Next.js + 2 contextos Chromium): **aprovado (`exitCode: 0`)**.
+
+### Etapa 20 — continuação (27/12/2026)
+
+- Lido `docs/validacao.md`: etapa 19 parcial, com integração, CI e jornadas reais pendentes; mantém decisão de adiar.
+- Criado `scripts/operacao/gate-lancamento.mjs`: verifica credenciais e servidor de teste, consulta o banco do projeto para conteúdo de demonstração e conteúdo editorial publicado com revisão identificada, e falha fechado enquanto entrega e recuperação não forem comprovadas. Não substitui revisão humana de fontes. A leitura falha fechado se o banco estiver indisponível.
+- `node --test scripts/operacao/gate-lancamento.test.mjs`: 3 testes passaram, incluindo a verificação unitária das duas pendências do T3; T3 integrado continua não executado. Sem banco, o comando de gate retornou bloqueio como esperado. Após restringir as variáveis entregues aos serviços IA, worker e web, `docker compose -f infra/compose.prod.yaml config --quiet` passou com variáveis fictícias.
+- `docker info` permanece indisponível. `Start-Service com.docker.service` falhou por falta de acesso ao serviço; nenhum dado externo foi alterado. Ensaio completo, SMTP autenticado e implantação continuam bloqueados conforme `docs/operacao.md`.
+
+#### Continuação da etapa 16 — transporte interno (ainda incompleta)
+
+- Adicionados `services/ai/app/feed_transport.py` e rota `POST /internal/v1/feeds/parse`, desativada sem `FEED_SERVICE_TOKEN` de pelo menos 32 caracteres. A rota valida segredo independente, HTTPS, DNS público na resolução usada para conexão, redirecionamentos de mesmo domínio, limite de 10 segundos e 2 MB descomprimidos; suporta ETag/Last-Modified, 304 e classificação de falhas.
+- Adicionados testes locais de origem proibida, autenticação, 304 e timeout simulado. `uv run ruff check app tests --fix`, `uv run mypy`, `uv run pytest -q`: 23 testes passaram; um aviso de depreciação de dependência. Estes testes não demonstram ainda o cenário integrado de retentativa nem persistência.
+- A relação de pendências anterior permanece: não existe ligação do worker à rota, agendamento, autorização/cadastro de fontes, persistência, interface ou reprocessamento. Portanto não há coleta operacional e a etapa não está concluída.
+
+### Etapa 19 — reteste parcial — 2026-12-27
+
+- Docker iniciado e infraestrutura saudável. Corrigido BOM em migração de métricas que impedia aplicar migrações em banco novo. Corrigidos lint sobre saídas Next geradas e concorrência de diretórios Next nos testes de UI e Labs; removida dependência de `networkidle` no cenário responsivo.
+- Passaram: lint, tipos, build, testes unitários (Jest 70; Vitest web 24, contratos 6 e worker 3), 11 suítes de integração em PostgreSQL (30 testes), autenticação com Mailpit, Labs anônimo, busca/home (3 cenários), Hub/moderação e UI (8 cenários Chromium/Firefox). A suíte de banco deve ser repetida depois de consolidar a migração de métricas e as outras frentes.
+- CI ampliado com navegadores, autenticação e Labs, ainda sem execução remota. Detalhes, resultados anteriores e pendências em `docs/validacao.md`. A versão continua sem liberação: edição paralela, revisão humana e matriz/gates completos ainda pendentes.
+- Reteste adicional de Meu Espaço em banco descartável: importação e retomada/favorito no segundo contexto passaram até o login da conta B, que terminou em timeout; isolamento final não foi comprovado. Detalhes em `docs/validacao.md`.
+
+### Etapa 18 — continuação — 2026-12-27
+
+- Implementados `/insights`, `/admin/insights`, endpoints `GET /api/v1/insights` e `GET /api/v1/admin/insights`, navegação e contratos OpenAPI. O painel privado exige administrador com e-mail confirmado. As respostas não usam cache; o público não recebe temas com menos de dez participantes nem totais globais.
+- As métricas são recalculadas por leitura transacional consistente, resolvendo importações e deduplicando por pessoa/exercício. Tentativas persistidas recompõem conclusões; inícios explícitos são gravados em transação e têm guia, revisão e posição no evento. A importação conserva o início mais antigo. As semanas usam segunda-feira local e `METRICS_TIME_ZONE`, padrão `America/Cuiaba`.
+- A migração `202612270018_metrics_exclusions` adiciona classificação explícita de atores de teste, robôs conhecidos ou atividade editorial; editor/admin são excluídos por papel e user agents reconhecíveis são marcados na prática. Há instruções de operação, limitações e consulta SQL reproduzível em `docs/metricas.md` e `docs/consultas-metricas.sql`.
+- `pnpm.cmd --filter @orbyze/api run test --runInBand test/pilot-calculations.spec.ts`: **7/7 testes aprovados**, incluindo fronteiras, identidade importada, fuso e base zero.
+- `node scripts/test-db-ephemeral.mjs insights.db-spec.ts labs-attempts.db-spec.ts meu-espaco.db-spec.ts`: **3 suítes, 11/11 testes aprovados** em PostgreSQL isolado, incluindo 60/100, 28/40, 12/48, 9/10, importação e autorização. Após inclusão da consulta SQL independente, `node scripts/test-db-ephemeral.mjs insights.db-spec.ts`: **5/5 testes aprovados**, comparando o SQL com a API.
+- `pnpm.cmd --filter @orbyze/web exec playwright test -c playwright.insights.config.ts`: **3/3 testes aprovados**, com dados sintéticos por API simulada, incluindo desktop, celular, bloqueio de acesso e base zero. Capturas em `docs/capturas/etapa-18/insights-publico.png` e `insights-privado.png`; os números das capturas não são dados reais do piloto.
+- `pnpm.cmd contracts:generate` e `pnpm.cmd contracts:check`: aprovados. `pnpm.cmd --filter @orbyze/api run lint`, `pnpm.cmd --filter @orbyze/web run lint`, typecheck da API e web, build da API e build da web (`NEXT_DIST_DIR=.next-insights-build`) aprovados.
+- Limitações operacionais: robôs que não se identificam e testes não cadastrados não são detectáveis automaticamente; dados anteriores exigem classificação manual. Eventos antigos sem posição histórica usam o vínculo disponível da revisão e podem não integrar a taxa do segundo caso. Retenção de visitantes pode reduzir o histórico reconstruível. As migrações foram aplicadas somente em bancos efêmeros de teste; o banco de desenvolvimento/produção não foi alterado nesta etapa. Não houve publicação externa.
+- Verificação final adicional: `pnpm.cmd check:boundaries` aprovado (1.210 arquivos examinados); lint e typecheck da API aprovados novamente. Os PDFs de produto, identidade e engenharia foram lidos para conferir contexto e escopo do piloto.

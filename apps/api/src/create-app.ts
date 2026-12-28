@@ -14,7 +14,10 @@ import {
 } from './common/request-context.middleware.js';
 import { loadApiEnv, type ApiEnv } from './config/env.js';
 import type { HealthProbes } from './health/dependencies.service.js';
+import type { CommentRateLimiter } from './modules/community/application/rate-limiter.port.js';
+import type { CommunityRepository } from './modules/community/application/comment-repository.port.js';
 import type { ReportReader } from './modules/community/application/report-reader.port.js';
+import type { ToolCatalogReader } from './modules/catalog/application/tool-catalog-reader.port.js';
 import type { ArticleDraftWriter } from './modules/editorial/application/article-draft-writer.port.js';
 import type { ArticleReader } from './modules/editorial/application/article-reader.port.js';
 import type {
@@ -22,10 +25,20 @@ import type {
   ConceptGraphWriter,
 } from './modules/editorial/application/concept-graph.port.js';
 import type {
+  EditorialAdminRepository,
+  EditorialEventProcessor,
+  WebRevalidationPort,
+} from './modules/editorial/application/editorial-admin.port.js';
+import type {
   AuthSessionResolver,
   IdentityRepository,
   MailSender,
 } from './modules/identity/application/identity-repository.port.js';
+import type { ExerciseRepository } from './modules/learning/application/exercise-repository.port.js';
+import type {
+  GuideReader,
+  LearningProgressReader,
+} from './modules/learning/application/guide-reader.port.js';
 import { BetterAuthService } from './modules/identity/infrastructure/better-auth.service.js';
 
 export interface CreateAppOptions {
@@ -36,7 +49,16 @@ export interface CreateAppOptions {
   articleDraftWriter?: ArticleDraftWriter;
   conceptGraphReader?: ConceptGraphReader;
   conceptGraphWriter?: ConceptGraphWriter;
+  editorialAdminRepository?: EditorialAdminRepository;
+  editorialEventProcessor?: EditorialEventProcessor;
+  webRevalidationPort?: WebRevalidationPort;
+  toolCatalogReader?: ToolCatalogReader;
   reportReader?: ReportReader;
+  communityRepository?: CommunityRepository;
+  commentRateLimiter?: CommentRateLimiter;
+  exerciseRepository?: ExerciseRepository;
+  guideReader?: GuideReader;
+  learningProgressReader?: LearningProgressReader;
   mailSender?: MailSender;
   identityRepository?: IdentityRepository;
   sessionResolver?: AuthSessionResolver;
@@ -67,7 +89,16 @@ export async function createApp(options: CreateAppOptions = {}): Promise<INestAp
       articleDraftWriter: options.articleDraftWriter,
       conceptGraphReader: options.conceptGraphReader,
       conceptGraphWriter: options.conceptGraphWriter,
+      editorialAdminRepository: options.editorialAdminRepository,
+      editorialEventProcessor: options.editorialEventProcessor,
+      webRevalidationPort: options.webRevalidationPort,
+      toolCatalogReader: options.toolCatalogReader,
       reportReader: options.reportReader,
+      communityRepository: options.communityRepository,
+      commentRateLimiter: options.commentRateLimiter,
+      exerciseRepository: options.exerciseRepository,
+      guideReader: options.guideReader,
+      learningProgressReader: options.learningProgressReader,
       mailSender: options.mailSender,
       identityRepository: options.identityRepository,
       sessionResolver: options.sessionResolver,
@@ -90,8 +121,8 @@ export async function createApp(options: CreateAppOptions = {}): Promise<INestAp
         },
         credentials: true,
         methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
-        allowedHeaders: ['Content-Type', 'Authorization', 'X-Request-Id'],
-        exposedHeaders: ['x-request-id'],
+        allowedHeaders: ['Content-Type', 'Authorization', 'X-Request-Id', 'Idempotency-Key'],
+        exposedHeaders: ['x-request-id', 'retry-after', 'x-retry-after'],
       },
     },
   );

@@ -8,9 +8,9 @@ Este manifesto registra os três textos inaugurais do **Orbyze Radar**, separand
 
 | #   | Slug                                     | Tipo editorial                     | Tema              | Destaque? | Conceito vinculado (Atlas) | Guia vinculado (Academy) | Status de revisão editorial                                              |
 | --- | ---------------------------------------- | ---------------------------------- | ----------------- | :-------: | -------------------------- | ------------------------ | ------------------------------------------------------------------------ |
-| 1   | `como-conferir-uma-ata-com-ia`           | `analysis` (Análise)               | `trabalho`        |  **Sim**  | `janela-de-contexto`       | `trabalho`               | Fontes verificadas em 2026-12-27 · **Revisão editorial humana pendente** |
-| 2   | `o-que-muda-com-busca-por-fontes`        | `analysis` (Análise)               | `estudos`         |    Não    | `alucinacao`               | `estudos`                | Fontes verificadas em 2026-12-27 · **Revisão editorial humana pendente** |
-| 3   | `quando-consultar-um-manual-com-rag`     | `editorial_guide` (Guia editorial) | `desenvolvimento` |    Não    | `rag-busca-aumentada`      | `desenvolvimento`        | Fontes verificadas em 2026-12-27 · **Revisão editorial humana pendente** |
+| 1   | `como-conferir-uma-ata-com-ia`           | `analysis` (Análise)               | `trabalho`        |  **Sim**  | `instrucao`                | `trabalho`               | Fontes verificadas em 2026-12-27 · **Revisão editorial humana pendente** |
+| 2   | `o-que-muda-com-busca-por-fontes`        | `analysis` (Análise)               | `estudos`         |    Não    | `contexto`                 | `estudos`                | Fontes verificadas em 2026-12-27 · **Revisão editorial humana pendente** |
+| 3   | `quando-consultar-um-manual-com-rag`     | `editorial_guide` (Guia editorial) | `desenvolvimento` |    Não    | `rag`                      | `desenvolvimento`        | Fontes verificadas em 2026-12-27 · **Revisão editorial humana pendente** |
 | 4   | `rascunho-demo-checklist-modelos-locais` | `news` (Notícia — rascunho)        | `trabalho`        |    Não    | —                          | —                        | **Rascunho de teste (`DRAFT`)** — bloqueado com `404` em rotas públicas  |
 
 ### Links de teste da jornada no ambiente local (`http://127.0.0.1:3000`)
@@ -22,7 +22,7 @@ Este manifesto registra os três textos inaugurais do **Orbyze Radar**, separand
 - Artigo 2 (Análise com data de revisão): `/radar/o-que-muda-com-busca-por-fontes`
 - Artigo 3 (Guia editorial): `/radar/quando-consultar-um-manual-com-rag`
 - Rota de rascunho (deve retornar HTTP `404`): `/radar/rascunho-demo-checklist-modelos-locais`
-- Destinos futuros da jornada (serão ativados nas Etapas 09 e 10): `/atlas` (Etapa 09) e `/academy` (Etapa 10).
+- Destinos da jornada: `/atlas` e `/atlas/[slug]` (Etapa 09) e `/academy` e `/academy/[slug]` (Etapa 10), já conectados diretamente nos blocos relacionados do Radar.
 
 ---
 
@@ -51,4 +51,4 @@ Este manifesto registra os três textos inaugurais do **Orbyze Radar**, separand
 
 1. **Revisão editorial humana final:** nenhum dos três textos passou ainda por aprovação editorial humana da equipe da Orbyze; os textos estão sinalizados com `editorialReviewStatus: "pending_human_review"` e autoria `"Redação Orbyze (revisão humana pendente)"` até validação editorial real.
 2. **Datas de publicação em produção:** as datas `2026-01-10` a `2026-01-12` usadas na carga local permanecem como datas determinísticas de desenvolvimento/testes e devem ser substituídas pela data real de publicação editorial no lançamento.
-3. **Links ativos de Atlas e Academy:** os blocos relacionados exibem título e resumo do conceito/guia quando publicados no banco; os destinos clicáveis `/atlas/[slug]` e `/academy/[slug]` serão ativados nas Etapas 09 e 10.
+3. **Links de Atlas e Academy:** os blocos relacionados exibem título e resumo do conceito/guia quando publicados no banco e já vinculam diretamente para `/atlas/[slug]` e `/academy/[slug]`.

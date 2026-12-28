@@ -1,0 +1,72 @@
+name: ${COMPOSE_PROJECT_NAME:?Defina um projeto Compose exclusivo}
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?obrigatório}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?obrigatório}
+      POSTGRES_DB: ${POSTGRES_DB:?obrigatório}
+    volumes: ['postgres_data:/var/lib/postgresql/data']
+    networks: [internal]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  redis:
+    image: redis:7.4-alpine
+    networks: [internal]
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  ai:
+    image: ${IMAGE_PREFIX:?obrigatório}/ai:${IMAGE_TAG:?use o commit}
+    environment:
+      AI_PROVIDER_ENABLED: 'false'
+      AI_INTERNAL_SECRET: ${AI_INTERNAL_SECRET:?obrigatório}
+    networks: [internal]
+  api:
+    image: ${IMAGE_PREFIX:?obrigatório}/api:${IMAGE_TAG:?use o commit}
+    env_file: ['${RUNTIME_ENV_FILE:?arquivo privado obrigatório}']
+    environment:
+      NODE_ENV: production
+      API_HOST: 0.0.0.0
+      AI_SERVICE_URL: http://ai:8000
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks: [internal]
+  worker:
+    image: ${IMAGE_PREFIX:?obrigatório}/worker:${IMAGE_TAG:?use o commit}
+    environment:
+      NODE_ENV: production
+      AI_SERVICE_URL: http://ai:8000
+      REDIS_URL: redis://redis:6379/0
+      REDIS_KEY_PREFIX: ${REDIS_KEY_PREFIX:?obrigatório}
+    depends_on:
+      redis: { condition: service_healthy }
+    networks: [internal]
+  web:
+    image: ${IMAGE_PREFIX:?obrigatório}/web:${IMAGE_TAG:?use o commit}
+    environment:
+      NODE_ENV: production
+      API_INTERNAL_URL: http://api:3001
+      AUTH_SECRET: ${AUTH_SECRET:?obrigatório}
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:?obrigatório}
+    networks: [internal]
+  proxy:
+    image: nginx:1.27-alpine
+    ports: ['${HTTP_PORT:-80}:80', '${HTTPS_PORT:-443}:443']
+    volumes:
+      - ./nginx/orbyze.conf:/etc/nginx/conf.d/default.conf:ro
+      - ${TLS_CERT_DIR:?diretório TLS obrigatório}:/etc/nginx/tls:ro
+    depends_on: [web, api]
+    networks: [internal, public]
+networks:
+  internal:
+    internal: true
+  public: {}
+volumes:
+  postgres_data: {}

@@ -26,7 +26,7 @@ export class PrismaReportReader implements ReportReader {
     return rows.map((row) => ({
       id: row.id,
       commentId: row.commentId,
-      reason: row.reason,
+      reason: row.reason.toLowerCase(),
       status: row.status,
       createdAt: row.createdAt.toISOString(),
       resolvedAt: row.resolvedAt ? row.resolvedAt.toISOString() : null,

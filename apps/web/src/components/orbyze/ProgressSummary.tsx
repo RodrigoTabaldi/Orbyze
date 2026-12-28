@@ -4,13 +4,14 @@ import { ProgressBar } from '@/components/ui/progress';
 import { cn } from '@/lib/cn';
 
 export interface ProgressSummaryProps {
-  trackLabel: string;
+  trackLabel?: string;
   title: string;
   description?: string;
   completed: number;
   total: number;
   nextPracticeTitle?: string;
   resumeHref: string;
+  resumeLabel?: string;
   className?: string;
 }
 
@@ -27,6 +28,7 @@ export function ProgressSummary({
   total,
   nextPracticeTitle,
   resumeHref,
+  resumeLabel,
   className,
 }: ProgressSummaryProps) {
   const safeTotal = Math.max(0, total);
@@ -34,11 +36,12 @@ export function ProgressSummary({
   const percent = safeTotal > 0 ? Math.round((clampedCompleted / safeTotal) * 100) : 0;
 
   const ctaLabel =
-    clampedCompleted === 0
+    resumeLabel ??
+    (clampedCompleted === 0
       ? 'Começar'
       : clampedCompleted >= safeTotal && safeTotal > 0
         ? 'Revisar'
-        : 'Continuar';
+        : 'Continuar');
 
   const statusText =
     safeTotal === 1
@@ -54,9 +57,11 @@ export function ProgressSummary({
       )}
     >
       <div className="space-y-2">
-        <p className="font-mono-label text-xs font-medium uppercase tracking-widest text-[#595959]">
-          {trackLabel}
-        </p>
+        {trackLabel ? (
+          <p className="font-mono-label text-xs font-medium uppercase tracking-widest text-[#595959]">
+            {trackLabel}
+          </p>
+        ) : null}
         <h3 className="text-2xl font-bold leading-tight text-[#000000] break-words">{title}</h3>
         {description ? (
           <p className="text-sm leading-relaxed text-[#595959] break-words">{description}</p>

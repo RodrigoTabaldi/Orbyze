@@ -68,6 +68,17 @@ const booleanString = (defaultVal: 'true' | 'false' = 'false') =>
 const apiEnvSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    METRICS_TIME_ZONE: z
+      .string()
+      .default('America/Cuiaba')
+      .refine((zone) => {
+        try {
+          new Intl.DateTimeFormat('en', { timeZone: zone });
+          return true;
+        } catch {
+          return false;
+        }
+      }, 'Fuso horário inválido'),
     API_HOST: z.string().min(1).default('127.0.0.1'),
     API_PORT: z.coerce.number().int().min(1).max(65535).default(3001),
     DATABASE_URL: z
@@ -116,6 +127,13 @@ const apiEnvSchema = z
     AUTH_GOOGLE_CLIENT_ID: z.string().optional(),
     AUTH_GOOGLE_CLIENT_SECRET: z.string().optional(),
     AI_PROVIDER_ENABLED: booleanString('false'),
+    AI_INTERNAL_SECRET: z.string().min(8).default('orbyze_dev_internal_ai_secret'),
+    TUTOR_DAILY_BUDGET_CENTS: z.coerce.number().int().min(0).max(1000000).default(0),
+    TUTOR_CALL_COST_CENTS: z.coerce.number().int().min(1).max(10000).default(1),
+    TUTOR_TIMEOUT_MS: z.coerce.number().int().min(500).max(30000).default(8000),
+    TUTOR_RATE_LIMIT_PER_MIN: z.coerce.number().int().min(1).max(1000).default(20),
+    TUTOR_EMBEDDING_MODEL: z.string().min(1).default('local-chunk-v1'),
+    VISITOR_RETENTION_DAYS: z.coerce.number().int().min(1).max(365).default(30),
   })
   .superRefine((data, ctx) => {
     if (data.NODE_ENV === 'production' && (!data.AUTH_SECRET || data.AUTH_SECRET.length < 32)) {
@@ -169,6 +187,7 @@ export function loadApiEnv(
 
   const normalized = {
     NODE_ENV: merged.NODE_ENV?.trim() || undefined,
+    METRICS_TIME_ZONE: merged.METRICS_TIME_ZONE?.trim() || undefined,
     API_HOST: merged.API_HOST?.trim() || undefined,
     API_PORT: merged.API_PORT?.trim() || merged.PORT?.trim() || undefined,
     DATABASE_URL: merged.DATABASE_URL?.trim() || undefined,
@@ -196,6 +215,13 @@ export function loadApiEnv(
     AUTH_GOOGLE_CLIENT_ID: merged.AUTH_GOOGLE_CLIENT_ID?.trim() || undefined,
     AUTH_GOOGLE_CLIENT_SECRET: merged.AUTH_GOOGLE_CLIENT_SECRET?.trim() || undefined,
     AI_PROVIDER_ENABLED: merged.AI_PROVIDER_ENABLED?.trim() || undefined,
+    AI_INTERNAL_SECRET: merged.AI_INTERNAL_SECRET?.trim() || undefined,
+    TUTOR_DAILY_BUDGET_CENTS: merged.TUTOR_DAILY_BUDGET_CENTS?.trim() || undefined,
+    TUTOR_CALL_COST_CENTS: merged.TUTOR_CALL_COST_CENTS?.trim() || undefined,
+    TUTOR_TIMEOUT_MS: merged.TUTOR_TIMEOUT_MS?.trim() || undefined,
+    TUTOR_RATE_LIMIT_PER_MIN: merged.TUTOR_RATE_LIMIT_PER_MIN?.trim() || undefined,
+    TUTOR_EMBEDDING_MODEL: merged.TUTOR_EMBEDDING_MODEL?.trim() || undefined,
+    VISITOR_RETENTION_DAYS: merged.VISITOR_RETENTION_DAYS?.trim() || undefined,
   };
 
   const parsed = apiEnvSchema.safeParse(normalized);

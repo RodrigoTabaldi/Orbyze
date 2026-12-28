@@ -43,6 +43,12 @@ jobs:
           --health-timeout=3s
           --health-retries=12
 
+      mailpit:
+        image: axllent/mailpit:v1.24
+        ports:
+          - 1025:1025
+          - 8025:8025
+
     env:
       NODE_ENV: test
       ORBYZE_LOAD_ENV_FILE: 'false'
@@ -115,6 +121,27 @@ jobs:
 
       - name: Build de produção e validação de imports Python
         run: pnpm build
+
+      - name: Instalar navegadores para testes
+        run: pnpm --filter @orbyze/web exec playwright install --with-deps chromium firefox
+
+      - name: Navegação e acessibilidade no navegador
+        run: pnpm --filter @orbyze/web run test:e2e
+
+      - name: Autenticação, mensagens locais e isolamento
+        run: pnpm test:e2e:auth
+
+      - name: Prática anônima e progresso
+        run: pnpm test:e2e:labs
+
+      - name: Guardar rastros de falha do navegador
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-falhas
+          path: apps/web/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Limpeza segura do banco efêmero e namespace de fila
         if: always()

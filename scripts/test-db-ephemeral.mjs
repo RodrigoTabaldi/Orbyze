@@ -13,6 +13,7 @@ function replaceDatabaseName(urlString, newDbName) {
 }
 
 async function main() {
+  const jestExtraArgs = process.argv.slice(2);
   const env = getMergedLocalEnv();
   const adminUrl = env.DATABASE_URL?.trim() || DEFAULT_ADMIN_DB;
   const redisUrl = env.REDIS_URL?.trim() || DEFAULT_REDIS;
@@ -44,10 +45,20 @@ async function main() {
       env: testEnv,
       label: 'Aplicar migrações Prisma no banco efêmero de testes',
     });
-    await runCommand('pnpm', ['--filter', '@orbyze/api', 'run', 'test:db'], {
-      env: testEnv,
-      label: 'Executar suíte test:db (integridade + Better Auth + permissões)',
-    });
+    await runCommand(
+      'pnpm',
+      [
+        '--filter',
+        '@orbyze/api',
+        'run',
+        'test:db',
+        ...(jestExtraArgs.length > 0 ? ['--', ...jestExtraArgs] : []),
+      ],
+      {
+        env: testEnv,
+        label: 'Executar suíte test:db (integridade + Better Auth + permissões)',
+      },
+    );
   } finally {
     await cleanupTestResources({
       adminDatabaseUrl: adminUrl,

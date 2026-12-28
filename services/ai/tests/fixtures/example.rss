@@ -1,0 +1,2 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0"><channel><title>Exemplo</title><link>https://example.org/</link><description>Teste</description><item><guid>42</guid><title>Primeira pauta</title><link>https://example.org/a?id=7&amp;utm_source=rss#parte</link></item><item><guid>43</guid><title>Segunda pauta</title><link>https://example.org/b</link><pubDate>Sun, 27 Dec 2026 12:00:00 GMT</pubDate></item></channel></rss>

@@ -44,7 +44,8 @@ describe('Navegação e inventário de rotas', () => {
   it('expõe apenas destinos públicos funcionais por padrão e agrupa todos os 9 no catálogo local', () => {
     const publicOnly = getNavigationDestinations();
     expect(publicOnly.every((d) => d.publicEnabled)).toBe(true);
-    expect(publicOnly.map((d) => d.id)).toEqual(['inicio', 'radar']);
+    expect(publicOnly.some((d) => d.id === 'inicio')).toBe(true);
+    expect(publicOnly.some((d) => d.id === 'atlas')).toBe(true);
 
     const all = getNavigationDestinations({ includeUpcoming: true });
     expect(all).toHaveLength(9);

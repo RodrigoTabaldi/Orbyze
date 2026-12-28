@@ -4,11 +4,16 @@ import { notFound } from 'next/navigation';
 import { AppShell } from '@/components/orbyze/AppShell';
 import { AreaIcon } from '@/components/orbyze/AreaIcon';
 import { formatUtcDatePtBr } from '@/components/orbyze/ArticleCard';
+import { RadarCommentsSection } from '@/components/hub/RadarCommentsSection';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { fetchPublishedArticleBySlug } from '@/lib/api-client';
+import {
+  fetchArticleComments,
+  fetchCommentById,
+  fetchPublishedArticleBySlug,
+} from '@/lib/api-client';
 import { ARTICLE_TYPE_LABELS, buildCanonicalUrl } from '@/lib/radar-helpers';
 import { getServerCurrentProfile } from '@/lib/server-session';
 
@@ -18,6 +23,7 @@ interface RadarArticlePageProps {
   params: Promise<{
     slug: string;
   }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 export async function generateMetadata({ params }: RadarArticlePageProps): Promise<Metadata> {
@@ -59,12 +65,18 @@ export async function generateMetadata({ params }: RadarArticlePageProps): Promi
   };
 }
 
-export default async function RadarArticlePage({ params }: RadarArticlePageProps) {
-  const { slug } = await params;
-  const [currentProfile, articleResponse] = await Promise.all([
-    getServerCurrentProfile().catch(() => null),
-    fetchPublishedArticleBySlug(slug),
-  ]);
+export default async function RadarArticlePage({ params, searchParams }: RadarArticlePageProps) {
+  const [{ slug }, sp] = await Promise.all([params, searchParams]);
+  const highlightedCommentId =
+    typeof sp.comment === 'string' && sp.comment.trim() ? sp.comment.trim() : null;
+
+  const [currentProfile, articleResponse, commentsResponse, highlightedResponse] =
+    await Promise.all([
+      getServerCurrentProfile().catch(() => null),
+      fetchPublishedArticleBySlug(slug),
+      fetchArticleComments(slug, { limit: 20 }),
+      highlightedCommentId ? fetchCommentById(highlightedCommentId) : Promise.resolve(null),
+    ]);
 
   if (!articleResponse.result.ok) {
     if (articleResponse.result.httpStatus === 404) {
@@ -90,6 +102,28 @@ export default async function RadarArticlePage({ params }: RadarArticlePageProps
 
   const article = articleResponse.result.data;
   const primarySource = article.sources[0] ?? null;
+
+  const baseThreads = commentsResponse.result.ok ? commentsResponse.result.data.threads : [];
+  const highlightedThread =
+    highlightedResponse &&
+    highlightedResponse.result.ok &&
+    highlightedResponse.result.data.thread.articleId === article.id
+      ? highlightedResponse.result.data.thread
+      : null;
+  const initialThreads =
+    highlightedThread && !baseThreads.some((t) => t.id === highlightedThread.id)
+      ? [highlightedThread, ...baseThreads]
+      : baseThreads;
+  const initialVisibleCount = commentsResponse.result.ok
+    ? commentsResponse.result.data.visibleCount
+    : 0;
+  const initialNextCursor = commentsResponse.result.ok
+    ? commentsResponse.result.data.nextCursor
+    : null;
+  const initialCommentsError =
+    commentsResponse.result.ok || commentsResponse.result.httpStatus === 404
+      ? null
+      : commentsResponse.result.errorMessage;
 
   return (
     <AppShell sectionTitle="Radar" currentProfile={currentProfile} currentPathOverride="/radar">
@@ -319,9 +353,13 @@ export default async function RadarArticlePage({ params }: RadarArticlePageProps
                     ) : null}
                   </CardHeader>
                   <CardContent>
-                    <span className="font-mono-label text-xs text-[#595959]">
-                      Destino: /atlas/{article.concept.slug} (Etapa 09)
-                    </span>
+                    <Link
+                      href={`/atlas/${article.concept.slug}`}
+                      className="inline-flex items-center gap-1 text-sm font-medium text-[#000000] underline decoration-[#595959] underline-offset-4 hover:decoration-[#000000]"
+                    >
+                      Explorar conceito no Atlas
+                      <span aria-hidden="true">→</span>
+                    </Link>
                   </CardContent>
                 </Card>
               ) : null}
@@ -339,9 +377,13 @@ export default async function RadarArticlePage({ params }: RadarArticlePageProps
                     ) : null}
                   </CardHeader>
                   <CardContent>
-                    <span className="font-mono-label text-xs text-[#595959]">
-                      Destino: /academy/{article.guide.slug} (Etapa 10)
-                    </span>
+                    <Link
+                      href={`/academy/${article.guide.slug}`}
+                      className="inline-flex items-center gap-1 text-sm font-medium text-[#000000] underline decoration-[#595959] underline-offset-4 hover:decoration-[#000000]"
+                    >
+                      Abrir guia na Academy
+                      <span aria-hidden="true">→</span>
+                    </Link>
                   </CardContent>
                 </Card>
               ) : null}
@@ -349,30 +391,41 @@ export default async function RadarArticlePage({ params }: RadarArticlePageProps
           </section>
         ) : null}
 
-        {/* Âncora reservada para o Orbyze Hub + única ação principal ligada ao exercício */}
+        {/* Âncora do Orbyze Hub + única ação principal ligada ao exercício */}
         <section
           id="hub-discussao"
           aria-labelledby="sec-hub-anchor"
-          className="rounded-2xl border-2 border-[#000000] bg-[#FFFFFF] p-6 sm:p-8 space-y-5"
+          className="rounded-2xl border-2 border-[#000000] bg-[#FFFFFF] p-6 sm:p-8 space-y-6"
         >
-          <div className="flex items-center gap-2 font-mono-label text-xs uppercase tracking-wider text-[#595959]">
-            <AreaIcon area="hub" className="h-4 w-4 text-[#000000]" />
-            <span>ORBYZE HUB · PERGUNTA PARA DISCUSSÃO</span>
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 font-mono-label text-xs uppercase tracking-wider text-[#595959]">
+              <AreaIcon area="hub" className="h-4 w-4 text-[#000000]" />
+              <span>ORBYZE HUB · DISCUSSÃO DO ARTIGO</span>
+            </div>
+            <h2 id="sec-hub-anchor" className="text-2xl font-bold text-[#000000]">
+              {article.discussionPrompt}
+            </h2>
+            <div>
+              <Button asChild variant="primary" size="lg">
+                <Link href={article.primaryAction.href}>
+                  <span>{article.primaryAction.label}</span>
+                  <span aria-hidden="true">→</span>
+                </Link>
+              </Button>
+            </div>
           </div>
-          <h2 id="sec-hub-anchor" className="text-2xl font-bold text-[#000000]">
-            {article.discussionPrompt}
-          </h2>
-          <p className="text-sm leading-relaxed text-[#595959]">
-            Esta âncora receberá os comentários moderados da comunidade na Etapa 14 (Orbyze Hub).
-            Enquanto isso, coloque o critério em prática no desafio sugerido:
-          </p>
-          <div>
-            <Button asChild variant="primary" size="lg">
-              <Link href={article.primaryAction.href}>
-                <span>{article.primaryAction.label}</span>
-                <span aria-hidden="true">→</span>
-              </Link>
-            </Button>
+
+          <div className="border-t border-[#D9D9D9] pt-6">
+            <RadarCommentsSection
+              articleId={article.id}
+              articleSlug={article.slug}
+              currentProfile={currentProfile}
+              initialThreads={initialThreads}
+              initialVisibleCount={initialVisibleCount}
+              initialNextCursor={initialNextCursor}
+              highlightedCommentId={highlightedCommentId}
+              initialError={initialCommentsError}
+            />
           </div>
         </section>
       </article>

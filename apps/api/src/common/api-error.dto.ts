@@ -43,4 +43,24 @@ export class ApiErrorResponseDto {
     description: 'Detalhes seguros por campo quando aplicável.',
   })
   details?: ApiFieldErrorDto[];
+
+  @ApiPropertyOptional({
+    type: Number,
+    description: 'Versão atual no servidor em casos de conflito de concorrência (409).',
+  })
+  currentVersion?: number;
+
+  @ApiPropertyOptional({
+    type: 'object',
+    additionalProperties: true,
+    description:
+      'Snapshot da revisão atual no servidor em casos de conflito de concorrência (409).',
+  })
+  currentSnapshot?: Record<string, unknown>;
+
+  @ApiPropertyOptional({
+    type: Number,
+    description: 'Tempo em segundos para tentar novamente em respostas 429.',
+  })
+  retryAfterSeconds?: number;
 }

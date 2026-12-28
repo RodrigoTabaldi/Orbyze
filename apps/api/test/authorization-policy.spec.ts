@@ -94,10 +94,18 @@ describe('Política central de autorização e utilitários de segurança (domí
 
   it('aplica estritamente a matriz por papel combinado explícito', () => {
     expect(evaluateAuthorization(verifiedMember, 'comment:create')).toEqual({ allowed: true });
+    expect(evaluateAuthorization(verifiedMember, 'comment:edit_own')).toEqual({ allowed: true });
+    expect(evaluateAuthorization(verifiedMember, 'report:create')).toEqual({ allowed: true });
     expect(evaluateAuthorization(verifiedMember, 'article:create_draft')).toEqual(
       expect.objectContaining({ allowed: false, statusCode: 403, code: 'FORBIDDEN' }),
     );
     expect(evaluateAuthorization(verifiedMember, 'report:list')).toEqual(
+      expect.objectContaining({ allowed: false, statusCode: 403, code: 'FORBIDDEN' }),
+    );
+    expect(evaluateAuthorization(verifiedMember, 'report:resolve')).toEqual(
+      expect.objectContaining({ allowed: false, statusCode: 403, code: 'FORBIDDEN' }),
+    );
+    expect(evaluateAuthorization(verifiedMember, 'moderation:read_audit')).toEqual(
       expect.objectContaining({ allowed: false, statusCode: 403, code: 'FORBIDDEN' }),
     );
     expect(evaluateAuthorization(verifiedMember, 'user:replace_roles')).toEqual(
@@ -110,8 +118,15 @@ describe('Política central de autorização e utilitários de segurança (domí
     expect(evaluateAuthorization(verifiedEditor, 'report:list')).toEqual(
       expect.objectContaining({ allowed: false, statusCode: 403 }),
     );
+    expect(evaluateAuthorization(verifiedEditor, 'report:resolve')).toEqual(
+      expect.objectContaining({ allowed: false, statusCode: 403 }),
+    );
 
     expect(evaluateAuthorization(verifiedModerator, 'report:list')).toEqual({ allowed: true });
+    expect(evaluateAuthorization(verifiedModerator, 'report:resolve')).toEqual({ allowed: true });
+    expect(evaluateAuthorization(verifiedModerator, 'moderation:read_audit')).toEqual({
+      allowed: true,
+    });
     expect(evaluateAuthorization(verifiedModerator, 'user:replace_roles')).toEqual(
       expect.objectContaining({ allowed: false, statusCode: 403 }),
     );

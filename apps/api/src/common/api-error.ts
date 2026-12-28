@@ -11,6 +11,7 @@ export interface ApiErrorPayload {
   currentVersion?: number;
   currentSnapshot?: Record<string, unknown>;
   cyclePath?: string[];
+  retryAfterSeconds?: number;
 }
 
 export class ApiDomainError extends Error {
@@ -20,6 +21,7 @@ export class ApiDomainError extends Error {
   readonly currentVersion?: number;
   readonly currentSnapshot?: Record<string, unknown>;
   readonly cyclePath?: string[];
+  readonly retryAfterSeconds?: number;
 
   constructor(options: {
     code: string;
@@ -29,6 +31,7 @@ export class ApiDomainError extends Error {
     currentVersion?: number;
     currentSnapshot?: Record<string, unknown>;
     cyclePath?: string[];
+    retryAfterSeconds?: number;
   }) {
     super(options.message);
     this.name = 'ApiDomainError';
@@ -38,5 +41,6 @@ export class ApiDomainError extends Error {
     this.currentVersion = options.currentVersion;
     this.currentSnapshot = options.currentSnapshot;
     this.cyclePath = options.cyclePath;
+    this.retryAfterSeconds = options.retryAfterSeconds;
   }
 }

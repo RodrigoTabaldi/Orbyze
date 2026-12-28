@@ -12,23 +12,54 @@ import {
   type ConceptGraphWriter,
 } from './application/concept-graph.port.js';
 import { CreateArticleDraft } from './application/create-article-draft.use-case.js';
+import {
+  EDITORIAL_ADMIN_REPOSITORY_TOKEN,
+  EDITORIAL_EVENT_PROCESSOR_TOKEN,
+  WEB_REVALIDATION_PORT_TOKEN,
+  type EditorialAdminRepository,
+  type EditorialEventProcessor,
+  type WebRevalidationPort,
+} from './application/editorial-admin.port.js';
+import { EditorialWorkflowUseCases } from './application/editorial-workflow.use-cases.js';
 import { GetConceptBySlug } from './application/get-concept-by-slug.use-case.js';
 import { GetConceptGraph } from './application/get-concept-graph.use-case.js';
 import { GetPublishedArticleBySlug } from './application/get-published-article-by-slug.use-case.js';
 import { ListPublishedArticles } from './application/list-published-articles.use-case.js';
+import { SearchPublishedContent } from './application/search-published-content.use-case.js';
+import {
+  UNIFIED_SEARCH_READER_TOKEN,
+  type UnifiedSearchReader,
+} from './application/unified-search.port.js';
+import { EditorialEventConsumerService } from './infrastructure/editorial-event-consumer.service.js';
 import { PrismaArticleDraftWriter } from './infrastructure/prisma-article-draft.writer.js';
 import { PrismaArticleReader } from './infrastructure/prisma-article.reader.js';
 import { PrismaConceptGraphRepository } from './infrastructure/prisma-concept-graph.repository.js';
+import { PrismaEditorialRepository } from './infrastructure/prisma-editorial.repository.js';
+import { PrismaSearchProjectionReader } from './infrastructure/prisma-search-projection.reader.js';
+import { PrismaUnifiedSearchReader } from './infrastructure/prisma-unified-search.reader.js';
+import {
+  HttpWebRevalidationAdapter,
+  NoopWebRevalidationAdapter,
+} from './infrastructure/web-revalidation.adapter.js';
 import { AdminArticlesController } from './presentation/admin-articles.controller.js';
 import { AdminConceptsController } from './presentation/admin-concepts.controller.js';
+import { AdminContentsController } from './presentation/admin-contents.controller.js';
 import { ArticlesController } from './presentation/articles.controller.js';
 import { ConceptsController } from './presentation/concepts.controller.js';
+import { SearchController } from './presentation/search.controller.js';
 
 export interface EditorialModuleOptions {
   articleReader?: ArticleReader;
   articleDraftWriter?: ArticleDraftWriter;
   conceptGraphReader?: ConceptGraphReader;
   conceptGraphWriter?: ConceptGraphWriter;
+  editorialAdminRepository?: EditorialAdminRepository;
+  editorialEventProcessor?: EditorialEventProcessor;
+  unifiedSearchReader?: UnifiedSearchReader;
+  webRevalidationPort?: WebRevalidationPort;
+  webBaseUrl?: string;
+  authSecret?: string;
+  enableWebRevalidation?: boolean;
 }
 
 @Module({})
@@ -74,19 +105,80 @@ export class EditorialModule {
           useClass: PrismaConceptGraphRepository,
         };
 
+    const editorialRepoProvider = options.editorialAdminRepository
+      ? {
+          provide: EDITORIAL_ADMIN_REPOSITORY_TOKEN,
+          useValue: options.editorialAdminRepository,
+        }
+      : {
+          provide: EDITORIAL_ADMIN_REPOSITORY_TOKEN,
+          useClass: PrismaEditorialRepository,
+        };
+
+    const revalidationProvider = options.webRevalidationPort
+      ? {
+          provide: WEB_REVALIDATION_PORT_TOKEN,
+          useValue: options.webRevalidationPort,
+        }
+      : options.webBaseUrl && options.authSecret
+        ? {
+            provide: WEB_REVALIDATION_PORT_TOKEN,
+            useValue: new HttpWebRevalidationAdapter({
+              webBaseUrl: options.webBaseUrl,
+              authSecret: options.authSecret,
+              enabled: options.enableWebRevalidation ?? false,
+            }),
+          }
+        : {
+            provide: WEB_REVALIDATION_PORT_TOKEN,
+            useClass: NoopWebRevalidationAdapter,
+          };
+
+    const eventProcessorProvider = options.editorialEventProcessor
+      ? {
+          provide: EDITORIAL_EVENT_PROCESSOR_TOKEN,
+          useValue: options.editorialEventProcessor,
+        }
+      : {
+          provide: EDITORIAL_EVENT_PROCESSOR_TOKEN,
+          useClass: EditorialEventConsumerService,
+        };
+
+    const unifiedSearchProvider = options.unifiedSearchReader
+      ? {
+          provide: UNIFIED_SEARCH_READER_TOKEN,
+          useValue: options.unifiedSearchReader,
+        }
+      : {
+          provide: UNIFIED_SEARCH_READER_TOKEN,
+          useClass: PrismaUnifiedSearchReader,
+        };
+
     return {
       module: EditorialModule,
       controllers: [
         ArticlesController,
         AdminArticlesController,
+        AdminContentsController,
         ConceptsController,
         AdminConceptsController,
+        SearchController,
       ],
       providers: [
         readerProvider,
         draftWriterProvider,
         conceptReaderProvider,
         conceptWriterProvider,
+        editorialRepoProvider,
+        revalidationProvider,
+        eventProcessorProvider,
+        unifiedSearchProvider,
+        PrismaSearchProjectionReader,
+        {
+          provide: SearchPublishedContent,
+          inject: [UNIFIED_SEARCH_READER_TOKEN],
+          useFactory: (reader: UnifiedSearchReader) => new SearchPublishedContent(reader),
+        },
         {
           provide: ListPublishedArticles,
           inject: [ARTICLE_READER_TOKEN],
@@ -117,6 +209,12 @@ export class EditorialModule {
           inject: [CONCEPT_GRAPH_WRITER_TOKEN],
           useFactory: (writer: ConceptGraphWriter) => new AddConceptEdge(writer),
         },
+        {
+          provide: EditorialWorkflowUseCases,
+          inject: [EDITORIAL_ADMIN_REPOSITORY_TOKEN, EDITORIAL_EVENT_PROCESSOR_TOKEN],
+          useFactory: (repo: EditorialAdminRepository, processor: EditorialEventProcessor) =>
+            new EditorialWorkflowUseCases(repo, processor),
+        },
       ],
       exports: [
         ListPublishedArticles,
@@ -125,8 +223,12 @@ export class EditorialModule {
         GetConceptGraph,
         GetConceptBySlug,
         AddConceptEdge,
+        EditorialWorkflowUseCases,
+        PrismaSearchProjectionReader,
         ARTICLE_READER_TOKEN,
         CONCEPT_GRAPH_READER_TOKEN,
+        EDITORIAL_ADMIN_REPOSITORY_TOKEN,
+        EDITORIAL_EVENT_PROCESSOR_TOKEN,
       ],
     };
   }

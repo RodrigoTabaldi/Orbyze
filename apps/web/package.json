@@ -9,13 +9,16 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:e2e:academy": "playwright test -c playwright.academy.config.ts",
+    "test:e2e:radar": "playwright test -c playwright.radar.config.ts"
   },
   "dependencies": {
     "@orbyze/contracts": "workspace:*",
     "@radix-ui/react-dialog": "^1.3.7",
     "@radix-ui/react-slot": "^1.5.5",
     "@tanstack/react-query": "^5.108.10",
+    "@tiptap/core": "^3.35.3",
     "@tiptap/extension-link": "^3.35.3",
     "@tiptap/pm": "^3.35.3",
     "@tiptap/react": "^3.35.3",

@@ -226,6 +226,52 @@ describe('Etapa 04 — PostgreSQL + Prisma, restrições SQL, seed e listagem Ra
         expect(byTopic.data.items).toHaveLength(1);
         expect(byTopic.data.items[0]?.slug).toBe('como-conferir-uma-ata-com-ia');
       }
+
+      // Filtro por tipo e detalhe do Radar contra PostgreSQL real (Etapa 08)
+      const byGuideType = await client.listPublishedArticles({ type: 'editorial_guide' });
+      expect(byGuideType.ok).toBe(true);
+      if (byGuideType.ok) {
+        expect(byGuideType.data.items).toHaveLength(1);
+        expect(byGuideType.data.items[0]?.slug).toBe('quando-consultar-um-manual-com-rag');
+      }
+
+      const byAnalysisType = await client.listPublishedArticles({ type: 'analysis' });
+      expect(byAnalysisType.ok).toBe(true);
+      if (byAnalysisType.ok) {
+        expect(byAnalysisType.data.items).toHaveLength(2);
+      }
+
+      const byNewsType = await client.listPublishedArticles({ type: 'news' });
+      expect(byNewsType.ok).toBe(true);
+      if (byNewsType.ok) {
+        expect(byNewsType.data.items).toHaveLength(0);
+      }
+
+      const detailRes = await client.getPublishedArticleBySlug('como-conferir-uma-ata-com-ia');
+      expect(detailRes.ok).toBe(true);
+      if (detailRes.ok) {
+        expect(detailRes.data.sections.context.length).toBeGreaterThan(20);
+        expect(detailRes.data.sources.length).toBeGreaterThan(0);
+        expect(detailRes.data.concept?.slug).toBeTruthy();
+        expect(detailRes.data.guide?.slug).toBeTruthy();
+        expect(detailRes.data.reviewedAt).toBeNull();
+      }
+
+      const reviewedDetailRes = await client.getPublishedArticleBySlug(
+        'o-que-muda-com-busca-por-fontes',
+      );
+      expect(reviewedDetailRes.ok).toBe(true);
+      if (reviewedDetailRes.ok) {
+        expect(reviewedDetailRes.data.reviewedAt).toBeTruthy();
+      }
+
+      const draftDetailRes = await client.getPublishedArticleBySlug(
+        'rascunho-demo-checklist-modelos-locais',
+      );
+      expect(draftDetailRes.ok).toBe(false);
+      if (!draftDetailRes.ok) {
+        expect(draftDetailRes.httpStatus).toBe(404);
+      }
     } finally {
       await app.close();
     }

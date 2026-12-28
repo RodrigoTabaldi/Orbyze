@@ -1,0 +1,2 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom"><title>Exemplo</title><id>urn:example:feed</id><updated>2026-12-27T12:00:00Z</updated><entry><id>urn:example:entry</id><title>Primeira pauta</title><link href="https://example.org/a?id=7"/><updated>2026-12-27T12:00:00Z</updated></entry></feed>

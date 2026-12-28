@@ -1,7 +1,7 @@
 import { createBaseConfig } from '@orbyze/config/eslint/base';
 
 export default createBaseConfig({
-  ignores: ['next-env.d.ts', '.next/**', 'playwright-report/**', 'test-results/**'],
+  ignores: ['next-env.d.ts', '.next/**', '.next-*/**', 'playwright-report/**', 'test-results/**'],
   restrictedImports: [
     {
       name: '@orbyze/contracts/queues',

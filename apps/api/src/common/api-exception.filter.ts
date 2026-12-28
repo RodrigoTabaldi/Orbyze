@@ -41,7 +41,14 @@ export class ApiExceptionFilter implements ExceptionFilter {
           ? { currentSnapshot: exception.currentSnapshot }
           : {}),
         ...(exception.cyclePath !== undefined ? { cyclePath: exception.cyclePath } : {}),
+        ...(exception.retryAfterSeconds !== undefined
+          ? { retryAfterSeconds: exception.retryAfterSeconds }
+          : {}),
       };
+      if (exception.retryAfterSeconds !== undefined) {
+        res.setHeader('Retry-After', String(exception.retryAfterSeconds));
+        res.setHeader('x-retry-after', String(exception.retryAfterSeconds));
+      }
       res.status(exception.statusCode).json(payload);
       return;
     }

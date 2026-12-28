@@ -4,6 +4,9 @@ import { DatabaseModule } from './database/database.module.js';
 import type { HealthProbes } from './health/dependencies.service.js';
 import { HealthModule } from './health/health.module.js';
 import { CatalogModule } from './modules/catalog/catalog.module.js';
+import type { ToolCatalogReader } from './modules/catalog/application/tool-catalog-reader.port.js';
+import type { CommentRateLimiter } from './modules/community/application/rate-limiter.port.js';
+import type { CommunityRepository } from './modules/community/application/comment-repository.port.js';
 import type { ReportReader } from './modules/community/application/report-reader.port.js';
 import { CommunityModule } from './modules/community/community.module.js';
 import type { ArticleDraftWriter } from './modules/editorial/application/article-draft-writer.port.js';
@@ -12,6 +15,11 @@ import type {
   ConceptGraphReader,
   ConceptGraphWriter,
 } from './modules/editorial/application/concept-graph.port.js';
+import type {
+  EditorialAdminRepository,
+  EditorialEventProcessor,
+  WebRevalidationPort,
+} from './modules/editorial/application/editorial-admin.port.js';
 import { EditorialModule } from './modules/editorial/editorial.module.js';
 import type {
   AuthSessionResolver,
@@ -20,6 +28,11 @@ import type {
 } from './modules/identity/application/identity-repository.port.js';
 import { IdentityModule } from './modules/identity/identity.module.js';
 import { LearningModule } from './modules/learning/learning.module.js';
+import type { ExerciseRepository } from './modules/learning/application/exercise-repository.port.js';
+import type {
+  GuideReader,
+  LearningProgressReader,
+} from './modules/learning/application/guide-reader.port.js';
 import { MetricsModule } from './modules/metrics/metrics.module.js';
 
 export interface AppModuleOptions {
@@ -29,7 +42,16 @@ export interface AppModuleOptions {
   articleDraftWriter?: ArticleDraftWriter;
   conceptGraphReader?: ConceptGraphReader;
   conceptGraphWriter?: ConceptGraphWriter;
+  editorialAdminRepository?: EditorialAdminRepository;
+  editorialEventProcessor?: EditorialEventProcessor;
+  webRevalidationPort?: WebRevalidationPort;
+  toolCatalogReader?: ToolCatalogReader;
   reportReader?: ReportReader;
+  communityRepository?: CommunityRepository;
+  commentRateLimiter?: CommentRateLimiter;
+  exerciseRepository?: ExerciseRepository;
+  guideReader?: GuideReader;
+  learningProgressReader?: LearningProgressReader;
   mailSender?: MailSender;
   identityRepository?: IdentityRepository;
   sessionResolver?: AuthSessionResolver;
@@ -57,13 +79,29 @@ export class AppModule {
           articleDraftWriter: options.articleDraftWriter,
           conceptGraphReader: options.conceptGraphReader,
           conceptGraphWriter: options.conceptGraphWriter,
+          editorialAdminRepository: options.editorialAdminRepository,
+          editorialEventProcessor: options.editorialEventProcessor,
+          webRevalidationPort: options.webRevalidationPort,
+          webBaseUrl: options.env.APP_PUBLIC_URL,
+          authSecret: options.env.AUTH_SECRET,
+          enableWebRevalidation: options.env.NODE_ENV !== 'test',
         }),
-        LearningModule,
-        CatalogModule,
+        LearningModule.register({
+          env: options.env,
+          exerciseRepository: options.exerciseRepository,
+          guideReader: options.guideReader,
+          learningProgressReader: options.learningProgressReader,
+        }),
+        CatalogModule.register({
+          toolCatalogReader: options.toolCatalogReader,
+        }),
         CommunityModule.register({
+          env: options.env,
           reportReader: options.reportReader,
+          communityRepository: options.communityRepository,
+          commentRateLimiter: options.commentRateLimiter,
         }),
-        MetricsModule,
+        MetricsModule.register(options.env.METRICS_TIME_ZONE),
       ],
     };
   }

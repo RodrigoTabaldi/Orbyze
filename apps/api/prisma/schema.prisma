@@ -75,6 +75,20 @@ enum ReportStatus {
   ACTIONED
 }
 
+enum ReportReason {
+  SPAM
+  OFFENSIVE
+  OFF_TOPIC
+  MISINFORMATION
+  OTHER
+}
+
+enum ModerationActionType {
+  KEEP
+  HIDE
+  RESTORE
+}
+
 enum EditorialRevisionState {
   DRAFT
   IN_REVIEW
@@ -128,6 +142,7 @@ model User {
   favorites         Favorite[]
   comments          Comment[]
   reports           Report[]
+  moderationActions ModerationAction[] @relation("ModerationActionModerator")
 
   @@map("users")
 }
@@ -222,27 +237,44 @@ model Actor {
   kind             ActorKind
   userId           String?   @unique @map("user_id")
   visitorTokenHash String?   @unique @map("visitor_token_hash")
+  lastActiveAt     DateTime  @default(now()) @map("last_active_at") @db.Timestamptz(3)
+  expiresAt        DateTime? @map("expires_at") @db.Timestamptz(3)
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
 
   user                User?                @relation(fields: [userId], references: [id], onDelete: Restrict)
   attempts            Attempt[]
+  originalAttempts    Attempt[]            @relation("AttemptOriginalActor")
   exerciseStarts      ExerciseStart[]
   exerciseCompletions ExerciseCompletion[]
   learningEvents      LearningEvent[]
+  originalEvents      LearningEvent[]      @relation("LearningEventOriginalActor")
+  metricsExclusion    MetricsActorExclusion?
   progress            UserProgress[]
   importedFromSource  VisitorImport?       @relation("ImportSourceActor")
   importsReceived     VisitorImport[]      @relation("ImportTargetActor")
 
   @@index([kind])
+  @@index([kind, expiresAt])
   @@map("actors")
 }
 
+model MetricsActorExclusion {
+  actorId   String   @id @map("actor_id")
+  reason    String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  actor     Actor    @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@map("metrics_actor_exclusions")
+}
 model VisitorImport {
-  id            String   @id
-  sourceActorId String   @unique @map("source_actor_id")
-  targetActorId String   @map("target_actor_id")
-  confirmedAt   DateTime @map("confirmed_at") @db.Timestamptz(3)
-  importedAt    DateTime @default(now()) @map("imported_at") @db.Timestamptz(3)
+  id                    String   @id
+  sourceActorId         String   @unique @map("source_actor_id")
+  targetActorId         String   @map("target_actor_id")
+  confirmedAt           DateTime @map("confirmed_at") @db.Timestamptz(3)
+  previewTokenHash      String?  @unique @map("preview_token_hash")
+  sourceSnapshotVersion String?  @map("source_snapshot_version")
+  receiptJson           Json?    @map("receipt_json")
+  importedAt            DateTime @default(now()) @map("imported_at") @db.Timestamptz(3)
 
   sourceActor Actor @relation("ImportSourceActor", fields: [sourceActorId], references: [id], onDelete: Restrict)
   targetActor Actor @relation("ImportTargetActor", fields: [targetActorId], references: [id], onDelete: Restrict)
@@ -518,18 +550,24 @@ model ToolRevision {
 
 model ContentEmbedding {
   id                String                 @id
+  contentId         String?                @map("content_id")
   contentRevisionId String                 @map("content_revision_id")
+  lessonId          String?                @map("lesson_id")
   chunkIndex        Int                    @map("chunk_index")
+  anchor            String?
+  url               String?
   chunkText         String                 @map("chunk_text")
+  checksum          String?
   embeddingModel    String                 @map("embedding_model")
   dimensions        Int
+  isActive          Boolean                @default(true) @map("is_active")
   embedding         Unsupported("vector")?
   createdAt         DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
 
   contentRevision ContentRevision @relation(fields: [contentRevisionId], references: [id], onDelete: Restrict)
 
   @@unique([contentRevisionId, chunkIndex, embeddingModel])
-  @@index([contentRevisionId])
+  @@index([contentRevisionId, embeddingModel, isActive])
   @@map("content_embeddings")
 }
 
@@ -540,6 +578,7 @@ model ContentEmbedding {
 model Attempt {
   id                    String   @id
   actorId               String   @map("actor_id")
+  originalActorId       String?  @map("original_actor_id")
   exerciseContentId     String   @map("exercise_content_id")
   exerciseRevisionId    String   @map("exercise_revision_id")
   idempotencyKey        String   @map("idempotency_key")
@@ -552,6 +591,7 @@ model Attempt {
   createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
   actor            Actor               @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  originalActor    Actor?              @relation("AttemptOriginalActor", fields: [originalActorId], references: [id], onDelete: Restrict)
   exerciseContent  Content             @relation("AttemptExerciseContent", fields: [exerciseContentId], references: [id], onDelete: Restrict)
   exerciseRevision ExerciseRevision    @relation(fields: [exerciseRevisionId], references: [revisionId], onDelete: Restrict)
   firstCompletion  ExerciseCompletion? @relation("FirstAttemptCompletion")
@@ -605,7 +645,10 @@ model LearningEvent {
   eventType          String   @map("event_type")
   dedupKey           String   @unique @map("dedup_key")
   actorId            String   @map("actor_id")
+  originalActorId    String?  @map("original_actor_id")
   guideId            String?  @map("guide_id")
+  guideRevisionId    String?  @map("guide_revision_id")
+  guidePosition      Int?     @map("guide_position")
   topicId            String?  @map("topic_id")
   exerciseContentId  String   @map("exercise_content_id")
   exerciseRevisionId String   @map("exercise_revision_id")
@@ -614,6 +657,7 @@ model LearningEvent {
   occurredAt         DateTime @default(now()) @map("occurred_at") @db.Timestamptz(3)
 
   actor            Actor            @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  originalActor    Actor?           @relation("LearningEventOriginalActor", fields: [originalActorId], references: [id], onDelete: Restrict)
   guide            Content?         @relation("LearningEventGuide", fields: [guideId], references: [id], onDelete: Restrict)
   topic            Topic?           @relation(fields: [topicId], references: [id], onDelete: Restrict)
   exerciseContent  Content          @relation("LearningEventExercise", fields: [exerciseContentId], references: [id], onDelete: Restrict)
@@ -659,26 +703,34 @@ model UserProgress {
 }
 
 // ============================================================================
-// Comunidade (Comment, Report)
+// Comunidade (Comment, Report, ModerationAction)
 // ============================================================================
 
 model Comment {
-  id           String        @id
-  contentId    String        @map("content_id")
-  authorUserId String        @map("author_user_id")
-  parentId     String?       @map("parent_id")
-  body         String
-  status       CommentStatus @default(VISIBLE)
-  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id             String        @id
+  contentId      String        @map("content_id")
+  authorUserId   String        @map("author_user_id")
+  parentId       String?       @map("parent_id")
+  body           String
+  status         CommentStatus @default(VISIBLE)
+  version        Int           @default(1)
+  idempotencyKey String?       @map("idempotency_key")
+  requestHash    String?       @map("request_hash")
+  editedAt       DateTime?     @map("edited_at") @db.Timestamptz(3)
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  content Content   @relation(fields: [contentId], references: [id], onDelete: Restrict)
-  author  User      @relation(fields: [authorUserId], references: [id], onDelete: Restrict)
-  parent  Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Restrict)
-  replies Comment[] @relation("CommentReplies")
-  reports Report[]
+  content           Content            @relation(fields: [contentId], references: [id], onDelete: Restrict)
+  author            User               @relation(fields: [authorUserId], references: [id], onDelete: Restrict)
+  parent            Comment?           @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Restrict)
+  replies           Comment[]          @relation("CommentReplies")
+  reports           Report[]
+  moderationActions ModerationAction[]
 
-  @@index([contentId, status, createdAt(sort: Desc)])
+  @@unique([authorUserId, idempotencyKey])
+  @@index([contentId, status, createdAt(sort: Desc)], map: "comments_content_id_status_created_at_idx")
+  @@index([contentId, parentId, createdAt(sort: Asc), id(sort: Asc)], map: "comments_content_parent_created_id_idx")
+  @@index([parentId, createdAt(sort: Asc), id(sort: Asc)], map: "comments_parent_created_id_idx")
   @@index([authorUserId])
   @@map("comments")
 }
@@ -687,17 +739,47 @@ model Report {
   id             String       @id
   commentId      String       @map("comment_id")
   reporterUserId String       @map("reporter_user_id")
-  reason         String
+  reason         ReportReason
+  details        String?
+  commentVersion Int          @default(1) @map("comment_version")
   status         ReportStatus @default(OPEN)
   createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
   resolvedAt     DateTime?    @map("resolved_at") @db.Timestamptz(3)
 
-  comment  Comment @relation(fields: [commentId], references: [id], onDelete: Restrict)
-  reporter User    @relation(fields: [reporterUserId], references: [id], onDelete: Restrict)
+  comment           Comment            @relation(fields: [commentId], references: [id], onDelete: Restrict)
+  reporter          User               @relation(fields: [reporterUserId], references: [id], onDelete: Restrict)
+  moderationActions ModerationAction[]
 
-  @@unique([commentId, reporterUserId])
+  /// Unicidade de denúncia ABERTA (comment_id, reporter_user_id) WHERE status = 'OPEN' garantida por índice parcial na migração 0014.
+  @@index([commentId, reporterUserId], map: "reports_comment_id_reporter_user_id_lookup_idx")
+  @@index([commentId, status, commentVersion], map: "reports_comment_status_version_idx")
   @@index([status, createdAt(sort: Desc)])
   @@map("reports")
+}
+
+/// Decisões de moderação: registra quem decidiu, ação e motivo sem replicar o corpo do comentário nem expor denunciante.
+model ModerationAction {
+  id              String               @id
+  commentId       String               @map("comment_id")
+  reportId        String?              @map("report_id")
+  moderatorUserId String               @map("moderator_user_id")
+  action          ModerationActionType
+  reason          String
+  previousStatus  CommentStatus        @map("previous_status")
+  newStatus       CommentStatus        @map("new_status")
+  targetVersion   Int                  @map("target_version")
+  newVersion      Int                  @map("new_version")
+  requestId       String?              @map("request_id")
+  createdAt       DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  comment   Comment @relation(fields: [commentId], references: [id], onDelete: Restrict)
+  report    Report? @relation(fields: [reportId], references: [id], onDelete: Restrict)
+  moderator User    @relation("ModerationActionModerator", fields: [moderatorUserId], references: [id], onDelete: Restrict)
+
+  @@index([commentId, createdAt(sort: Desc)], map: "moderation_actions_comment_created_idx")
+  @@index([moderatorUserId, createdAt(sort: Desc)], map: "moderation_actions_moderator_created_idx")
+  @@index([createdAt(sort: Desc)], map: "moderation_actions_created_idx")
+  @@map("moderation_actions")
 }
 
 // ============================================================================
@@ -767,22 +849,27 @@ model EditorialEventDelivery {
 }
 
 model SearchProjection {
-  contentId      String        @id @map("content_id")
-  kind           ContentKind
-  slug           String
-  topicSlug      String?       @map("topic_slug")
-  revisionId     String        @map("revision_id")
-  revisionNumber Int           @map("revision_number")
-  title          String
-  summary        String?
-  bodyText       String        @map("body_text")
-  status         ContentStatus
-  publishedAt    DateTime?     @map("published_at") @db.Timestamptz(3)
-  lastEventId    String?       @map("last_event_id")
-  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  contentId       String                   @id @map("content_id")
+  kind            ContentKind
+  slug            String
+  topicSlug       String?                  @map("topic_slug")
+  revisionId      String                   @map("revision_id")
+  revisionNumber  Int                      @map("revision_number")
+  title           String
+  normalizedTitle String                   @default("") @map("normalized_title")
+  aliasesText     String                   @default("") @map("aliases_text")
+  summary         String?
+  bodyText        String                   @map("body_text")
+  url             String                   @default("")
+  searchVector    Unsupported("tsvector")? @map("search_vector")
+  status          ContentStatus
+  publishedAt     DateTime?                @map("published_at") @db.Timestamptz(3)
+  lastEventId     String?                  @map("last_event_id")
+  updatedAt       DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   content Content @relation(fields: [contentId], references: [id], onDelete: Restrict)
 
   @@index([status, kind, publishedAt(sort: Desc)])
+  @@index([status, kind, normalizedTitle])
   @@map("search_projections")
 }

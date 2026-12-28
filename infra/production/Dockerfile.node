@@ -1,0 +1,17 @@
+FROM node:26.15.1-bookworm-slim AS build
+WORKDIR /app
+RUN corepack enable
+COPY . .
+ARG NEXT_PUBLIC_APP_URL
+ARG NEXT_PUBLIC_API_URL
+ENV NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL} NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+RUN pnpm install --frozen-lockfile && pnpm db:generate && pnpm exec turbo run build
+
+FROM node:26.15.1-bookworm-slim AS runtime
+WORKDIR /app
+ENV NODE_ENV=production ORBYZE_LOAD_ENV_FILE=false
+COPY --from=build --chown=node:node /app /app
+USER node
+ARG COMPONENT
+ENV COMPONENT=${COMPONENT}
+CMD ["sh", "-c", "case $COMPONENT in web) cd apps/web && exec ../../node_modules/.bin/next start -H 0.0.0.0;; api) exec node apps/api/dist/main.js;; worker) exec node apps/worker/dist/run.js;; *) exit 1;; esac"]

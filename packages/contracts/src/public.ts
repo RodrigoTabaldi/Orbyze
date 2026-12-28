@@ -32,6 +32,48 @@ export type CreateArticleDraftRequest = components['schemas']['CreateArticleDraf
 export type CreatedArticleDraftResponse = components['schemas']['CreatedArticleDraftResponseDto'];
 export type ListModerationReportsResponse =
   components['schemas']['ListModerationReportsResponseDto'];
+export type ModerationQueueItem = components['schemas']['ModerationQueueItemDto'];
+export type ModerationActionAudit = components['schemas']['ModerationActionAuditDto'];
+export type ListModerationActionsResponse =
+  components['schemas']['ListModerationActionsResponseDto'];
+export type ResolveModerationRequest = components['schemas']['ResolveModerationBodyDto'];
+export type ResolveReportResponse = components['schemas']['ResolveReportResponseDto'];
+export type ModerateCommentResponse = components['schemas']['ModerateCommentResponseDto'];
+export type PublicComment = components['schemas']['PublicCommentDto'];
+export type PublicCommentAuthor = components['schemas']['PublicCommentAuthorDto'];
+export type PublicCommentThread = components['schemas']['PublicCommentThreadDto'];
+export type ArticleCommentsResponse = components['schemas']['ArticleCommentsResponseDto'];
+export type CommentRepliesResponse = components['schemas']['CommentRepliesResponseDto'];
+export type CommentThreadResponse = components['schemas']['CommentThreadResponseDto'];
+export type HubDiscussionSummary = components['schemas']['HubDiscussionSummaryDto'];
+export type HubLatestCommentPreview = components['schemas']['HubLatestCommentPreviewDto'];
+export type HubDiscussionsResponse = components['schemas']['HubDiscussionsResponseDto'];
+export type CreateCommentRequest = components['schemas']['CreateCommentBodyDto'];
+export type EditCommentRequest = components['schemas']['EditCommentBodyDto'];
+export type ReportCommentRequest = components['schemas']['ReportCommentBodyDto'];
+export type ReportCreatedResponse = components['schemas']['ReportCreatedResponseDto'];
+export const REPORT_REASON_VALUES = [
+  'spam',
+  'offensive',
+  'off_topic',
+  'misinformation',
+  'other',
+] as const;
+export type ReportReason = (typeof REPORT_REASON_VALUES)[number];
+export const MODERATION_ACTION_VALUES = ['keep', 'hide', 'restore'] as const;
+export type ModerationAction = (typeof MODERATION_ACTION_VALUES)[number];
+export type AdminContentListItem = components['schemas']['AdminContentListItemDto'];
+export type ListAdminContentsResponse = components['schemas']['ListAdminContentsResponseDto'];
+export type AdminContentDetail = components['schemas']['AdminContentDetailDto'];
+export type AdminContentPreview = components['schemas']['AdminContentPreviewDto'];
+export type EditorialTransitionRecord = components['schemas']['EditorialTransitionRecordDto'];
+export type AvailableEditorialTransition = components['schemas']['AvailableTransitionDto'];
+export type EditorialFieldDiff = components['schemas']['EditorialFieldDiffDto'];
+export type PublishContentResponse = components['schemas']['PublishContentResponseDto'];
+export type EditorialPendenciesResponse = components['schemas']['EditorialPendenciesResponseDto'];
+export type ProcessEditorialEventsResponse =
+  components['schemas']['ProcessEditorialEventsResponseDto'];
+export type EditorialReferencesResponse = components['schemas']['EditorialReferencesResponseDto'];
 export type ConceptGraphNode = components['schemas']['ConceptGraphNodeDto'];
 export type ConceptGraphEdge = components['schemas']['ConceptGraphEdgeDto'];
 export type ConceptGraphResponse = components['schemas']['ConceptGraphResponseDto'];
@@ -42,6 +84,291 @@ export type ConceptRelatedLink = components['schemas']['RelatedConceptLinkDto'];
 export type AddConceptEdgeRequest = components['schemas']['AddConceptEdgeRequestDto'];
 export type AddedConceptEdgeResponse = components['schemas']['AddedConceptEdgeResponseDto'];
 export type ConceptGraphQuery = NonNullable<operations['getConceptGraph']['parameters']['query']>;
+export type PublicExerciseSummary = components['schemas']['PublicExerciseSummaryDto'];
+export type ListPublishedExercisesResponse =
+  components['schemas']['ListPublishedExercisesResponseDto'];
+export type PublicExerciseDetail = components['schemas']['PublicExerciseDetailDto'];
+export type ExerciseStartResponse = components['schemas']['ExerciseStartResponseDto'];
+export type SubmitExerciseAttemptRequest = components['schemas']['SubmitExerciseAttemptRequestDto'];
+export type SubmitExerciseAttemptResponse =
+  components['schemas']['SubmitExerciseAttemptResponseDto'];
+export type GuideSummary = components['schemas']['GuideSummaryDto'];
+export type ListPublishedGuidesResponse = components['schemas']['ListPublishedGuidesResponseDto'];
+export type GuideDetailResponse = components['schemas']['GuideDetailResponseDto'];
+export type GuideLesson = components['schemas']['GuideLessonDto'];
+export type GuideExercisePublicRef = components['schemas']['GuideExercisePublicRefDto'];
+export type GuideProgressItem = components['schemas']['GuideProgressItemDto'];
+export type MeLearningProgressResponse = components['schemas']['MeLearningProgressResponseDto'];
+export type RequestTutorHint = components['schemas']['RequestTutorHintDto'];
+export type TutorHintResponse = components['schemas']['TutorHintResponseDto'];
+export type TutorTelemetryResponse = components['schemas']['TutorTelemetryResponseDto'];
+export type ToolSummary = components['schemas']['ToolSummaryDto'];
+export type ToolDetail = components['schemas']['ToolDetailDto'];
+export type ListPublishedToolsResponse = components['schemas']['ListPublishedToolsResponseDto'];
+export type ToolComparisonCriterion = components['schemas']['ToolComparisonCriterionDto'];
+export type CompareToolsResponse = components['schemas']['CompareToolsResponseDto'];
+export type EstimateToolCostRequest = components['schemas']['EstimateToolCostRequestDto'];
+export type EstimateToolCostResponse = components['schemas']['EstimateToolCostResponseDto'];
+export type UnifiedSearchItem = components['schemas']['UnifiedSearchItemDto'];
+export type UnifiedSearchResponse = components['schemas']['UnifiedSearchResponseDto'];
+export type UnifiedSearchQuery = NonNullable<
+  operations['searchPublishedContent']['parameters']['query']
+>;
+
+export const unifiedSearchItemSchema = z.object({
+  id: z.string().min(1),
+  kind: z.enum(['article', 'concept', 'guide', 'tool']),
+  slug: z.string().min(1),
+  title: z.string().min(1),
+  summary: z.string().nullable(),
+  url: z.string().min(1),
+  publishedAt: z.string().nullable(),
+  topicSlug: z.string().nullable(),
+  exactMatch: z.boolean(),
+});
+
+export const unifiedSearchResponseSchema = z.object({
+  items: z.array(unifiedSearchItemSchema),
+  nextCursor: z.string().nullable(),
+});
+
+export const guideConceptLinkSchema = z.object({
+  slug: z.string().min(1),
+  title: z.string().min(1),
+  summary: z.string().nullable(),
+});
+
+export const guideRelatedLinkSchema = z.object({
+  slug: z.string().min(1),
+  title: z.string().min(1),
+  summary: z.string().nullable(),
+});
+
+export const guideWorkedExampleSchema = z.object({
+  scenario: z.string(),
+  sourceText: z.string(),
+  aiDraft: z.string(),
+  verifiedOutput: z.string(),
+  whyItWorks: z.string(),
+});
+
+export const guideLessonSchema = z.object({
+  id: z.string().min(1),
+  position: z.number().int().min(1),
+  kind: z.enum(['CONCEPT_LINK', 'WORKED_EXAMPLE', 'EXPLANATION', 'CHECKLIST']),
+  title: z.string().min(1),
+  bodyMarkdown: z.string(),
+  workedExample: guideWorkedExampleSchema.nullable(),
+  destinationExerciseSlug: z.string().nullable(),
+});
+
+export const guideExerciseOptionSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+});
+
+export const guideExercisePublicRefSchema = z.object({
+  id: z.string().min(1),
+  revisionId: z.string().min(1),
+  slug: z.string().min(1),
+  position: z.number().int().min(1),
+  title: z.string().min(1),
+  summary: z.string().nullable(),
+  promptMarkdown: z.string(),
+  sourceExcerpt: z.string().nullable(),
+  options: z.array(guideExerciseOptionSchema),
+  hintText: z.string().nullable(),
+  difficulty: z.string(),
+});
+
+export const guideSummarySchema = z.object({
+  id: z.string().min(1),
+  slug: z.string().min(1),
+  title: z.string().min(1),
+  summary: z.string().nullable(),
+  topic: z.string().nullable(),
+  objective: z.string(),
+  audience: z.string(),
+  prerequisite: z.string(),
+  level: z.string(),
+  deliverable: z.string(),
+  estimatedMinutes: z.number().int().min(1),
+  revisionId: z.string().min(1),
+  revisionNumber: z.number().int().min(1),
+  publishedAt: z.string(),
+  reviewedAt: z.string().nullable(),
+  lessonCount: z.number().int().min(0),
+  exerciseCount: z.number().int().min(0),
+  concepts: z.array(guideConceptLinkSchema),
+  relatedGuide: guideRelatedLinkSchema.nullable(),
+});
+
+export const listPublishedGuidesResponseSchema = z.object({
+  items: z.array(guideSummarySchema),
+});
+
+export const guideDetailResponseSchema = guideSummarySchema.extend({
+  lessons: z.array(guideLessonSchema),
+  exercises: z.array(guideExercisePublicRefSchema),
+});
+
+export const guideProgressItemSchema = z.object({
+  guideId: z.string().min(1),
+  guideSlug: z.string().min(1),
+  guideTitle: z.string().min(1),
+  completedCount: z.number().int().min(0),
+  totalCount: z.number().int().min(0),
+  percent: z.number().int().min(0).max(100),
+  status: z.enum(['NOT_STARTED', 'IN_PROGRESS', 'COMPLETED']),
+  ctaLabel: z.enum(['Começar', 'Continuar', 'Revisar']),
+  nextExercise: z
+    .object({
+      id: z.string().min(1),
+      slug: z.string().min(1),
+      title: z.string().min(1),
+      position: z.number().int().min(1),
+      href: z.string().min(1),
+    })
+    .nullable(),
+  relatedGuide: guideRelatedLinkSchema.nullable(),
+  completedExplanations: z.array(
+    z.object({
+      exerciseId: z.string().min(1),
+      exerciseSlug: z.string().min(1),
+      exerciseTitle: z.string().min(1),
+      position: z.number().int().min(1),
+      explanationMarkdown: z.string(),
+      isCorrect: z.boolean(),
+    }),
+  ),
+});
+
+export const meuEspacoTotalsSchema = z.object({
+  totalGuides: z.number().int().min(0),
+  completedGuides: z.number().int().min(0),
+  inProgressGuides: z.number().int().min(0),
+  favoriteGuides: z.number().int().min(0),
+  completedExercises: z.number().int().min(0),
+  totalExercises: z.number().int().min(0),
+});
+
+export const meuEspacoNextActivitySchema = z.object({
+  guideSlug: z.string().min(1),
+  guideTitle: z.string().min(1),
+  exerciseSlug: z.string().nullable(),
+  exerciseTitle: z.string().nullable(),
+  label: z.string().min(1),
+  href: z.string().min(1),
+});
+
+export const importPreviewGuideItemSchema = z.object({
+  guideId: z.string().min(1),
+  guideSlug: z.string().min(1),
+  guideTitle: z.string().min(1),
+  uniqueExercises: z.number().int().min(0),
+  attemptCount: z.number().int().min(0),
+});
+
+export const importPreviewResponseSchema = z.object({
+  eligible: z.boolean(),
+  uniqueExercises: z.number().int().min(0),
+  totalAttempts: z.number().int().min(0),
+  guides: z.array(importPreviewGuideItemSchema),
+  targetAccountMasked: z.string(),
+  retentionDays: z.number().int().min(1),
+  expiresAt: z.string().nullable(),
+  previewToken: z.string().nullable(),
+});
+
+export const executeImportResponseSchema = z.object({
+  imported: z.boolean(),
+  idempotentReplay: z.boolean(),
+  importedAttempts: z.number().int().min(0),
+  totalTargetAttempts: z.number().int().min(0),
+  newCompletions: z.number().int().min(0),
+  totalDistinctCompletions: z.number().int().min(0),
+  guideProgress: z.number().int().min(0).max(100),
+  primaryGuideSlug: z.string().nullable(),
+});
+
+export const meuEspacoGuideCardSchema = z.object({
+  guideId: z.string().min(1),
+  guideSlug: z.string().min(1),
+  guideTitle: z.string().min(1),
+  guideStatus: z.enum(['PUBLISHED', 'ARCHIVED']),
+  isFavorite: z.boolean(),
+  completedCount: z.number().int().min(0),
+  totalCount: z.number().int().min(0),
+  percent: z.number().int().min(0).max(100),
+  status: z.enum(['NOT_STARTED', 'IN_PROGRESS', 'COMPLETED']),
+  lastActivityAt: z.string().nullable(),
+  nextExerciseSlug: z.string().nullable(),
+  nextExerciseTitle: z.string().nullable(),
+  actionLabel: z.enum(['Começar', 'Continuar', 'Revisar']),
+  actionHref: z.string().min(1),
+  archivedNotice: z.string().nullable(),
+});
+
+export const meuEspacoDashboardResponseSchema = z.object({
+  actorKind: z.enum(['account', 'visitor', 'anonymous']),
+  retentionDays: z.number().int().min(1),
+  lastActivityAt: z.string().nullable(),
+  totals: meuEspacoTotalsSchema,
+  nextActivity: meuEspacoNextActivitySchema.nullable(),
+  importPreview: importPreviewResponseSchema.nullable(),
+  continueGuides: z.array(meuEspacoGuideCardSchema),
+  favoriteGuides: z.array(meuEspacoGuideCardSchema),
+  completedGuides: z.array(meuEspacoGuideCardSchema),
+  allGuides: z.array(meuEspacoGuideCardSchema),
+});
+
+export type MeuEspacoTotals = z.infer<typeof meuEspacoTotalsSchema>;
+export type MeuEspacoNextActivity = z.infer<typeof meuEspacoNextActivitySchema>;
+export type ImportPreviewGuideItem = z.infer<typeof importPreviewGuideItemSchema>;
+export type ImportPreviewResponse = z.infer<typeof importPreviewResponseSchema>;
+export type ExecuteImportRequest = { confirm: boolean; previewToken?: string | null };
+export type ExecuteImportResponse = z.infer<typeof executeImportResponseSchema>;
+export type MeuEspacoGuideCard = z.infer<typeof meuEspacoGuideCardSchema>;
+export type MeuEspacoDashboardResponse = z.infer<typeof meuEspacoDashboardResponseSchema>;
+
+export const meLearningProgressResponseSchema = z.object({
+  actorKind: z.enum(['account', 'visitor', 'anonymous']),
+  guides: z.array(guideProgressItemSchema),
+  totals: meuEspacoTotalsSchema.optional(),
+  nextActivity: meuEspacoNextActivitySchema.nullable().optional(),
+});
+
+export const tutorSourceLinkSchema = z.object({
+  lessonId: z.string().min(1),
+  revision: z.string().min(1),
+  anchor: z.string().min(1),
+  url: z.string().min(1),
+  excerpt: z.string(),
+});
+
+export const tutorHintResponseSchema = z.object({
+  mode: z.enum(['local', 'grounded']),
+  reason: z.string().nullable(),
+  hint: z.string(),
+  sources: z.array(tutorSourceLinkSchema),
+  level: z.union([z.literal(1), z.literal(2)]),
+  latencyMs: z.number(),
+});
+
+export const tutorTelemetryResponseSchema = z.object({
+  totalRequests: z.number().int().min(0),
+  localCount: z.number().int().min(0),
+  groundedCount: z.number().int().min(0),
+  insufficientEvidenceCount: z.number().int().min(0),
+  budgetRejectedCount: z.number().int().min(0),
+  citationValidationFailedCount: z.number().int().min(0),
+  providerErrorCount: z.number().int().min(0),
+  avgLatencyMs: z.number().min(0),
+  totalEstimatedCostCents: z.number().int().min(0),
+  providerEnabled: z.boolean(),
+  dailyBudgetCents: z.number().int().min(0),
+  remainingBudgetCents: z.number().int().min(0),
+});
 
 export const USER_ROLE_VALUES = ['member', 'editor', 'moderator', 'admin'] as const;
 export type UserRole = (typeof USER_ROLE_VALUES)[number];
@@ -194,6 +521,9 @@ export const apiErrorResponseSchema = z.object({
   message: z.string().min(1),
   requestId: z.string().min(1),
   details: z.array(apiFieldErrorSchema).optional(),
+  currentVersion: z.number().int().optional(),
+  currentSnapshot: z.record(z.string(), z.unknown()).optional(),
+  retryAfterSeconds: z.number().int().min(1).optional(),
 });
 
 export const articleTypeSchema = z.enum(ARTICLE_TYPE_VALUES);
@@ -271,6 +601,73 @@ export const currentUserProfileSchema = z.object({
 export const publicAuthConfigSchema = z.object({
   googleEnabled: z.boolean(),
   verificationResendCooldownSeconds: z.number().int().min(0),
+});
+
+export const exerciseGuideContextSchema = z.object({
+  guideId: z.string().min(1),
+  guideSlug: z.string().min(1),
+  guideTitle: z.string().min(1),
+  position: z.number().int().min(1),
+  totalExercises: z.number().int().min(1),
+});
+
+export const publicExerciseSummarySchema = z.object({
+  id: z.string().min(1),
+  slug: z.string().min(1),
+  revisionId: z.string().min(1),
+  title: z.string().min(1),
+  summary: z.string().nullable(),
+  difficulty: z.string().min(1),
+  topicSlug: z.string().nullable(),
+  guide: exerciseGuideContextSchema.nullable(),
+  completed: z.boolean(),
+  firstAttemptCorrect: z.boolean().nullable(),
+});
+
+export const listPublishedExercisesResponseSchema = z.object({
+  items: z.array(publicExerciseSummarySchema),
+});
+
+export const exerciseOptionSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+});
+
+export const publicExerciseDetailSchema = publicExerciseSummarySchema.extend({
+  promptMarkdown: z.string(),
+  sourceExcerpt: z.string().nullable(),
+  options: z.array(exerciseOptionSchema),
+  nextExerciseSlug: z.string().nullable(),
+  guideProgress: z.number().int().min(0).max(100),
+  attemptCount: z.number().int().min(0),
+});
+
+export const exerciseStartResponseSchema = z.object({
+  actorKind: z.enum(['VISITOR', 'ACCOUNT']),
+  exerciseId: z.string().min(1),
+  exerciseSlug: z.string().min(1),
+  revisionId: z.string().min(1),
+  startedAt: z.string().datetime({ offset: true }),
+});
+
+export const submitExerciseAttemptResponseSchema = z.object({
+  attemptId: z.string().min(1),
+  exerciseId: z.string().min(1),
+  exerciseSlug: z.string().min(1),
+  revisionId: z.string().min(1),
+  correct: z.boolean(),
+  firstAttempt: z.boolean(),
+  attemptOrder: z.number().int().min(1),
+  feedback: z.string(),
+  explanation: z.string(),
+  hint: z.string().nullable(),
+  progress: z.number().int().min(0).max(100),
+  completed: z.boolean(),
+  nextAction: z.object({
+    label: z.string().min(1),
+    href: z.string().min(1),
+    kind: z.enum(['next_exercise', 'back_to_guide', 'back_to_labs']),
+  }),
 });
 
 export interface OrbyzePublicClientOptions {
@@ -482,7 +879,7 @@ async function performApiRequest<TData>(
             httpStatus: response.status,
             requestId: parsedError.data.requestId ?? headerRequestId,
             data: null,
-            error: parsedError.data,
+            error: parsedError.data as unknown as ApiErrorResponse,
             errorMessage: parsedError.data.message,
           };
         }
@@ -685,6 +1082,227 @@ export function createOrbyzePublicClient(options: OrbyzePublicClientOptions) {
       );
     },
 
+    listAdminContents(
+      query: {
+        kind?: string;
+        authorId?: string;
+        status?: string;
+        workingState?: string;
+        topic?: string;
+        dateFrom?: string;
+        dateTo?: string;
+        q?: string;
+      } = {},
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<ListAdminContentsResponse>> {
+      const searchParams = new URLSearchParams();
+      for (const [key, val] of Object.entries(query)) {
+        if (val !== undefined && val !== '') {
+          searchParams.set(key, val);
+        }
+      }
+      const qs = searchParams.toString();
+      const url = qs
+        ? `${normalizedBaseUrl}/api/v1/admin/contents?${qs}`
+        : `${normalizedBaseUrl}/api/v1/admin/contents`;
+
+      return performApiRequest<ListAdminContentsResponse>(
+        url,
+        'GET',
+        z.object({ items: z.array(z.any()) }) as unknown as z.ZodType<ListAdminContentsResponse>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    getAdminContentDetail(
+      id: string,
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<AdminContentDetail>> {
+      return performApiRequest<AdminContentDetail>(
+        `${normalizedBaseUrl}/api/v1/admin/contents/${encodeURIComponent(id)}`,
+        'GET',
+        z.record(z.string(), z.unknown()) as unknown as z.ZodType<AdminContentDetail>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    getAdminContentPreview(
+      id: string,
+      revisionId?: string,
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<AdminContentPreview>> {
+      const qs = revisionId ? `?revisionId=${encodeURIComponent(revisionId)}` : '';
+      return performApiRequest<AdminContentPreview>(
+        `${normalizedBaseUrl}/api/v1/admin/contents/${encodeURIComponent(id)}/preview${qs}`,
+        'GET',
+        z.record(z.string(), z.unknown()) as unknown as z.ZodType<AdminContentPreview>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    createAdminContent(
+      payload: Record<string, unknown>,
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<AdminContentDetail>> {
+      return performApiRequest<AdminContentDetail>(
+        `${normalizedBaseUrl}/api/v1/admin/contents`,
+        'POST',
+        z.record(z.string(), z.unknown()) as unknown as z.ZodType<AdminContentDetail>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { body: payload, signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    saveAdminContentRevision(
+      id: string,
+      payload: { baseVersion: number; changes: Record<string, unknown>; comment?: string },
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<AdminContentDetail>> {
+      return performApiRequest<AdminContentDetail>(
+        `${normalizedBaseUrl}/api/v1/admin/contents/${encodeURIComponent(id)}`,
+        'PATCH',
+        z.record(z.string(), z.unknown()) as unknown as z.ZodType<AdminContentDetail>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { body: payload, signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    submitAdminContentRevision(
+      id: string,
+      payload: { revisionId: string; comment?: string },
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<AdminContentDetail>> {
+      return performApiRequest<AdminContentDetail>(
+        `${normalizedBaseUrl}/api/v1/admin/contents/${encodeURIComponent(id)}/submit`,
+        'POST',
+        z.record(z.string(), z.unknown()) as unknown as z.ZodType<AdminContentDetail>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { body: payload, signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    returnAdminContentToDraft(
+      id: string,
+      payload: { revisionId: string; comment?: string },
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<AdminContentDetail>> {
+      return performApiRequest<AdminContentDetail>(
+        `${normalizedBaseUrl}/api/v1/admin/contents/${encodeURIComponent(id)}/return-draft`,
+        'POST',
+        z.record(z.string(), z.unknown()) as unknown as z.ZodType<AdminContentDetail>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { body: payload, signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    publishAdminContentRevision(
+      id: string,
+      payload: { revisionId: string; version: number; comment?: string },
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<PublishContentResponse>> {
+      return performApiRequest<PublishContentResponse>(
+        `${normalizedBaseUrl}/api/v1/admin/contents/${encodeURIComponent(id)}/publish`,
+        'POST',
+        z.record(z.string(), z.unknown()) as unknown as z.ZodType<PublishContentResponse>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { body: payload, signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    archiveAdminContent(
+      id: string,
+      payload: { reason: string; version?: number },
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<PublishContentResponse>> {
+      return performApiRequest<PublishContentResponse>(
+        `${normalizedBaseUrl}/api/v1/admin/contents/${encodeURIComponent(id)}/archive`,
+        'POST',
+        z.record(z.string(), z.unknown()) as unknown as z.ZodType<PublishContentResponse>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { body: payload, signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    restoreAdminContentToDraft(
+      id: string,
+      payload: { comment?: string } = {},
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<AdminContentDetail>> {
+      return performApiRequest<AdminContentDetail>(
+        `${normalizedBaseUrl}/api/v1/admin/contents/${encodeURIComponent(id)}/restore-draft`,
+        'POST',
+        z.record(z.string(), z.unknown()) as unknown as z.ZodType<AdminContentDetail>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { body: payload, signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    getEditorialPendencies(
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<EditorialPendenciesResponse>> {
+      return performApiRequest<EditorialPendenciesResponse>(
+        `${normalizedBaseUrl}/api/v1/admin/editorial/pendencies`,
+        'GET',
+        z.record(z.string(), z.unknown()) as unknown as z.ZodType<EditorialPendenciesResponse>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    getEditorialReferences(
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<EditorialReferencesResponse>> {
+      return performApiRequest<EditorialReferencesResponse>(
+        `${normalizedBaseUrl}/api/v1/admin/editorial/references`,
+        'GET',
+        z.record(z.string(), z.unknown()) as unknown as z.ZodType<EditorialReferencesResponse>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    processEditorialEvents(
+      payload: { eventId?: string; includeFailed?: boolean; limit?: number } = {},
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<ProcessEditorialEventsResponse>> {
+      return performApiRequest<ProcessEditorialEventsResponse>(
+        `${normalizedBaseUrl}/api/v1/admin/editorial/events/process`,
+        'POST',
+        z.record(z.string(), z.unknown()) as unknown as z.ZodType<ProcessEditorialEventsResponse>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { body: payload, signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
     getConceptGraph(
       query: ConceptGraphQuery = {},
       callOptions?: RequestCallOptions,
@@ -719,6 +1337,531 @@ export function createOrbyzePublicClient(options: OrbyzePublicClientOptions) {
         `${normalizedBaseUrl}/api/v1/concepts/${encodeURIComponent(slug)}`,
         'GET',
         conceptDetailResponseSchema,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    listPublishedExercises(
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<ListPublishedExercisesResponse>> {
+      return performApiRequest<ListPublishedExercisesResponse>(
+        `${normalizedBaseUrl}/api/v1/exercises`,
+        'GET',
+        listPublishedExercisesResponseSchema,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    getPublishedExercise(
+      idOrSlug: string,
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<PublicExerciseDetail>> {
+      return performApiRequest<PublicExerciseDetail>(
+        `${normalizedBaseUrl}/api/v1/exercises/${encodeURIComponent(idOrSlug)}`,
+        'GET',
+        publicExerciseDetailSchema,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    startExercise(
+      idOrSlug: string,
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<ExerciseStartResponse>> {
+      return performApiRequest<ExerciseStartResponse>(
+        `${normalizedBaseUrl}/api/v1/exercises/${encodeURIComponent(idOrSlug)}/start`,
+        'POST',
+        exerciseStartResponseSchema,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { body: {}, signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    submitExerciseAttempt(
+      idOrSlug: string,
+      payload: SubmitExerciseAttemptRequest,
+      idempotencyKey: string,
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<SubmitExerciseAttemptResponse>> {
+      return performApiRequest<SubmitExerciseAttemptResponse>(
+        `${normalizedBaseUrl}/api/v1/exercises/${encodeURIComponent(idOrSlug)}/attempts`,
+        'POST',
+        submitExerciseAttemptResponseSchema,
+        fetchFn,
+        timeoutMs,
+        {
+          ...defaultHeaders,
+          ...callOptions?.headers,
+          'Idempotency-Key': idempotencyKey,
+        },
+        {
+          body: payload,
+          signal: callOptions?.signal,
+          credentials: callOptions?.credentials,
+        },
+      );
+    },
+
+    listPublishedGuides(
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<ListPublishedGuidesResponse>> {
+      return performApiRequest<ListPublishedGuidesResponse>(
+        `${normalizedBaseUrl}/api/v1/guides`,
+        'GET',
+        listPublishedGuidesResponseSchema,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    getPublishedGuideBySlug(
+      slug: string,
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<GuideDetailResponse>> {
+      return performApiRequest<GuideDetailResponse>(
+        `${normalizedBaseUrl}/api/v1/guides/${encodeURIComponent(slug)}`,
+        'GET',
+        guideDetailResponseSchema,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    getMyLearningProgress(
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<MeLearningProgressResponse>> {
+      return performApiRequest<MeLearningProgressResponse>(
+        `${normalizedBaseUrl}/api/v1/me/progress`,
+        'GET',
+        meLearningProgressResponseSchema as unknown as z.ZodType<MeLearningProgressResponse>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    getMeuEspacoDashboard(
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<MeuEspacoDashboardResponse>> {
+      return performApiRequest<MeuEspacoDashboardResponse>(
+        `${normalizedBaseUrl}/api/v1/me/space`,
+        'GET',
+        meuEspacoDashboardResponseSchema,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    getVisitorImportPreview(
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<ImportPreviewResponse>> {
+      return performApiRequest<ImportPreviewResponse>(
+        `${normalizedBaseUrl}/api/v1/me/import-preview`,
+        'GET',
+        importPreviewResponseSchema,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    executeVisitorImport(
+      payload: ExecuteImportRequest,
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<ExecuteImportResponse>> {
+      return performApiRequest<ExecuteImportResponse>(
+        `${normalizedBaseUrl}/api/v1/me/imports`,
+        'POST',
+        executeImportResponseSchema,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { body: payload, signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    async setGuideFavorite(
+      slug: string,
+      favorite: boolean,
+      callOptions?: RequestCallOptions,
+    ): Promise<{ ok: true; status: number } | { ok: false; status: number; message: string }> {
+      const response = await fetchFn(
+        `${normalizedBaseUrl}/api/v1/me/favorites/guides/${encodeURIComponent(slug)}`,
+        {
+          method: favorite ? 'PUT' : 'DELETE',
+          headers: { ...defaultHeaders, ...callOptions?.headers },
+          signal: callOptions?.signal,
+          credentials: callOptions?.credentials ?? 'include',
+        },
+      );
+      if (response.ok) {
+        return { ok: true, status: response.status };
+      }
+      return {
+        ok: false,
+        status: response.status,
+        message: 'Não foi possível atualizar favorito.',
+      };
+    },
+
+    listPublishedTools(
+      query: {
+        task?: string;
+        inputLanguage?: string;
+        interfaceLanguage?: string;
+        free?: boolean;
+        hasApi?: boolean;
+        q?: string;
+      } = {},
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<ListPublishedToolsResponse>> {
+      const searchParams = new URLSearchParams();
+      if (query.task) searchParams.set('task', query.task);
+      if (query.inputLanguage) searchParams.set('inputLanguage', query.inputLanguage);
+      if (query.interfaceLanguage) searchParams.set('interfaceLanguage', query.interfaceLanguage);
+      if (query.free !== undefined) searchParams.set('free', String(query.free));
+      if (query.hasApi !== undefined) searchParams.set('hasApi', String(query.hasApi));
+      if (query.q) searchParams.set('q', query.q);
+      const qs = searchParams.toString();
+      const url = qs
+        ? `${normalizedBaseUrl}/api/v1/tools?${qs}`
+        : `${normalizedBaseUrl}/api/v1/tools`;
+
+      return performApiRequest<ListPublishedToolsResponse>(
+        url,
+        'GET',
+        z.object({ items: z.array(z.any()) }) as unknown as z.ZodType<ListPublishedToolsResponse>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    getPublishedToolBySlug(
+      slug: string,
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<ToolDetail>> {
+      return performApiRequest<ToolDetail>(
+        `${normalizedBaseUrl}/api/v1/tools/${encodeURIComponent(slug)}`,
+        'GET',
+        z.record(z.string(), z.unknown()) as unknown as z.ZodType<ToolDetail>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    comparePublishedTools(
+      slugs: string | readonly string[],
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<CompareToolsResponse>> {
+      const joined = Array.isArray(slugs) ? slugs.join(',') : slugs;
+      const qs = new URLSearchParams({ slugs: String(joined) }).toString();
+      return performApiRequest<CompareToolsResponse>(
+        `${normalizedBaseUrl}/api/v1/tools/compare?${qs}`,
+        'GET',
+        z.record(z.string(), z.unknown()) as unknown as z.ZodType<CompareToolsResponse>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    estimateToolApiCost(
+      payload: EstimateToolCostRequest,
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<EstimateToolCostResponse>> {
+      return performApiRequest<EstimateToolCostResponse>(
+        `${normalizedBaseUrl}/api/v1/tools/estimate`,
+        'POST',
+        z.record(z.string(), z.unknown()) as unknown as z.ZodType<EstimateToolCostResponse>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { body: payload, signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    searchPublishedContent(
+      query: UnifiedSearchQuery = {},
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<UnifiedSearchResponse>> {
+      const searchParams = new URLSearchParams();
+      if (query.q !== undefined && query.q !== '') searchParams.set('q', query.q);
+      if (query.type) searchParams.set('type', query.type);
+      if (query.limit !== undefined) searchParams.set('limit', String(query.limit));
+      if (query.cursor) searchParams.set('cursor', query.cursor);
+      const qs = searchParams.toString();
+      const url = qs
+        ? `${normalizedBaseUrl}/api/v1/search?${qs}`
+        : `${normalizedBaseUrl}/api/v1/search`;
+
+      return performApiRequest<UnifiedSearchResponse>(
+        url,
+        'GET',
+        unifiedSearchResponseSchema as unknown as z.ZodType<UnifiedSearchResponse>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    listHubDiscussions(
+      query: { limit?: number; cursor?: string } = {},
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<HubDiscussionsResponse>> {
+      const searchParams = new URLSearchParams();
+      if (query.limit !== undefined) searchParams.set('limit', String(query.limit));
+      if (query.cursor) searchParams.set('cursor', query.cursor);
+      const qs = searchParams.toString();
+      const url = qs
+        ? `${normalizedBaseUrl}/api/v1/hub/discussions?${qs}`
+        : `${normalizedBaseUrl}/api/v1/hub/discussions`;
+      return performApiRequest<HubDiscussionsResponse>(
+        url,
+        'GET',
+        z.record(z.string(), z.unknown()) as unknown as z.ZodType<HubDiscussionsResponse>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    listArticleComments(
+      articleIdOrSlug: string,
+      query: { limit?: number; cursor?: string } = {},
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<ArticleCommentsResponse>> {
+      const searchParams = new URLSearchParams();
+      if (query.limit !== undefined) searchParams.set('limit', String(query.limit));
+      if (query.cursor) searchParams.set('cursor', query.cursor);
+      const qs = searchParams.toString();
+      const basePath = `${normalizedBaseUrl}/api/v1/articles/${encodeURIComponent(articleIdOrSlug)}/comments`;
+      return performApiRequest<ArticleCommentsResponse>(
+        qs ? `${basePath}?${qs}` : basePath,
+        'GET',
+        z.record(z.string(), z.unknown()) as unknown as z.ZodType<ArticleCommentsResponse>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    getCommentById(
+      commentId: string,
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<CommentThreadResponse>> {
+      return performApiRequest<CommentThreadResponse>(
+        `${normalizedBaseUrl}/api/v1/comments/${encodeURIComponent(commentId)}`,
+        'GET',
+        z.record(z.string(), z.unknown()) as unknown as z.ZodType<CommentThreadResponse>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    listCommentReplies(
+      commentId: string,
+      query: { limit?: number; cursor?: string } = {},
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<CommentRepliesResponse>> {
+      const searchParams = new URLSearchParams();
+      if (query.limit !== undefined) searchParams.set('limit', String(query.limit));
+      if (query.cursor) searchParams.set('cursor', query.cursor);
+      const qs = searchParams.toString();
+      const basePath = `${normalizedBaseUrl}/api/v1/comments/${encodeURIComponent(commentId)}/replies`;
+      return performApiRequest<CommentRepliesResponse>(
+        qs ? `${basePath}?${qs}` : basePath,
+        'GET',
+        z.record(z.string(), z.unknown()) as unknown as z.ZodType<CommentRepliesResponse>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    createArticleComment(
+      articleIdOrSlug: string,
+      payload: CreateCommentRequest,
+      options: { idempotencyKey?: string; callOptions?: RequestCallOptions } = {},
+    ): Promise<ApiCallResult<PublicComment>> {
+      return performApiRequest<PublicComment>(
+        `${normalizedBaseUrl}/api/v1/articles/${encodeURIComponent(articleIdOrSlug)}/comments`,
+        'POST',
+        z.record(z.string(), z.unknown()) as unknown as z.ZodType<PublicComment>,
+        fetchFn,
+        timeoutMs,
+        {
+          ...defaultHeaders,
+          ...options.callOptions?.headers,
+          ...(options.idempotencyKey ? { 'Idempotency-Key': options.idempotencyKey } : {}),
+        },
+        {
+          body: payload,
+          signal: options.callOptions?.signal,
+          credentials: options.callOptions?.credentials,
+        },
+      );
+    },
+
+    editOwnComment(
+      commentId: string,
+      payload: EditCommentRequest,
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<PublicComment>> {
+      return performApiRequest<PublicComment>(
+        `${normalizedBaseUrl}/api/v1/comments/${encodeURIComponent(commentId)}`,
+        'PATCH',
+        z.record(z.string(), z.unknown()) as unknown as z.ZodType<PublicComment>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { body: payload, signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    reportComment(
+      commentId: string,
+      payload: ReportCommentRequest,
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<ReportCreatedResponse>> {
+      return performApiRequest<ReportCreatedResponse>(
+        `${normalizedBaseUrl}/api/v1/comments/${encodeURIComponent(commentId)}/reports`,
+        'POST',
+        z.record(z.string(), z.unknown()) as unknown as z.ZodType<ReportCreatedResponse>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { body: payload, signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    listModerationReports(
+      query: { status?: 'OPEN' | 'ALL'; limit?: number } = {},
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<ListModerationReportsResponse>> {
+      const searchParams = new URLSearchParams();
+      if (query.status) searchParams.set('status', query.status);
+      if (query.limit !== undefined) searchParams.set('limit', String(query.limit));
+      const qs = searchParams.toString();
+      const url = qs
+        ? `${normalizedBaseUrl}/api/v1/admin/reports?${qs}`
+        : `${normalizedBaseUrl}/api/v1/admin/reports`;
+      return performApiRequest<ListModerationReportsResponse>(
+        url,
+        'GET',
+        z.record(z.string(), z.unknown()) as unknown as z.ZodType<ListModerationReportsResponse>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    resolveModerationReport(
+      reportId: string,
+      payload: ResolveModerationRequest,
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<ResolveReportResponse>> {
+      return performApiRequest<ResolveReportResponse>(
+        `${normalizedBaseUrl}/api/v1/admin/reports/${encodeURIComponent(reportId)}/resolve`,
+        'POST',
+        z.record(z.string(), z.unknown()) as unknown as z.ZodType<ResolveReportResponse>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { body: payload, signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    moderateCommentDirectly(
+      commentId: string,
+      payload: ResolveModerationRequest,
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<ModerateCommentResponse>> {
+      return performApiRequest<ModerateCommentResponse>(
+        `${normalizedBaseUrl}/api/v1/admin/comments/${encodeURIComponent(commentId)}/moderate`,
+        'POST',
+        z.record(z.string(), z.unknown()) as unknown as z.ZodType<ModerateCommentResponse>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { body: payload, signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    listModerationActions(
+      query: { commentId?: string; limit?: number } = {},
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<ListModerationActionsResponse>> {
+      const searchParams = new URLSearchParams();
+      if (query.commentId) searchParams.set('commentId', query.commentId);
+      if (query.limit !== undefined) searchParams.set('limit', String(query.limit));
+      const qs = searchParams.toString();
+      const url = qs
+        ? `${normalizedBaseUrl}/api/v1/admin/moderation-actions?${qs}`
+        : `${normalizedBaseUrl}/api/v1/admin/moderation-actions`;
+      return performApiRequest<ListModerationActionsResponse>(
+        url,
+        'GET',
+        z.record(z.string(), z.unknown()) as unknown as z.ZodType<ListModerationActionsResponse>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    requestTutorHint(
+      payload: RequestTutorHint,
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<TutorHintResponse>> {
+      return performApiRequest<TutorHintResponse>(
+        `${normalizedBaseUrl}/api/v1/tutor/hints`,
+        'POST',
+        tutorHintResponseSchema,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { body: payload, signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    getTutorTelemetry(
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<TutorTelemetryResponse>> {
+      return performApiRequest<TutorTelemetryResponse>(
+        `${normalizedBaseUrl}/api/v1/tutor/telemetry`,
+        'GET',
+        tutorTelemetryResponseSchema,
         fetchFn,
         timeoutMs,
         { ...defaultHeaders, ...callOptions?.headers },

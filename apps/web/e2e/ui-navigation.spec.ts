@@ -138,7 +138,8 @@ test.describe('Etapa 06 — Interface, acessibilidade e navegação responsiva',
 
     for (const vp of viewports) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
-      await page.goto('/', { waitUntil: 'networkidle' });
+      await page.goto('/', { waitUntil: 'domcontentloaded' });
+      await expect(page.getByRole('main')).toBeVisible();
       await assertNoHorizontalOverflow(page);
       await page.screenshot({
         path: path.join(SCREENSHOTS_DIR, vp.file),
