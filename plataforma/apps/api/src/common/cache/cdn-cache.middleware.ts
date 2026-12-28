@@ -116,6 +116,7 @@ export function createPublicCacheAndCdnMiddleware(cache: RedisCacheService) {
                 next();
               }),
             5,
+            (val) => val.statusCode === 200,
           );
 
           if (result.cacheStatus === 'HIT') {
@@ -194,6 +195,7 @@ export function createPublicCacheAndCdnMiddleware(cache: RedisCacheService) {
             next();
           }),
         rule.ttlSeconds,
+        (val) => val.statusCode === 200,
       );
 
       if (result.cacheStatus === 'HIT') {

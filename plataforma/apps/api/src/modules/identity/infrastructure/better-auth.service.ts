@@ -393,6 +393,7 @@ export class BetterAuthService implements AuthSessionResolver {
         return this.identityRepository.findAccountById(sessionResult.user.id);
       },
       15,
+      (val) => val !== null,
     );
 
     return value;

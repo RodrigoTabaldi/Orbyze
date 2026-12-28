@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { ContentKind, ContentStatus } from '@prisma/client';
-import { PrismaAiService } from '../../../database/prisma.service.js';
+import { PrismaReadService, PrismaService } from '../../../database/prisma.service.js';
 import type {
   LessonForIndexing,
   StoredChunkRecord,
@@ -23,7 +23,14 @@ function asRecord(value: unknown): Record<string, unknown> {
 
 @Injectable()
 export class PrismaTutorRepository implements TutorRepository {
-  constructor(@Inject(PrismaAiService) private readonly prisma: PrismaAiService) {}
+  private readonly readPrisma: PrismaService;
+
+  constructor(
+    @Inject(PrismaService) private readonly prisma: PrismaService,
+    @Inject(PrismaReadService) readPrisma?: PrismaReadService,
+  ) {
+    this.readPrisma = readPrisma ?? prisma;
+  }
 
   async findPublishedContext(input: {
     lessonId?: string;
@@ -45,7 +52,7 @@ export class PrismaTutorRepository implements TutorRepository {
       };
       const normalizedEx = exerciseKeyMap[input.exerciseId.toUpperCase()] ?? input.exerciseId;
 
-      const exercises = await this.prisma.content.findMany({
+      const exercises = await this.readPrisma.content.findMany({
         where: {
           kind: ContentKind.EXERCISE,
           status: ContentStatus.PUBLISHED,
@@ -114,7 +121,7 @@ export class PrismaTutorRepository implements TutorRepository {
     }
 
     // 2. Carrega guias publicados com suas aulas ordenadas
-    const guides = await this.prisma.content.findMany({
+    const guides = await this.readPrisma.content.findMany({
       where: {
         kind: ContentKind.GUIDE,
         status: ContentStatus.PUBLISHED,
@@ -218,7 +225,7 @@ export class PrismaTutorRepository implements TutorRepository {
   }
 
   async isRevisionStillPublished(guideContentId: string, revisionId: string): Promise<boolean> {
-    const content = await this.prisma.content.findUnique({
+    const content = await this.readPrisma.content.findUnique({
       where: { id: guideContentId },
       select: { status: true, publishedRevisionId: true },
     });
@@ -233,7 +240,7 @@ export class PrismaTutorRepository implements TutorRepository {
     guideContentId: string,
     revisionId: string,
   ): Promise<LessonForIndexing[]> {
-    const content = await this.prisma.content.findUnique({
+    const content = await this.readPrisma.content.findUnique({
       where: { id: guideContentId },
       select: {
         id: true,
@@ -281,7 +288,7 @@ export class PrismaTutorRepository implements TutorRepository {
   }
 
   async listStoredChunks(revisionId: string, embeddingModel: string): Promise<StoredChunkRecord[]> {
-    return this.prisma.contentEmbedding.findMany({
+    return this.readPrisma.contentEmbedding.findMany({
       where: {
         contentRevisionId: revisionId,
         embeddingModel,

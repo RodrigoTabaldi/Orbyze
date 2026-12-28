@@ -48,6 +48,7 @@ export class RedisCacheService implements OnModuleDestroy {
     key: string,
     compute: () => Promise<T>,
     ttlSeconds = this.defaultTtlSeconds,
+    shouldCache: (value: T) => boolean = () => true,
   ): Promise<{ value: T; cacheStatus: 'HIT' | 'MISS' | 'BYPASS' }> {
     if (!this.enabled) {
       return { value: await compute(), cacheStatus: 'BYPASS' };
@@ -82,16 +83,18 @@ export class RedisCacheService implements OnModuleDestroy {
 
     const flight = compute()
       .then(async (result) => {
-        const serialized = JSON.stringify(result);
-        this.setL1(fullKey, serialized, Math.min(ttlSeconds, 5));
-        if (this.redis) {
-          try {
-            if (this.redis.status === 'wait') {
-              await this.redis.connect();
+        if (shouldCache(result)) {
+          const serialized = JSON.stringify(result);
+          this.setL1(fullKey, serialized, Math.min(ttlSeconds, 5));
+          if (this.redis) {
+            try {
+              if (this.redis.status === 'wait') {
+                await this.redis.connect();
+              }
+              await this.redis.set(fullKey, serialized, 'EX', ttlSeconds);
+            } catch {
+              // Falha ao gravar no Redis não impede a resposta ao cliente.
             }
-            await this.redis.set(fullKey, serialized, 'EX', ttlSeconds);
-          } catch {
-            // Falha ao gravar no Redis não impede a resposta ao cliente.
           }
         }
         return result;

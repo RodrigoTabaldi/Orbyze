@@ -18,6 +18,9 @@ export function withPrismaPoolParams(
     if (poolTimeoutSeconds && !parsed.searchParams.has('pool_timeout')) {
       parsed.searchParams.set('pool_timeout', String(poolTimeoutSeconds));
     }
+    if (!parsed.searchParams.has('connect_timeout')) {
+      parsed.searchParams.set('connect_timeout', '10');
+    }
     return parsed.toString();
   } catch {
     return databaseUrl;

@@ -126,7 +126,7 @@ services:
       DATABASE_URL: postgresql://orbyze:orbyze_dev_password@postgres-primary:5432/orbyze_dev
       DATABASE_READ_URL: postgresql://orbyze:orbyze_dev_password@postgres-replica:5432/orbyze_dev
       DATABASE_AI_URL: postgresql://orbyze:orbyze_dev_password@postgres-ai:5432/orbyze_ai
-      PRISMA_CONNECTION_LIMIT: 25
+      PRISMA_CONNECTION_LIMIT: 15
       PRISMA_POOL_TIMEOUT_SECONDS: 15
       REDIS_URL: redis://redis:6379/0
       REDIS_KEY_PREFIX: orbyze:scale
