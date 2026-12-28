@@ -43,6 +43,13 @@ export function AreaIcon({ area, className }: AreaIconProps) {
           <path d="M12 12l6.2-6.2" />
         </svg>
       );
+    case 'artigos-cientificos':
+      return (
+        <svg {...shared}>
+          <path d="M6 3.5h8l4 4V20H6z" />
+          <path d="M14 3.5v4h4M9 12h6M9 15.5h6" />
+        </svg>
+      );
     case 'atlas':
       return (
         <svg {...shared}>

@@ -1,5 +1,14 @@
 export type NavDestinationId =
-  'inicio' | 'radar' | 'atlas' | 'academy' | 'tools' | 'labs' | 'hub' | 'insights' | 'meu-espaco';
+  | 'inicio'
+  | 'radar'
+  | 'artigos-cientificos'
+  | 'atlas'
+  | 'academy'
+  | 'tools'
+  | 'labs'
+  | 'hub'
+  | 'insights'
+  | 'meu-espaco';
 
 export type NavGroupId = 'descoberta' | 'aprendizagem' | 'participacao';
 
@@ -40,8 +49,8 @@ export const ORBYZE_NAV_DESTINATIONS: readonly NavDestination[] = [
   },
   {
     id: 'radar',
-    label: 'Radar',
-    fullName: 'Orbyze Radar',
+    label: 'Notícias',
+    fullName: 'Notícias',
     description: 'Notícias e análises de IA com fontes verificadas e datas de revisão.',
     href: '/radar',
     group: 'descoberta',
@@ -49,9 +58,19 @@ export const ORBYZE_NAV_DESTINATIONS: readonly NavDestination[] = [
     enabledInStage: 'Etapa 08 (ativa)',
   },
   {
+    id: 'artigos-cientificos',
+    label: 'Artigos científicos',
+    fullName: 'Artigos científicos',
+    description: 'Pesquisas e artigos científicos sobre inteligência artificial.',
+    href: '/artigos-cientificos',
+    group: 'descoberta',
+    publicEnabled: true,
+    enabledInStage: 'Área inicial',
+  },
+  {
     id: 'atlas',
-    label: 'Atlas',
-    fullName: 'Orbyze Atlas',
+    label: 'Atlas IA',
+    fullName: 'Atlas IA',
     description: 'Mapa interativo de conceitos com níveis de leitura e pré-requisitos.',
     href: '/atlas',
     group: 'descoberta',
@@ -60,8 +79,8 @@ export const ORBYZE_NAV_DESTINATIONS: readonly NavDestination[] = [
   },
   {
     id: 'academy',
-    label: 'Academy',
-    fullName: 'Orbyze Academy',
+    label: 'Aprender',
+    fullName: 'Aprender',
     description: 'Guias e trilhas de estudo em português com exemplos resolvidos.',
     href: '/academy',
     group: 'aprendizagem',
@@ -90,8 +109,8 @@ export const ORBYZE_NAV_DESTINATIONS: readonly NavDestination[] = [
   },
   {
     id: 'hub',
-    label: 'Hub',
-    fullName: 'Orbyze Hub',
+    label: 'Comunidade',
+    fullName: 'Comunidade',
     description: 'Conversas moderadas da comunidade em torno de dúvidas concretas.',
     href: '/hub',
     group: 'participacao',

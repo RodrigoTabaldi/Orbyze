@@ -39,9 +39,14 @@ export function SectionNavDesktop({
   const exploreContainerRef = React.useRef<HTMLDivElement | null>(null);
   const exploreTriggerRef = React.useRef<HTMLButtonElement | null>(null);
 
-  const inlineItems =
-    destinations.length > maxInline ? destinations.slice(0, maxInline) : destinations;
-  const overflowItems = destinations.length > maxInline ? destinations.slice(maxInline) : [];
+  const mainOrder = ['inicio', 'radar', 'hub', 'academy', 'atlas', 'artigos-cientificos'];
+  const ordered = [...destinations].sort((a, b) => {
+    const aIndex = mainOrder.indexOf(a.id);
+    const bIndex = mainOrder.indexOf(b.id);
+    return (aIndex < 0 ? 99 : aIndex) - (bIndex < 0 ? 99 : bIndex);
+  });
+  const inlineItems = ordered.slice(0, maxInline);
+  const overflowItems = ordered.slice(maxInline);
 
   React.useEffect(() => {
     if (!exploreOpen) {
@@ -70,7 +75,7 @@ export function SectionNavDesktop({
   }, [exploreOpen]);
 
   return (
-    <nav aria-label="Navegação principal" className="hidden items-center gap-1 lg:flex">
+    <nav aria-label="Navegação principal" className="hidden items-center gap-1 min-[1400px]:flex">
       <ul className="flex flex-nowrap items-center gap-1">
         {inlineItems.map((dest) => {
           const active = isActivePath(activePath, dest.href);

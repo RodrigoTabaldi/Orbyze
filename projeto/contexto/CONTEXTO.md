@@ -10,7 +10,13 @@ A Orbyze atende desde quem acabou de descobrir a IA até profissionais, criadore
 
 A cobertura vai dos fundamentos de aprendizado de máquina às aplicações em texto, imagem, áudio, vídeo, programação, automação e robótica. Também inclui pesquisas, agentes, modelos abertos, ética, segurança e impactos da IA no trabalho.
 
-## As sete áreas da Orbyze
+## Navegação e áreas da Orbyze
+
+A navegação principal reúne **Início**, **Notícias**, **Comunidade**, **Aprender**, **Atlas IA** e **Artigos científicos**. O menu **Explorar** reúne Labs, Tools, Insights e Meu espaço. Os nomes internos Radar, Hub e Academy continuam identificando os módulos e suas rotas existentes.
+
+**Artigos científicos** possui uma página própria; o acervo e o cadastro editorial de pesquisas ainda precisam ser implementados. A **Comunidade** usa por enquanto as conversas moderadas vinculadas a artigos; um fórum com publicações próprias, semelhante a comunidades de discussão, é uma evolução desejada, ainda não implementada.
+
+As áreas e módulos existentes são:
 
 - **Radar** — últimas notícias, lançamentos, artigos do blog e análises com fontes.
 - **Atlas** — mapa interativo que explica conceitos e mostra como se relacionam.
@@ -28,7 +34,7 @@ Ao buscar “geração de vídeo”, o visitante pode encontrar o lançamento de
 
 ## Primeira versão e crescimento
 
-O MVP testa as sete áreas em escala reduzida. A base inicial terá três artigos, seis conceitos conectados, três guias, seis exercícios e quatro fichas de ferramentas. O Hub começa com conversas moderadas nos artigos. O Insights mostra os temas mais praticados na Orbyze.
+O MVP testa os módulos existentes em escala reduzida. A base inicial terá três artigos, seis conceitos conectados, três guias, seis exercícios e quatro fichas de ferramentas. O Hub começa com conversas moderadas nos artigos. O Insights mostra os temas mais praticados na Orbyze. O acervo científico próprio e o fórum com publicações independentes não fazem parte do fluxo já implementado.
 
 Qualquer visitante pode pesquisar, ler, comparar e praticar. Com uma conta, pode salvar guias, importar o progresso após confirmação e continuar em outro dispositivo.
 
@@ -47,5 +53,7 @@ O backend será um **monólito modular com Clean Architecture**. Os módulos sep
 ## Experiência e qualidade
 
 Manter a identidade orbital em preto e branco e a navegação acessível por teclado e celular. Identificar fontes, autoria e datas de revisão. Um editor avalia as pautas antes da publicação. O tutor cita o material consultado e os exercícios usam gabaritos revisados.
+
+A interface oferece modo claro e escuro pelo controle no cabeçalho. A preferência fica no navegador; na primeira visita, acompanha o tema do dispositivo.
 
 Durante quatro semanas, avaliar se as pessoas encontram o que procuram, exploram outras áreas e voltam à plataforma. Nas trilhas, medir também conclusão, acerto em um segundo caso e retorno para uma nova prática.

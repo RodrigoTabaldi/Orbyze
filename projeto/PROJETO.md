@@ -6,6 +6,8 @@ A Orbyze conecta notícias, pesquisa, conceitos, aulas, ferramentas e comunidade
 
 ## Estado atual
 
+A navegação principal apresenta Início, Notícias, Comunidade, Aprender, Atlas IA e Artigos científicos; Labs, Tools, Insights e Meu espaço ficam em Explorar. Artigos científicos começa com uma página própria sem acervo publicado. Comunidade utiliza o Hub existente; publicações independentes no estilo fórum são uma evolução a implementar. Os nomes Radar, Hub e Academy permanecem nos módulos e URLs atuais.
+
 Este repositório já contém o monorepo do produto: frontend Next.js, API NestJS, PostgreSQL/Prisma, worker BullMQ, serviço Python/FastAPI, infraestrutura local, testes e documentação operacional. O status de validação e os bloqueios conhecidos estão registrados em [operacao/mvp-acompanhamento.md](operacao/mvp-acompanhamento.md). A publicação continua bloqueada até a conclusão dos itens ali listados.
 
 ## Mapa de leitura

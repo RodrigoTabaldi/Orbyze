@@ -7,6 +7,7 @@ import { AccountNavLink } from './AccountNavLink';
 import { BrandMark } from './BrandMark';
 import { SearchTrigger } from './SearchTrigger';
 import { SectionNavDesktop, SectionNavMobileDrawer } from './SectionNav';
+import { ThemeToggle } from './ThemeToggle';
 
 export interface AppShellProps {
   children: React.ReactNode;
@@ -44,7 +45,7 @@ export function AppShell({
       </a>
 
       <header className="sticky top-0 z-40 border-b border-[#D9D9D9] bg-[#FFFFFF]/95 backdrop-blur-sm">
-        <div className="mx-auto flex w-full max-w-[1200px] items-center justify-between gap-2 px-4 py-3 sm:gap-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-2 px-4 py-3 sm:gap-3 sm:px-6 lg:px-8">
           {/* Esquerda: Marca (e título de seção no celular) */}
           <div className="flex shrink-0 items-center gap-3">
             <Link
@@ -55,7 +56,7 @@ export function AppShell({
               <BrandMark variant="full" size="md" />
             </Link>
             {sectionTitle ? (
-              <span className="font-mono-label truncate border-l border-[#D9D9D9] pl-3 text-xs font-medium uppercase tracking-wider text-[#595959] lg:hidden">
+              <span className="font-mono-label truncate border-l border-[#D9D9D9] pl-3 text-xs font-medium uppercase tracking-wider text-[#595959] min-[1400px]:hidden">
                 {sectionTitle}
               </span>
             ) : null}
@@ -64,24 +65,18 @@ export function AppShell({
           {/* Centro: Seções em telas largas (>= 1024px) */}
           <SectionNavDesktop
             destinations={destinations}
-            maxInline={includeUpcomingNav ? 4 : 5}
+            maxInline={6}
             currentPathOverride={currentPathOverride}
           />
 
           {/* Direita: Busca + Conta (desktop) / Busca + Menu recolhível (mobile/tablet) */}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <ThemeToggle />
             <SearchTrigger includeUpcoming={includeUpcomingNav} variant="icon" />
-
-            <Link
-              href="/meu-espaco"
-              className="hidden min-h-[44px] items-center whitespace-nowrap rounded-full border border-[#D9D9D9] bg-[#FFFFFF] px-3 py-2 text-sm font-semibold text-[#000000] transition-colors hover:border-[#000000] lg:inline-flex xl:px-4"
-            >
-              Meu espaço
-            </Link>
 
             <AccountNavLink initialProfile={currentProfile} />
 
-            <div className="lg:hidden">
+            <div className="min-[1400px]:hidden">
               <SectionNavMobileDrawer
                 destinations={destinations}
                 currentPathOverride={currentPathOverride}

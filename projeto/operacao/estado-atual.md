@@ -16,6 +16,8 @@ A Orbyze está na fase de **estabilização pré-publicação**. O monorepo, as 
 
 ## Bloqueios para declarar o MVP viável
 
+A reorganização de navegação prevê Artigos científicos como área própria, ainda sem acervo ou cadastro editorial específico. A Comunidade continua baseada em discussões de artigos; o formato de fórum com publicações independentes é um objetivo futuro.
+
 1. **Radar automático:** falta fechar o fluxo de ponta a ponta para fontes, persistência de sugestões, agendamento, consumo da fila e revisão editorial no produto.
 2. **Reteste integrado:** repetir a validação completa depois das últimas mudanças, incluindo o worker real e concorrência com processamento manual; repetir testes com banco e navegador após a migração.
 3. **Revisão de produto e segurança:** concluir a revisão das jornadas, acessibilidade, permissões, agentes e prompts.

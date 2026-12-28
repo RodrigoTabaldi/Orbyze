@@ -9,6 +9,7 @@ import { QueryProvider } from '@/components/orbyze/QueryProvider';
 import { RecoverySimulator } from '@/components/orbyze/RecoverySimulator';
 import { SearchTrigger } from '@/components/orbyze/SearchTrigger';
 import { SectionNavDesktop, SectionNavMobileDrawer } from '@/components/orbyze/SectionNav';
+import { ThemeToggle } from '@/components/orbyze/ThemeToggle';
 import {
   ORBYZE_NAV_DESTINATIONS,
   getNavigationDestinations,
@@ -38,23 +39,56 @@ vi.mock('next/link', () => ({
 afterEach(() => {
   cleanup();
   pushMock.mockReset();
+  delete document.documentElement.dataset.theme;
+  localStorage.removeItem('orbyze-theme');
 });
 
 describe('Navegação e inventário de rotas', () => {
-  it('expõe apenas destinos públicos funcionais por padrão e agrupa todos os 9 no catálogo local', () => {
+  it('alterna o tema e guarda a preferência do visitante', async () => {
+    document.documentElement.dataset.theme = 'light';
+    const user = userEvent.setup();
+    render(<ThemeToggle />);
+    await user.click(screen.getByRole('button', { name: 'Ativar modo escuro' }));
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    expect(localStorage.getItem('orbyze-theme')).toBe('dark');
+    await user.click(screen.getByRole('button', { name: 'Ativar modo claro' }));
+    expect(document.documentElement.dataset.theme).toBe('light');
+    expect(localStorage.getItem('orbyze-theme')).toBe('light');
+  });
+  it('expõe os destinos públicos e agrupa os 10 no catálogo local', () => {
     const publicOnly = getNavigationDestinations();
     expect(publicOnly.every((d) => d.publicEnabled)).toBe(true);
     expect(publicOnly.some((d) => d.id === 'inicio')).toBe(true);
     expect(publicOnly.some((d) => d.id === 'atlas')).toBe(true);
 
     const all = getNavigationDestinations({ includeUpcoming: true });
-    expect(all).toHaveLength(9);
+    expect(all).toHaveLength(10);
     const grouped = groupDestinations(all);
     expect(grouped.map((g) => g.label)).toEqual(['Descoberta', 'Aprendizagem', 'Participação']);
 
     expect(isActivePath('/', '/')).toBe(true);
     expect(isActivePath('/radar', '/')).toBe(false);
     expect(isActivePath('/radar/artigo-1', '/radar')).toBe(true);
+  });
+
+  it('apresenta os seis destinos principais e mantém as demais áreas em Explorar', async () => {
+    const user = userEvent.setup();
+    render(<SectionNavDesktop destinations={ORBYZE_NAV_DESTINATIONS} maxInline={6} />);
+    const navigation = screen.getByRole('navigation', { name: 'Navegação principal' });
+    const labels = Array.from(navigation.querySelectorAll('ul a')).map((link) => link.textContent);
+    expect(labels).toEqual([
+      'Início',
+      'Notícias',
+      'Comunidade',
+      'Aprender',
+      'Atlas IA',
+      'Artigos científicos',
+    ]);
+    await user.click(screen.getByRole('button', { name: 'Explorar' }));
+    expect(screen.getByRole('menuitem', { name: /Orbyze Labs/ })).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: /Orbyze Tools/ })).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: /Orbyze Insights/ })).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: /Meu espaço/ })).toBeTruthy();
   });
 
   it('SectionNavDesktop agrupa excedente no menu "Explorar" e fecha com Escape restaurando o foco', async () => {

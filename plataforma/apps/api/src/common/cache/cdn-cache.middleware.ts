@@ -181,8 +181,9 @@ export function createPublicCacheAndCdnMiddleware(cache: RedisCacheService) {
                 chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk)));
               }
               const body = Buffer.concat(chunks).toString('utf8');
-              const contentType =
-                String(res.getHeader('content-type') || 'application/json; charset=utf-8');
+              const contentType = String(
+                res.getHeader('content-type') || 'application/json; charset=utf-8',
+              );
               resolve({
                 statusCode: res.statusCode,
                 contentType,

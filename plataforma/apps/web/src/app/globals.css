@@ -75,6 +75,75 @@ body {
   overflow-x: clip;
 }
 
+/* O tema acompanha os tokens monocromáticos já usados nas áreas existentes. */
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --orbyze-white: #000000;
+  --orbyze-ink: #f5f5f5;
+  --orbyze-focus-light: #ffffff;
+}
+
+html[data-theme='dark'] :is([class~='bg-[#FFFFFF]'], [class~='bg-[#FFFFFF]/95']) {
+  background-color: #000000;
+}
+
+html[data-theme='dark']
+  :is(
+    [class~='bg-[#F2F2F2]'],
+    [class~='bg-[#F7F7F7]'],
+    [class~='bg-[#FAFAFA]'],
+    [class~='bg-[#F9F9F9]']
+  ) {
+  background-color: #000000;
+}
+
+html[data-theme='dark']
+  :is(
+    [class~='text-[#000000]'],
+    [class~='text-[#111111]'],
+    [class~='text-[#242424]'],
+    [class~='text-[#404040]']
+  ) {
+  color: #f5f5f5;
+}
+
+html[data-theme='dark'] :is([class~='text-[#595959]'], [class~='text-[#737373]']) {
+  color: #c2c2c2;
+}
+
+html[data-theme='dark']
+  :is([class~='border-[#D9D9D9]'], [class~='border-[#000000]'], [class~='border-[#E5E5E5]']) {
+  border-color: #555555;
+}
+
+html[data-theme='dark'] :is([class~='hover:bg-[#F2F2F2]'], [class~='hover:bg-[#FFFFFF]']):hover {
+  background-color: #303030;
+}
+
+html[data-theme='dark'] [class~='hover:border-[#000000]']:hover {
+  border-color: #eeeeee;
+}
+
+/* Botões e itens ativos continuam distinguíveis das superfícies escuras. */
+html[data-theme='dark'] :is(a, button)[class~='bg-[#000000]'] {
+  background-color: #f5f5f5;
+  color: #111111;
+}
+
+html[data-theme='dark'] :is(a, button)[class~='bg-[#000000]']:hover {
+  background-color: #d9d9d9;
+}
+
+html[data-theme='dark']
+  :is(a, button)[class~='bg-[#000000]']
+  :is([class~='text-[#FFFFFF]'], [class~='text-[#F2F2F2]']) {
+  color: #111111;
+}
+
+html[data-theme='dark'] :is(input, textarea)[class*='placeholder:text-']::placeholder {
+  color: #bdbdbd;
+}
+
 /* Tipografia editorial da Orbyze */
 .font-mono-label {
   font-family: var(--font-mono);
