@@ -2,22 +2,27 @@
 
 **Tudo sobre inteligência artificial, em um só lugar.**
 
-Abra [PROJETO.md](PROJETO.md) para consultar a visão de produto, as referências e os vinte prompts de implementação.
+A Orbyze é uma plataforma em português que conecta notícias, conceitos, aprendizagem, ferramentas e comunidade. Este repositório contém o monorepo funcional do MVP e sua documentação de produto, engenharia e operação.
 
-Consulte também:
+## Comece por aqui
 
-- [Contexto do produto](CONTEXTO.md)
-- [Decisão de arquitetura (ADR 001)](docs/adr/001-arquitetura.md)
-- [Módulos, Clean Architecture e contrato OpenAPI (ADR 002)](docs/adr/002-modulos-e-contratos.md)
-- [Modelo de dados, migrações e integridade](docs/dados.md)
-- [Guia de ambiente local, diagnóstico e recuperação](docs/ambiente-local.md)
-- [Diário de execução](docs/execucao.md)
+- [Visão geral do produto, estado atual e roteiro](PROJETO.md)
+- [Contexto do produto e regras editoriais](docs/contexto/CONTEXTO.md)
+- [Índice de documentação, identidade e materiais de referência](docs/README.md)
+- [Fase atual do projeto e próximos bloqueios](docs/operacao/estado-atual.md)
+- [Acompanhamento do MVP e bloqueios conhecidos](docs/operacao/mvp-acompanhamento.md)
+- [Instruções para desenvolvimento local](#instalação-infraestrutura-ci-local-e-encerramento)
+
+## Estado do MVP
+
+O produto e os serviços principais estão implementados e têm verificações automatizadas. O projeto está em **estabilização pré-publicação** e o MVP ainda não está liberado: a coleta automática do Radar, a validação final e configurações reais de produção seguem pendentes. Veja a [fase atual](docs/operacao/estado-atual.md) e o [registro detalhado](docs/operacao/mvp-acompanhamento.md).
 
 ## Estrutura do repositório
 
 ```text
 Orbyze/
 ├── .github/workflows/ci.yml # Integração contínua (banco/fila efêmeros, lockfiles fixos)
+├── .vscode/                 # Oculta dependências e saídas geradas no Explorer
 ├── infra/
 │   ├── compose.yaml         # PostgreSQL+pgvector, Redis e Mailpit (volumes nomeados)
 │   └── postgres/init/       # Inicialização da extensão pgvector
@@ -31,9 +36,15 @@ Orbyze/
 ├── services/
 │   └── ai/                  # Serviço interno Python com FastAPI, Pydantic e uv (:8000)
 ├── scripts/                 # Scripts portáveis Node.js (Windows e Linux, sem Bash)
-├── docs/                    # ADR, ambiente local, execução e PDFs de referência
-├── marca/                   # Vetores originais da marca Orbyze
-└── prompts/                 # Os 20 prompts de engenharia do MVP
+├── docs/                    # Documentação agrupada por assunto
+│   ├── contexto/            # Visão e contexto do produto
+│   ├── engenharia/          # Arquitetura, dados, componentes e ADRs
+│   ├── identidade/          # Manual visual e vetores fonte da marca
+│   ├── operacao/            # Execução, acompanhamento, validação e produção
+│   ├── produto/             # Escopo, Atlas, Radar e métricas
+│   ├── evidencias/          # Capturas dos fluxos e testes
+│   └── prompts/             # Os 20 prompts históricos de engenharia do MVP
+└── turbo.json               # Orquestração de tarefas do monorepo
 ```
 
 ## Pré-requisitos
@@ -130,7 +141,7 @@ pnpm dev
 pnpm infra:down
 ```
 
-Para encerrar os processos iniciados por `pnpm dev`, pressione `Ctrl+C` (ou envie `SIGTERM`). Para detalhes sobre portas, classificação das variáveis, comportamento degradado e isolamento de falhas, consulte [docs/ambiente-local.md](docs/ambiente-local.md).
+Para encerrar os processos iniciados por `pnpm dev`, pressione `Ctrl+C` (ou envie `SIGTERM`). Para detalhes sobre portas, classificação das variáveis, comportamento degradado e isolamento de falhas, consulte [docs/operacao/ambiente-local.md](docs/operacao/ambiente-local.md).
 
 ## Criação segura do primeiro administrador (sem senha padrão)
 

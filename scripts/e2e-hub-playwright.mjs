@@ -409,7 +409,7 @@ async function main() {
     console.log(
       JSON.stringify({
         status: 'passed',
-        screenshot: 'docs/capturas/etapa-14/fila-moderacao.png',
+        screenshot: 'docs/evidencias/capturas/etapa-14/fila-moderacao.png',
         t1_preview_and_load_all: 'passed',
         t2_hide_root_keep_replies_hub_and_direct: 'passed',
         t3_rate_limit_429_and_moderation_queue: 'passed',

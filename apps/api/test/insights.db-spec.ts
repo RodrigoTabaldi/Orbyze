@@ -103,7 +103,7 @@ describe('Insights com PostgreSQL', () => {
     expect(visible.topics).toHaveLength(1);
     expect(visible.topics[0]!.people).toBe(10);
     const query = readFileSync(
-      path.resolve(process.cwd(), '../../docs/consultas-metricas.sql'),
+      path.resolve(process.cwd(), '../../docs/produto/consultas-metricas.sql'),
       'utf8',
     ).replaceAll(":'as_of'::timestamptz", `'${now.toISOString()}'::timestamptz`);
     const sql = await prisma.$queryRawUnsafe<{ tema: string; pessoas: bigint }[]>(query);

@@ -2,7 +2,7 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 
-const CAPTURES_DIR = path.resolve(process.cwd(), '../../docs/capturas/etapa-15');
+const CAPTURES_DIR = path.resolve(process.cwd(), '../../docs/evidencias/capturas/etapa-15');
 mkdirSync(CAPTURES_DIR, { recursive: true });
 
 test.describe('Etapa 15 — Página inicial e busca unificada (E2E)', () => {
