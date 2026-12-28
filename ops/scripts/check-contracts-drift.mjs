@@ -38,7 +38,9 @@ export async function checkContractsDrift(options = {}) {
       const expected = normalizeLineEndings(fs.readFileSync(tempOpenApiPath, 'utf8'));
       const actual = normalizeLineEndings(fs.readFileSync(committedOpenApiPath, 'utf8'));
       if (expected !== actual) {
-        mismatches.push('packages/contracts/openapi.json diverge do esquema OpenAPI atual da API.');
+        mismatches.push(
+          'plataforma/packages/contracts/openapi.json diverge do esquema OpenAPI atual da API.',
+        );
       }
     }
 
@@ -49,7 +51,7 @@ export async function checkContractsDrift(options = {}) {
       const actual = normalizeLineEndings(fs.readFileSync(committedSchemaPath, 'utf8'));
       if (expected !== actual) {
         mismatches.push(
-          'packages/contracts/src/generated/api-schema.ts diverge do contrato OpenAPI atual.',
+          'plataforma/packages/contracts/src/generated/api-schema.ts diverge do contrato OpenAPI atual.',
         );
       }
     }

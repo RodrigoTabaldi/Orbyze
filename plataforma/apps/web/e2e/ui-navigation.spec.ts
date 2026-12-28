@@ -2,7 +2,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 
-const SCREENSHOTS_DIR = path.resolve(__dirname, '..', '..', '..', 'docs', 'capturas', 'etapa-06');
+const SCREENSHOTS_DIR = path.resolve(
+  __dirname,
+  '..',
+  '..',
+  '..',
+  '..',
+  'projeto',
+  'evidencias',
+  'capturas',
+  'etapa-06',
+);
 
 test.beforeAll(() => {
   fs.mkdirSync(SCREENSHOTS_DIR, { recursive: true });

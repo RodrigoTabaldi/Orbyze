@@ -85,6 +85,7 @@ jobs:
           cache-dependency-glob: 'plataforma/services/ai/uv.lock'
 
       - name: Instalar dependências Node (lockfile congelado)
+        id: install-node
         run: pnpm install --frozen-lockfile
 
       - name: Instalar dependências Python (uv.lock congelado)
@@ -152,7 +153,7 @@ jobs:
           retention-days: 7
 
       - name: Limpeza segura do banco efêmero e namespace de fila
-        if: always()
+        if: always() && steps.install-node.outcome == 'success'
         run: >-
           node ops/scripts/test-cleanup.mjs
           --admin-db-url "$ADMIN_DATABASE_URL"

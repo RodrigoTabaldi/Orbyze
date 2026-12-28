@@ -125,7 +125,7 @@ async function main() {
     return;
   }
 
-  console.error('Uso: node scripts/db-prisma.mjs <generate|migrate-deploy|seed|verify>');
+  console.error('Uso: node ops/scripts/db-prisma.mjs <generate|migrate-deploy|seed|verify>');
   process.exit(1);
 }
 

@@ -2,7 +2,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 
-const SCREENSHOTS_DIR = path.resolve(__dirname, '..', '..', '..', 'docs', 'capturas', 'etapa-09');
+const SCREENSHOTS_DIR = path.resolve(
+  __dirname,
+  '..',
+  '..',
+  '..',
+  '..',
+  'projeto',
+  'evidencias',
+  'capturas',
+  'etapa-09',
+);
 
 test.describe('Orbyze Atlas interativo e alternativa semântica', () => {
   test.beforeAll(() => {

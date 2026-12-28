@@ -102,7 +102,7 @@ function evaluateApiCleanArchitecture(rootDir, filePath, specifier) {
       path.relative(rootDir, path.resolve(path.dirname(filePath), specifier)),
     );
     const targetMatch = resolvedRel.match(
-      /^apps\/api\/src\/modules\/([^/]+)\/(domain|application|infrastructure|presentation)\//,
+      /^(?:plataforma\/)?apps\/api\/src\/modules\/([^/]+)\/(domain|application|infrastructure|presentation)\//,
     );
     if (targetMatch) {
       const [, targetModule, targetLayer] = targetMatch;
@@ -160,42 +160,60 @@ function evaluateSpecifier(rootDir, filePath, owner, specifier) {
       },
       {
         match: (s) =>
-          s === '@orbyze/api' || s.startsWith('@orbyze/api/') || s.startsWith('apps/api'),
+          s === '@orbyze/api' ||
+          s.startsWith('@orbyze/api/') ||
+          s.startsWith('apps/api') ||
+          s.startsWith('plataforma/apps/api'),
         reason: 'apps/web não pode importar código de apps/api.',
       },
       {
         match: (s) =>
-          s === '@orbyze/worker' || s.startsWith('@orbyze/worker/') || s.startsWith('apps/worker'),
+          s === '@orbyze/worker' ||
+          s.startsWith('@orbyze/worker/') ||
+          s.startsWith('apps/worker') ||
+          s.startsWith('plataforma/apps/worker'),
         reason: 'apps/web não pode importar código de apps/worker.',
       },
       {
-        match: (s) => s.startsWith('services/ai'),
+        match: (s) => s.startsWith('services/ai') || s.startsWith('plataforma/services/ai'),
         reason: 'apps/web não pode importar código de services/ai.',
       },
     ],
     'apps/api': [
       {
         match: (s) =>
-          s === '@orbyze/worker' || s.startsWith('@orbyze/worker/') || s.startsWith('apps/worker'),
+          s === '@orbyze/worker' ||
+          s.startsWith('@orbyze/worker/') ||
+          s.startsWith('apps/worker') ||
+          s.startsWith('plataforma/apps/worker'),
         reason:
           'apps/api e apps/worker compartilham apenas esquemas de fila em @orbyze/contracts/queues, nunca código do outro processo.',
       },
       {
         match: (s) =>
-          s === '@orbyze/web' || s.startsWith('@orbyze/web/') || s.startsWith('apps/web'),
+          s === '@orbyze/web' ||
+          s.startsWith('@orbyze/web/') ||
+          s.startsWith('apps/web') ||
+          s.startsWith('plataforma/apps/web'),
         reason: 'apps/api não pode importar código de apps/web.',
       },
     ],
     'apps/worker': [
       {
         match: (s) =>
-          s === '@orbyze/api' || s.startsWith('@orbyze/api/') || s.startsWith('apps/api'),
+          s === '@orbyze/api' ||
+          s.startsWith('@orbyze/api/') ||
+          s.startsWith('apps/api') ||
+          s.startsWith('plataforma/apps/api'),
         reason:
           'apps/worker e apps/api compartilham apenas esquemas de fila em @orbyze/contracts/queues, nunca o processo HTTP do outro.',
       },
       {
         match: (s) =>
-          s === '@orbyze/web' || s.startsWith('@orbyze/web/') || s.startsWith('apps/web'),
+          s === '@orbyze/web' ||
+          s.startsWith('@orbyze/web/') ||
+          s.startsWith('apps/web') ||
+          s.startsWith('plataforma/apps/web'),
         reason: 'apps/worker não pode importar código de apps/web.',
       },
     ],
@@ -207,7 +225,9 @@ function evaluateSpecifier(rootDir, filePath, owner, specifier) {
       specifier.startsWith('@orbyze/api') ||
       specifier.startsWith('@orbyze/worker') ||
       specifier.startsWith('apps/') ||
-      specifier.startsWith('services/')
+      specifier.startsWith('plataforma/apps/') ||
+      specifier.startsWith('services/') ||
+      specifier.startsWith('plataforma/services/')
     ) {
       return `${owner} não pode importar código de aplicações (${specifier}).`;
     }
