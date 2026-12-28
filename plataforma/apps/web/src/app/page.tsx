@@ -1,234 +1,532 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { createOrbyzePublicClient } from '@orbyze/contracts';
 import { AppShell } from '@/components/orbyze/AppShell';
 import { AreaIcon } from '@/components/orbyze/AreaIcon';
-import { ArticleCard } from '@/components/orbyze/ArticleCard';
-import { AsyncState } from '@/components/orbyze/AsyncState';
-import { OrbitalAccentLines } from '@/components/orbyze/BrandMark';
 import { HomeResumeBanner } from '@/components/orbyze/HomeResumeBanner';
-import { Badge } from '@/components/ui/badge';
 import { resolveInternalApiUrl } from '@/lib/api-client';
 import { ORBYZE_NAV_DESTINATIONS } from '@/lib/navigation';
 
-export const revalidate = 60;
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Orbyze — Tudo sobre inteligência artificial, em um só lugar',
-  description:
-    'Comece por um desafio prático de 3 minutos, acompanhe leituras verificadas do Radar e escolha seu objetivo na Orbyze.',
-  alternates: {
-    canonical: '/',
-  },
+  description: 'Notícias, pesquisas, comunidade e aprendizado para explorar o mundo da IA.',
+  alternates: { canonical: '/' },
 };
 
-const GOAL_CARDS = [
+const news = [
   {
-    key: 'estudos',
-    title: 'Estudar com IA',
-    description: 'Definir perguntas, localizar evidências e revisar conceitos com apoio de fontes.',
-    href: '/academy/estudos',
-  },
-  {
-    key: 'trabalho',
-    title: 'Organizar meu trabalho',
-    description: 'Transformar atas em tarefas e conferir responsáveis e prazos sem invenções.',
-    href: '/academy/trabalho',
-  },
-  {
-    key: 'desenvolvimento',
-    title: 'Criar uma aplicação',
+    title: 'Singapura acusa empresa por transferências de servidores com chips de IA',
     description:
-      'Integrar modelos, consultar documentos e testar abstenção quando falta evidência.',
-    href: '/academy/desenvolvimento',
+      'Autoridades investigam compras e transferências de servidores com chips avançados.',
+    source: 'Associated Press',
+    date: '28 DEZ 2026',
+    href: 'https://apnews.com/article/98d10c6a918aaebd940a7efabb7768c2',
+    image: '/home/servidores-foto.jpg',
+    imageAlt: 'Foto de arquivo de servidores em um centro de dados',
+  },
+  {
+    title: 'Google apresenta Gemini Helium para tarefas de alto volume',
+    description:
+      'A empresa anunciou um modelo voltado a fluxos de trabalho e chamadas de ferramentas.',
+    source: 'Google',
+    date: '18 DEZ 2026',
+    href: 'https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/',
+    image: '/home/pesquisa-codigo.jpg',
+    imageAlt: 'Foto de arquivo de uma pessoa programando em um laptop',
+  },
+  {
+    title: 'Como as restrições americanas a chips podem afetar a IA',
+    description: 'Novas medidas colocam em pauta o acesso a chips e infraestrutura de computação.',
+    source: 'Associated Press',
+    date: '28 DEZ 2026',
+    href: 'https://apnews.com/article/46ae492ad0c609810f270a41f8b913cd',
+    image: '/home/datacenter-foto.jpg',
+    imageAlt: 'Foto de arquivo de equipamentos em um centro de dados',
+  },
+  {
+    title: 'Google apresenta Genie 4 para simulações interativas',
+    description: 'A pesquisa explora a criação de mundos interativos em tempo real.',
+    source: 'Google DeepMind',
+    date: '27 OUT 2026',
+    href: 'https://blog.google/innovation-and-ai/models-and-research/google-deepmind/introducing-genie-4/',
+    image: '/home/modelos-foto.jpg',
+    imageAlt: 'Foto de arquivo de uma pessoa trabalhando com programação',
+  },
+  {
+    title: 'Google reúne avanços de pesquisa em IA ao longo de 2026',
+    description: 'A retrospectiva aborda modelos, infraestrutura e pesquisa aplicada.',
+    source: 'Google',
+    date: '18 DEZ 2026',
+    href: 'https://blog.google/innovation-and-ai/technology/ai/2026-google-year-in-review/',
+    image: '/home/tecnologia-foto.jpg',
+    imageAlt: 'Foto de arquivo de monitores e equipamentos de programação',
+  },
+  {
+    title: 'Investidores acompanham impacto das restrições de chips na Ásia',
+    description: 'O mercado avalia os efeitos das restrições sobre a cadeia de tecnologia.',
+    source: 'Associated Press',
+    date: '28 DEZ 2026',
+    href: 'https://apnews.com/article/3e174e88e48daf3d6eea18df1e387463',
+    image: '/home/mercado-foto.jpg',
+    imageAlt: 'Foto de arquivo de pessoas trabalhando em uma sala de tecnologia',
   },
 ] as const;
 
-export default async function HomePage() {
-  const client = createOrbyzePublicClient({
-    baseUrl: resolveInternalApiUrl(),
-    timeoutMs: 2500,
-    fetchImpl: (input, init) => {
-      const rest = { ...(init ?? {}) };
-      delete rest.cache;
-      return fetch(input, { ...rest, next: { revalidate: 60 } } as RequestInit);
-    },
-  });
+const research = [
+  {
+    title: 'RAG e modelos de linguagem: uma revisão',
+    description: 'Arquiteturas, estratégias e aplicações de geração aumentada por recuperação.',
+    authors: 'Fan e outros · 2024',
+    href: 'https://arxiv.org/abs/2405.06211',
+    image: '/home/pesquisa-computador.jpg',
+    imageAlt: 'Foto de arquivo de uma pessoa trabalhando em computadores',
+  },
+  {
+    title: 'Agentes baseados em modelos de linguagem',
+    description: 'Construção, colaboração, avaliação e desafios de agentes com LLMs.',
+    authors: 'Luo e outros · 2025',
+    href: 'https://arxiv.org/abs/2503.21460',
+    image: '/home/rede-foto.jpg',
+    imageAlt: 'Foto de arquivo de uma rede de servidores',
+  },
+  {
+    title: 'Attention Is All You Need',
+    description:
+      'O artigo que apresentou a arquitetura Transformer baseada em mecanismos de atenção.',
+    authors: 'Vaswani e outros · 2017',
+    href: 'https://arxiv.org/abs/1706.03762',
+    image: '/home/transformer-pesquisa.jpg',
+    imageAlt: 'Foto de arquivo de uma pessoa trabalhando em um computador',
+  },
+];
 
-  const [articlesRes, exercisesRes, guidesRes] = await Promise.allSettled([
-    client.listPublishedArticles({ limit: 3 }),
-    client.listPublishedExercises(),
+const topics = [
+  { label: 'Agentes de IA', query: 'agentes de IA' },
+  { label: 'Modelos de linguagem', query: 'modelos de linguagem' },
+  { label: 'RAG e fontes', query: 'RAG' },
+  { label: 'Chips e infraestrutura', query: 'chips de IA' },
+];
+
+const sectionLink =
+  'inline-flex min-h-[44px] items-center gap-2 text-sm font-bold text-[#000000] underline underline-offset-4';
+const eyebrow = 'font-mono-label text-[11px] uppercase tracking-widest text-[#595959]';
+
+export default async function HomePage() {
+  const client = createOrbyzePublicClient({ baseUrl: resolveInternalApiUrl(), timeoutMs: 2500 });
+  const [discussionsResult, guidesResult] = await Promise.allSettled([
+    client.listHubDiscussions({ limit: 3 }),
     client.listPublishedGuides(),
   ]);
-
-  const radarItems =
-    articlesRes.status === 'fulfilled' && articlesRes.value.ok ? articlesRes.value.data.items : [];
-
-  const articlesOk = articlesRes.status === 'fulfilled' && articlesRes.value.ok;
-
-  const exercises =
-    exercisesRes.status === 'fulfilled' && exercisesRes.value.ok
-      ? exercisesRes.value.data.items
+  const discussions =
+    discussionsResult.status === 'fulfilled' && discussionsResult.value.ok
+      ? discussionsResult.value.data.items
       : [];
-
   const guides =
-    guidesRes.status === 'fulfilled' && guidesRes.value.ok ? guidesRes.value.data.items : [];
-
-  const targetExercise = exercises.find((ex) => ex.slug === 'trabalho-prazo-inventado-ata');
-  const firstGuide = guides[0];
-  const latestArticle = radarItems[0];
-
-  const challengeHref = targetExercise
-    ? `/labs/${targetExercise.slug}`
-    : firstGuide
-      ? `/academy/${firstGuide.slug}`
-      : latestArticle
-        ? `/radar/${latestArticle.slug}`
-        : '/labs/trabalho-prazo-inventado-ata';
-
-  const challengeMinutes = 3;
-
-  const articlesStatus = !articlesOk ? 'error' : radarItems.length === 0 ? 'empty' : 'success';
-
-  const sevenAreas = ORBYZE_NAV_DESTINATIONS.filter(
-    (d) => d.id !== 'inicio' && d.id !== 'meu-espaco',
+    guidesResult.status === 'fulfilled' && guidesResult.value.ok
+      ? guidesResult.value.data.items.slice(0, 2)
+      : [];
+  const areas = ORBYZE_NAV_DESTINATIONS.filter(
+    (area) => area.id !== 'inicio' && area.id !== 'meu-espaco',
   );
+  const primaryNews = news.slice(0, 2);
+  const moreNews = news.slice(2);
 
   return (
-    <AppShell>
-      {/* Bloco público principal: desktop 1280px (7 cols destaque + 5 cols Radar, caminhos abaixo); mobile 360px (desafio -> caminhos -> leituras) */}
-      <section
-        aria-label="Início orientado por tarefas"
-        className="grid grid-cols-1 gap-6 lg:grid-cols-12"
-      >
-        {/* 1. Cartão de destaque (mobile order-1, desktop lg:order-1 lg:col-span-7) */}
-        <div className="order-1 relative overflow-hidden rounded-3xl border border-[#000000] bg-[#FFFFFF] p-6 sm:p-8 lg:order-1 lg:col-span-7">
-          <div className="pointer-events-none absolute -right-12 -top-12 opacity-20">
-            <OrbitalAccentLines />
+    <AppShell className="max-w-[1600px] py-4 sm:py-5">
+      <div className="space-y-10 sm:space-y-12">
+        <header
+          className="flex flex-wrap items-end justify-between gap-2 border-b border-[#D9D9D9] pb-3"
+          style={{ marginBottom: '12px' }}
+        >
+          <div>
+            <p className={eyebrow}>O universo da inteligência artificial</p>
+            <h1 className="mt-2 text-base font-bold tracking-tight text-[#000000] sm:text-lg">
+              Tudo sobre IA, em um só lugar.
+            </h1>
           </div>
-          <div className="relative flex h-full flex-col justify-between gap-6">
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="inverted">{challengeMinutes} MIN</Badge>
-                <span className="font-mono-label text-xs uppercase tracking-wider text-[#595959]">
-                  Desafio rápido · Orbyze Labs
-                </span>
-              </div>
-              <h1 className="mt-4 max-w-2xl text-2xl font-bold tracking-tight text-[#000000] sm:text-3xl lg:text-4xl">
-                A IA inventou um prazo. Você perceberia?
-              </h1>
-              <p className="mt-3 max-w-xl text-base leading-relaxed text-[#595959]">
-                Compare uma ata de reunião real com o resumo gerado por modelo e descubra onde datas
-                e responsáveis costumam ser inventados.
-              </p>
-            </div>
+          <Link href="/buscar" className={sectionLink}>
+            Explorar conteúdos <span aria-hidden="true">↗</span>
+          </Link>
+        </header>
 
-            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <div
+          className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_290px] lg:gap-8"
+          style={{ marginTop: '12px' }}
+        >
+          <div className="min-w-0">
+            <section aria-labelledby="home-noticias" className="min-w-0">
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <h2 id="home-noticias" className="text-xl font-bold text-[#000000] sm:text-2xl">
+                  Notícias em destaque
+                </h2>
+                <Link href="/radar" className={sectionLink}>
+                  Ver notícias ↗
+                </Link>
+              </div>
+              <div
+                aria-label="Notícias principais"
+                className="grid gap-4 border-b border-[#D9D9D9] pb-3 sm:grid-cols-2"
+              >
+                {primaryNews.map((item) => (
+                  <article key={item.href}>
+                    <a
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group grid grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] items-center gap-3"
+                    >
+                      <div className="home-news-primary-image relative aspect-[16/9] overflow-hidden rounded-xl bg-[#000000] 2xl:aspect-[16/10]">
+                        <Image
+                          src={item.image}
+                          alt={item.imageAlt}
+                          fill
+                          priority
+                          sizes="(min-width: 1024px) 18vw, (min-width: 640px) 20vw, 40vw"
+                          className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        />
+                      </div>
+                      <div className="min-w-0">
+                        <p className={eyebrow}>
+                          {item.source} · {item.date}
+                        </p>
+                        <h3 className="mt-2 text-base font-bold leading-tight text-[#000000] transition-opacity group-hover:opacity-70 xl:text-lg 2xl:text-xl">
+                          {item.title} <span aria-hidden="true">↗</span>
+                        </h3>
+                        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-[#595959]">
+                          {item.description}
+                        </p>
+                      </div>
+                    </a>
+                  </article>
+                ))}
+              </div>
+              <div
+                aria-label="Mais notícias"
+                className="mt-3 grid gap-x-5 gap-y-4 sm:grid-cols-2 lg:grid-cols-4"
+              >
+                {moreNews.map((item) => (
+                  <article key={item.href}>
+                    <a
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group grid grid-cols-[112px_minmax(0,1fr)] gap-3 sm:block"
+                    >
+                      <div className="home-news-secondary-image relative aspect-[4/3] overflow-hidden rounded-lg bg-[#000000] sm:aspect-[16/6] 2xl:aspect-[16/7]">
+                        <Image
+                          src={item.image}
+                          alt={item.imageAlt}
+                          fill
+                          sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 112px"
+                          className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        />
+                      </div>
+                      <div className="sm:mt-3">
+                        <p className={eyebrow}>
+                          {item.source} · {item.date}
+                        </p>
+                        <h3 className="mt-1.5 text-[15px] font-bold leading-snug text-[#000000] transition-opacity group-hover:opacity-70 2xl:text-base">
+                          {item.title} <span aria-hidden="true">↗</span>
+                        </h3>
+                      </div>
+                    </a>
+                  </article>
+                ))}
+              </div>
+            </section>
+
+            <section
+              aria-labelledby="home-pesquisa"
+              className="mt-4 border-t border-[#D9D9D9] pt-3"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <h2 id="home-pesquisa" className="text-lg font-bold text-[#000000]">
+                  Artigos científicos
+                </h2>
+                <Link
+                  href="/artigos-cientificos"
+                  className="text-xs font-bold text-[#000000] underline underline-offset-4"
+                >
+                  Ver área ↗
+                </Link>
+              </div>
+              <div className="mt-2 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                {research.map((item) => (
+                  <article
+                    key={item.href}
+                    className="overflow-hidden rounded-lg border border-[#D9D9D9]"
+                  >
+                    <a
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex h-full gap-3"
+                    >
+                      <div className="relative min-h-[68px] w-[80px] shrink-0 overflow-hidden bg-[#000000] 2xl:min-h-[72px] 2xl:w-[96px]">
+                        <Image
+                          src={item.image}
+                          alt={item.imageAlt}
+                          fill
+                          sizes="(min-width: 1536px) 96px, 80px"
+                          className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        />
+                      </div>
+                      <div className="min-w-0 py-2 pr-3">
+                        <p className="font-mono-label text-[10px] uppercase tracking-normal text-[#595959] 2xl:tracking-widest">
+                          ARXIV · {item.authors}
+                        </p>
+                        <h3 className="mt-1 text-sm font-bold leading-snug text-[#000000] transition-opacity group-hover:opacity-70">
+                          {item.title} ↗
+                        </h3>
+                      </div>
+                    </a>
+                  </article>
+                ))}
+              </div>
+            </section>
+          </div>
+
+          <aside className="space-y-4 lg:border-l lg:border-[#D9D9D9] lg:pl-6">
+            <section
+              aria-labelledby="home-comunidade"
+              className="overflow-hidden rounded-xl border border-[#D9D9D9]"
+            >
+              <h2 id="home-comunidade" className="px-3 pt-3 text-lg font-bold text-[#000000]">
+                Da comunidade
+              </h2>
+              {discussions.length ? (
+                <ul className="mt-1">
+                  {discussions.map((item) => (
+                    <li key={item.articleId}>
+                      <Link
+                        href={`/radar/${item.articleSlug}#hub-discussao`}
+                        className="group block px-3 py-2 text-[#000000] no-underline transition-colors hover:bg-[#F2F2F2] hover:no-underline"
+                      >
+                        <span className="block text-xs text-[#595959]">Conversa da comunidade</span>
+                        <span className="mt-1 block text-sm font-bold leading-snug">
+                          {item.articleTitle}
+                        </span>
+                        <span className="mt-1 block text-xs text-[#595959]">
+                          {item.visibleCommentCount}{' '}
+                          {item.visibleCommentCount === 1 ? 'comentário' : 'comentários'}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="px-3 py-4 text-sm text-[#595959]">
+                  As conversas aparecerão aqui quando estiverem disponíveis.
+                </p>
+              )}
               <Link
-                href={challengeHref}
-                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-[#000000] px-6 py-2.5 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#1F1F1F] sm:w-auto"
+                href="/hub"
+                className="block px-3 py-2 text-sm font-bold text-[#000000] no-underline hover:bg-[#F2F2F2] hover:no-underline"
+              >
+                Ver todas
+              </Link>
+            </section>
+            <section
+              aria-labelledby="home-temas"
+              className="rounded-xl border border-[#D9D9D9] bg-[#F2F2F2] p-4"
+            >
+              <p className={eyebrow}>Para acompanhar</p>
+              <h2 id="home-temas" className="mt-1 text-base font-bold text-[#000000]">
+                Assuntos em pauta
+              </h2>
+              <ul className="mt-2 divide-y divide-[#D9D9D9]">
+                {topics.map((topic, index) => (
+                  <li key={topic.label}>
+                    <Link
+                      href={`/buscar?q=${encodeURIComponent(topic.query)}`}
+                      className="home-topic-link group flex min-h-[40px] items-center gap-3 py-2"
+                    >
+                      <span className="font-mono-label text-xs text-[#595959]">0{index + 1}</span>
+                      <span className="text-sm font-semibold text-[#000000] transition-opacity group-hover:opacity-70">
+                        {topic.label}
+                      </span>
+                      <span className="ml-auto text-xs text-[#595959]" aria-hidden="true">
+                        ↗
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </aside>
+        </div>
+
+        <div className="grid gap-6 border-t border-[#D9D9D9] pt-7 lg:grid-cols-2">
+          <section
+            aria-labelledby="home-comparar"
+            className="rounded-xl border border-[#D9D9D9] bg-[#F2F2F2] p-5 sm:p-6"
+          >
+            <p className={eyebrow}>Orbyze Tools</p>
+            <h2 id="home-comparar" className="mt-2 text-xl font-bold text-[#000000]">
+              Encontre a ferramenta certa
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-[#595959]">
+              Explore o catálogo e compare recursos para sua tarefa. A seleção específica de agentes
+              será ampliada futuramente.
+            </p>
+            <Link
+              href="/tools/comparar"
+              className="mt-4 inline-flex min-h-[44px] items-center rounded-full bg-[#000000] px-5 text-sm font-bold text-[#FFFFFF] hover:bg-[#242424]"
+            >
+              Comparar ferramentas ↗
+            </Link>
+          </section>
+          <section aria-labelledby="home-aprender">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <p className={eyebrow}>Um passo de cada vez</p>
+                <h2 id="home-aprender" className="mt-1 text-xl font-bold text-[#000000]">
+                  Continue aprendendo
+                </h2>
+              </div>
+              <Link href="/academy" className={sectionLink}>
+                Ver guias ↗
+              </Link>
+            </div>
+            {guides.length ? (
+              <div className="mt-3 divide-y divide-[#D9D9D9] border-y border-[#D9D9D9]">
+                {guides.map((guide) => (
+                  <Link
+                    key={guide.id}
+                    href={`/academy/${guide.slug}`}
+                    className="block py-3 text-[#000000] transition-opacity hover:opacity-70"
+                  >
+                    <span className={eyebrow}>
+                      {guide.estimatedMinutes} MIN · {guide.level}
+                    </span>
+                    <span className="mt-1 block font-bold">{guide.title} ↗</span>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-3 text-sm text-[#595959]">
+                Explore guias e conceitos para começar seus estudos.
+              </p>
+            )}
+            <p className="mt-3 text-sm text-[#595959]">
+              Que tal praticar?{' '}
+              <Link
+                href="/labs/trabalho-prazo-inventado-ata"
+                className="font-bold text-[#000000] underline underline-offset-4"
               >
                 Testar agora
               </Link>
-              <Link
-                href="/buscar"
-                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-[#000000] bg-[#FFFFFF] px-5 py-2.5 text-sm font-semibold text-[#000000] transition-colors hover:bg-[#F2F2F2] sm:w-auto"
-              >
-                Buscar conteúdos
-              </Link>
-            </div>
-          </div>
+            </p>
+          </section>
         </div>
 
-        {/* 2. Leituras recentes do Radar (mobile order-3, desktop lg:order-2 lg:col-span-5) */}
-        <aside
-          aria-label="Leituras recentes do Radar"
-          className="order-3 rounded-3xl border border-[#D9D9D9] bg-[#F2F2F2] p-5 sm:p-6 lg:order-2 lg:col-span-5"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <p className="font-mono-label text-xs uppercase tracking-wider text-[#595959]">
-                Orbyze Radar
-              </p>
-              <h2 className="mt-0.5 text-xl font-bold text-[#000000]">Leituras recentes</h2>
-            </div>
-            <Link
-              href="/radar"
-              className="text-xs font-semibold text-[#000000] underline underline-offset-4"
-            >
-              Ver todas
-            </Link>
-          </div>
-
-          <div className="mt-4">
-            <AsyncState
-              status={articlesStatus}
-              errorTitle="Leituras indisponíveis"
-              errorDescription="Não foi possível carregar as leituras do Radar agora."
-              emptyTitle="Nenhuma leitura publicada"
-              emptyDescription="As análises do Radar aparecerão aqui assim que forem publicadas."
-            >
-              <div className="space-y-3">
-                {radarItems.slice(0, 3).map((article) => (
-                  <ArticleCard key={article.id} article={article} href={`/radar/${article.slug}`} />
-                ))}
-              </div>
-            </AsyncState>
-          </div>
-        </aside>
-
-        {/* 3. Três caminhos por objetivo (mobile order-2, desktop lg:order-3 lg:col-span-12) */}
-        <section aria-label="Caminhos por objetivo" className="order-2 lg:order-3 lg:col-span-12">
-          <div className="mb-3 flex items-baseline justify-between">
-            <h2 className="text-xl font-bold text-[#000000]">Escolha seu objetivo</h2>
-            <span className="font-mono-label text-xs uppercase text-[#595959]">Guias práticos</span>
-          </div>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            {GOAL_CARDS.map((goal) => (
+        <HomeResumeBanner />
+        <section aria-label="Áreas da Orbyze" className="border-t border-[#D9D9D9] pt-7">
+          <h2 className="text-xl font-bold text-[#000000]">Explore a plataforma</h2>
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {areas.map((area) => (
               <Link
-                key={goal.key}
-                href={goal.href}
-                className="group flex flex-col justify-between rounded-2xl border border-[#D9D9D9] bg-[#FFFFFF] p-5 transition-colors hover:border-[#000000]"
+                key={area.id}
+                href={area.href}
+                className="flex items-start gap-3 rounded-xl border border-[#D9D9D9] bg-[#FFFFFF] p-4 hover:border-[#000000]"
               >
+                <AreaIcon area={area.id} className="mt-0.5 text-[#000000]" />
                 <div>
-                  <h3 className="text-lg font-bold text-[#000000] group-hover:underline">
-                    {goal.title}
-                  </h3>
-                  <p className="mt-2 text-sm text-[#595959]">{goal.description}</p>
+                  <p className="text-sm font-bold text-[#000000]">{area.fullName}</p>
+                  <p className="mt-1 text-xs text-[#595959]">{area.description}</p>
                 </div>
-                <span className="font-mono-label mt-4 text-xs uppercase tracking-wider text-[#000000]">
-                  Abrir guia &rarr;
-                </span>
               </Link>
             ))}
           </div>
         </section>
-      </section>
-
-      {/* Retomada pessoal carregada no cliente com espaço reservado (sem vazar sessão no HTML público) */}
-      <div className="mt-6">
-        <HomeResumeBanner />
+        <p className="border-t border-[#D9D9D9] pt-4 text-xs leading-relaxed text-[#595959]">
+          Fotos de arquivo:{' '}
+          <a
+            className="underline"
+            href="https://www.pexels.com/photo/computer-server-in-data-center-room-17489156/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            panumas nikhomkhai
+          </a>
+          ,{' '}
+          <a
+            className="underline"
+            href="https://www.pexels.com/photo/a-person-using-laptop-7988114/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Mikhail Nilov
+          </a>
+          ,{' '}
+          <a
+            className="underline"
+            href="https://www.pexels.com/photo/black-hardwares-on-data-server-room-4597280/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Brett Sayles
+          </a>
+          ,{' '}
+          <a
+            className="underline"
+            href="https://www.pexels.com/photo/person-using-both-computer-and-a-laptop-1181673/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Christina Morillo
+          </a>{' '}
+          (
+          <a
+            className="underline"
+            href="https://www.pexels.com/photo/person-using-silver-macbook-pro-1181467/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            outra foto
+          </a>
+          ) ,{' '}
+          <a
+            className="underline"
+            href="https://www.pexels.com/photo/network-servers-on-an-enclosure-6466141/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Sergei Starostin
+          </a>
+          ,{' '}
+          <a
+            className="underline"
+            href="https://www.pexels.com/photo/programmer-working-at-desk-18935831/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Cláudio Emanuel
+          </a>
+          ,{' '}
+          <a
+            className="underline"
+            href="https://www.pexels.com/photo/modern-workspace-with-coding-screens-and-keyboard-34212896/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Jakub Zerdzicki
+          </a>{' '}
+          e{' '}
+          <a
+            className="underline"
+            href="https://www.pexels.com/photo/software-engineers-working-on-computers-256219/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Pixabay
+          </a>{' '}
+          / Pexels.
+        </p>
       </div>
-
-      {/* Mapa das áreas da Orbyze */}
-      <section aria-label="Áreas da Orbyze" className="mt-10 border-t border-[#D9D9D9] pt-8">
-        <h2 className="text-lg font-bold text-[#000000]">Explore a plataforma</h2>
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {sevenAreas.map((area) => (
-            <Link
-              key={area.id}
-              href={area.publicEnabled ? area.href : '/buscar'}
-              className="flex items-start gap-3 rounded-2xl border border-[#D9D9D9] bg-[#FFFFFF] p-4 transition-colors hover:border-[#000000]"
-            >
-              <AreaIcon area={area.id} className="mt-0.5 text-[#000000]" />
-              <div className="min-w-0">
-                <p className="text-sm font-bold text-[#000000]">{area.fullName}</p>
-                <p className="mt-1 text-xs text-[#595959]">{area.description}</p>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
     </AppShell>
   );
 }

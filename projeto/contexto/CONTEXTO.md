@@ -28,6 +28,8 @@ As áreas e módulos existentes são:
 
 ## Como as áreas se conectam
 
+A página inicial reúne um slogan breve, notícias e pesquisas com imagens, assuntos em pauta, conversas da comunidade, comparação de ferramentas e sugestões de estudo. Notícias e conversas dividem a primeira área no desktop. Os exemplos externos iniciais identificam suas fontes e usam fotos de arquivo creditadas, sem relação direta com os acontecimentos ou estudos. No futuro, uma camada de IA deverá filtrar e selecionar conteúdos; a seleção atual é manual e não representa uma curadoria automática.
+
 Ao buscar “geração de vídeo”, o visitante pode encontrar o lançamento de um modelo, entender como ele funciona, comparar ferramentas, abrir um tutorial e discutir o resultado. Uma busca única conecta esses conteúdos. Também é possível começar diretamente por qualquer área.
 
 ---

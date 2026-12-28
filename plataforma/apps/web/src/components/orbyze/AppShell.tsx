@@ -33,7 +33,6 @@ export function AppShell({
   const destinations = getNavigationDestinations({ includeUpcoming: includeUpcomingNav });
   const isDev = process.env.NODE_ENV !== 'production';
   const accountHref = currentProfile ? '/conta' : '/entrar';
-  const accountLabel = currentProfile ? currentProfile.displayName : 'Entrar';
 
   return (
     <div className="flex min-h-screen flex-col bg-[#FFFFFF] text-[#000000]">

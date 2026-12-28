@@ -105,7 +105,7 @@ test.describe('Etapa 06 — Interface, acessibilidade e navegação responsiva',
     await expect(
       page.getByRole('heading', {
         level: 1,
-        name: /A IA inventou um prazo\. Você perceberia\?/i,
+        name: /Tudo sobre IA, em um só lugar\./i,
       }),
     ).toBeVisible();
   });

@@ -6,109 +6,114 @@ const CAPTURES_DIR = path.resolve(process.cwd(), '../../../projeto/evidencias/ca
 mkdirSync(CAPTURES_DIR, { recursive: true });
 
 test.describe('Etapa 15 — Página inicial e busca unificada (E2E)', () => {
-  test('Desktop (1280px): Home orientada por tarefas, retomada privada isolada e jornada até o Labs', async ({
-    browser,
-  }) => {
-    const contextA = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-    const pageA = await contextA.newPage();
-
-    await pageA.goto('/');
-
-    // 1. Cartão de destaque + duração + CTA + 3 leituras do Radar ao lado + 3 caminhos abaixo
-    const heroHeading = pageA.getByRole('heading', {
-      name: /A IA inventou um prazo\. Você perceberia\?/i,
-    });
-    await expect(heroHeading).toBeVisible();
-    await expect(pageA.getByText('3 MIN')).toBeVisible();
-
-    const ctaLink = pageA.getByRole('link', { name: 'Testar agora' });
-    await expect(ctaLink).toBeVisible();
-    await expect(ctaLink).toHaveAttribute('href', /\/labs\/trabalho-prazo-inventado-ata/);
-
-    const radarHeading = pageA.getByRole('heading', { name: 'Leituras recentes' });
-    await expect(radarHeading).toBeVisible();
-
-    const heroBox = await heroHeading.boundingBox();
-    const radarBox = await radarHeading.boundingBox();
-    expect(heroBox).not.toBeNull();
-    expect(radarBox).not.toBeNull();
-    // Em desktop (1280px), Radar fica ao lado (à direita) do cartão principal
-    expect(radarBox!.x).toBeGreaterThan(heroBox!.x);
-
-    await expect(pageA.getByRole('link', { name: /Estudar com IA/i })).toBeVisible();
-    await expect(pageA.getByRole('link', { name: /Organizar meu trabalho/i })).toBeVisible();
-    await expect(pageA.getByRole('link', { name: /Criar uma aplicação/i })).toBeVisible();
-
-    await pageA.screenshot({
-      path: path.join(CAPTURES_DIR, 'home-desktop.png'),
-      fullPage: true,
-    });
-
-    // 2. Navega para o desafio e conclui uma tentativa para gerar retomada pessoal
-    let startRequests = 0;
-    pageA.on('request', (req) => {
-      if (
-        req.method() === 'POST' &&
-        req.url().includes('/exercises/trabalho-prazo-inventado-ata/start')
-      )
-        startRequests += 1;
-    });
-    await ctaLink.click();
-    await expect(pageA).toHaveURL(/\/labs\/trabalho-prazo-inventado-ata/);
-
-    const firstOption = pageA.locator('label:has(input[value="opt_sim"])');
-    await expect(firstOption).toBeVisible();
-    await firstOption.click();
-    await pageA.getByRole('button', { name: 'Conferir resposta' }).click();
-    await expect(pageA.getByTestId('labs-attempt-feedback')).toBeVisible();
-    expect(startRequests).toBe(1);
-
-    // 3. Volta à Home no contexto A e confirma retomada pessoal
-    await pageA.goto('/');
-    await expect(pageA.getByRole('link', { name: /Continuar/i })).toBeVisible();
-
-    // 4. Contexto B (outra pessoa/sessão) NÃO recebe progresso privado do contexto A
-    const contextB = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-    const pageB = await contextB.newPage();
-    await pageB.goto('/');
-    await expect(pageB.getByText(/Seu progresso/i)).toHaveCount(0);
-    await expect(pageB.getByRole('link', { name: 'Explorar Academy' })).toBeVisible();
-
-    await contextA.close();
-    await contextB.close();
-  });
-
-  test('Mobile (360px): ordem visual desafio -> caminhos -> leituras', async ({ browser }) => {
-    const context = await browser.newContext({ viewport: { width: 360, height: 780 } });
-    const page = await context.newPage();
-
+  test('Desktop: apresenta os destaques e acessos da página inicial', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
-
-    const desafioBox = await page
-      .getByRole('heading', { name: /A IA inventou um prazo/i })
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Tudo sobre IA, em um só lugar.' }),
+    ).toBeVisible();
+    for (const name of [
+      'Notícias em destaque',
+      'Assuntos em pauta',
+      'Da comunidade',
+      'Encontre a ferramenta certa',
+      'Artigos científicos',
+      'Continue aprendendo',
+      'Explore a plataforma',
+    ]) {
+      await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+    }
+    await expect(page.getByRole('link', { name: /Singapura acusa empresa/ })).toHaveAttribute(
+      'href',
+      /apnews\.com/,
+    );
+    await expect(page.getByRole('link', { name: /RAG e modelos de linguagem/ })).toHaveAttribute(
+      'href',
+      /arxiv\.org/,
+    );
+    await expect(page.getByRole('link', { name: /Comparar ferramentas/ })).toHaveAttribute(
+      'href',
+      '/tools/comparar',
+    );
+    const newsBox = await page.getByRole('heading', { name: 'Notícias em destaque' }).boundingBox();
+    const communityBox = await page.getByRole('heading', { name: 'Da comunidade' }).boundingBox();
+    expect(newsBox).not.toBeNull();
+    expect(communityBox).not.toBeNull();
+    expect(communityBox!.x).toBeGreaterThan(newsBox!.x);
+    await expect(page.locator('section[aria-labelledby="home-noticias"] article')).toHaveCount(6);
+    await expect(page.locator('[aria-label="Notícias principais"] article')).toHaveCount(2);
+    await expect(page.locator('[aria-label="Mais notícias"] article')).toHaveCount(4);
+    const researchBox = await page
+      .getByRole('heading', { name: 'Artigos científicos' })
       .boundingBox();
-    const caminhosBox = await page
-      .getByRole('heading', { name: 'Escolha seu objetivo' })
-      .boundingBox();
-    const leiturasBox = await page
-      .getByRole('heading', { name: 'Leituras recentes' })
-      .boundingBox();
-
-    expect(desafioBox).not.toBeNull();
-    expect(caminhosBox).not.toBeNull();
-    expect(leiturasBox).not.toBeNull();
-
-    expect(desafioBox!.y).toBeLessThan(caminhosBox!.y);
-    expect(caminhosBox!.y).toBeLessThan(leiturasBox!.y);
-
-    await page.screenshot({
-      path: path.join(CAPTURES_DIR, 'home-mobile.png'),
-      fullPage: true,
-    });
-
-    await context.close();
+    expect(researchBox).not.toBeNull();
+    expect(Math.abs(researchBox!.x - newsBox!.x)).toBeLessThan(5);
+    expect(researchBox!.y).toBeGreaterThan(newsBox!.y);
+    const papers = page.locator('section[aria-labelledby="home-pesquisa"] article');
+    await expect(papers).toHaveCount(3);
+    const firstPaper = await papers.nth(0).boundingBox();
+    const secondPaper = await papers.nth(1).boundingBox();
+    const thirdPaper = await papers.nth(2).boundingBox();
+    expect(firstPaper).not.toBeNull();
+    expect(secondPaper).not.toBeNull();
+    expect(thirdPaper).not.toBeNull();
+    expect(secondPaper!.x).toBeGreaterThan(firstPaper!.x);
+    expect(thirdPaper!.x).toBeGreaterThan(secondPaper!.x);
+    expect(
+      Math.max(
+        firstPaper!.y + firstPaper!.height,
+        secondPaper!.y + secondPaper!.height,
+        thirdPaper!.y + thirdPaper!.height,
+      ),
+    ).toBeLessThan(800);
+    const topicsBox = await page.getByRole('heading', { name: 'Assuntos em pauta' }).boundingBox();
+    expect(topicsBox).not.toBeNull();
+    expect(topicsBox!.y).toBeGreaterThan(communityBox!.y);
+    expect(topicsBox!.y).toBeLessThan(800);
   });
 
+  test('Desktop amplo: notícias e primeira área ocupam a tela de forma equilibrada', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1900, height: 918 });
+    await page.goto('/');
+    const research = await page.locator('section[aria-labelledby="home-pesquisa"]').boundingBox();
+    const topics = await page.locator('section[aria-labelledby="home-temas"]').boundingBox();
+    expect(research).not.toBeNull();
+    expect(topics).not.toBeNull();
+    const researchBottom = research!.y + research!.height;
+    const topicsBottom = topics!.y + topics!.height;
+    expect(researchBottom).toBeLessThanOrEqual(918);
+    expect(researchBottom).toBeGreaterThan(818);
+    expect(Math.abs(researchBottom - topicsBottom)).toBeLessThan(40);
+  });
+
+  test('Mobile: página inicial mantém as seções em ordem e sem rolagem lateral', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.goto('/');
+    const headings = [
+      'Notícias em destaque',
+      'Artigos científicos',
+      'Da comunidade',
+      'Assuntos em pauta',
+      'Continue aprendendo',
+      'Explore a plataforma',
+    ];
+    let previousTop = 0;
+    for (const name of headings) {
+      const box = await page.getByRole('heading', { name, exact: true }).boundingBox();
+      expect(box).not.toBeNull();
+      expect(box!.y).toBeGreaterThan(previousTop);
+      previousTop = box!.y;
+    }
+    const dimensions = await page.evaluate(() => ({
+      width: document.documentElement.clientWidth,
+      scroll: document.documentElement.scrollWidth,
+    }));
+    expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.width);
+  });
   test('T2 (/buscar): resposta atrasada de "ata" não sobrescreve "atlas" e Back/Forward preserva estado', async ({
     page,
   }) => {

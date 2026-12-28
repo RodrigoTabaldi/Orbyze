@@ -75,6 +75,26 @@ body {
   overflow-x: clip;
 }
 
+/* Links não recebem realce cinza ao toque; o foco por teclado continua visível. */
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Em telas grandes e altas, a primeira dobra aproveita melhor o espaço disponível. */
+@media (min-width: 1536px) and (min-height: 880px) {
+  .home-news-primary-image {
+    aspect-ratio: 4 / 3;
+  }
+
+  .home-news-secondary-image {
+    aspect-ratio: 16 / 9;
+  }
+
+  .home-topic-link {
+    min-height: 50px;
+  }
+}
+
 /* O tema acompanha os tokens monocromáticos já usados nas áreas existentes. */
 html[data-theme='dark'] {
   color-scheme: dark;
