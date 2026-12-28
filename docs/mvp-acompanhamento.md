@@ -32,3 +32,19 @@ Domínio, TLS, infraestrutura, SMTP autenticado e entrega real, credenciais priv
 
 - Reteste final do banco descartável: 10 migrações aplicadas, 12 suítes e 35 testes aprovados; recursos de teste removidos.
 - Build de produção após as alterações: aprovado. A verificação completa anterior parou na formatação Python, corrigida e validada separadamente; ainda falta repetir o comando integral após todas as alterações.
+
+## Continuação — 28/12/2026
+
+- Meu Espaço: roteiro cria banco e namespace descartáveis, aplica migrações e carga sintética, e limpa os recursos. Chromium passou a importação, adiamento, favoritos, retomada em segundo contexto e isolamento após troca de conta. Corrigida hidratação do formulário de login e tratamento de falha ao sair. O servidor Next registrou erro de stream durante navegação, embora o roteiro tenha concluído; investigar se persiste em produção.
+- Indexação: worker chama rota interna autenticada da API, que processa a outbox com bloqueio transacional PostgreSQL e reconcilia pendências enquanto o processo está ativo, inclusive se o Redis cair depois da inicialização; pendências novas têm prioridade sobre falhas antigas. Teste de banco verificou recusa sem segredo, processamento, projeção e idempotência. Ainda falta teste integrado que acione o worker real e verificação de concorrência com processamento manual.
+- Configuração de produção: `WORKER_INTERNAL_SECRET` e `AI_INTERNAL_SECRET` devem ter ao menos 32 caracteres e valores próprios. O provedor de IA habilitado sem adaptador real agora falha na inicialização, em vez de usar simulador. O modo local continua disponível.
+- Recuperação: em PostgreSQL descartável com 10 migrações e carga sintética, o backup passou validação de integridade e a restauração isolada preservou 23 conteúdos e 23 revisões. Corrigidos transferência do dump no Windows, espera pelo servidor final e restauração sem proprietário/ACL. A comparação não valida dados de produção, permissões, tentativas ou favoritos preenchidos.
+- `pnpm check`: passou; 74 testes API, 24 web, 6 contratos, 3 worker e 24 Python. E2E de autenticação e Labs passaram, assim como Meu Espaço. Necessário repetir build e integração completa após todas as mudanças.
+- **Bloqueio interno restante:** coleta Radar ainda não tem cadastro de fontes, persistência de sugestões, agendamento, consumidor e painel. O transporte Python isolado não constitui o fluxo de produto. Revisão completa das jornadas, acessibilidade, segurança e produção ainda não foi demonstrada.
+
+## Interrupção por capacidade do ambiente
+
+- O build Docker com Node 26 expôs ausência de Corepack e OpenSSL; o Dockerfile foi corrigido. Uma tentativa anterior compilou os pacotes, mas falhou na cópia para runtime quando o armazenamento do Docker ficou somente leitura. A imagem final corrigida não foi reconstruída nem validada.
+- A unidade C: ficou com aproximadamente 12 MB livres. A revisão automática bloqueou a remoção recursiva de artefatos de build gerados neste repositório, inclusive com caminho literal; não foi fornecida razão mais específica. É necessário liberar espaço e recuperar o Docker antes de executar builds ou testes de escrita. Artefatos de teste identificados: `apps/web/.next-e2e-meu-espaco`, `.next-e2e-15` e `.next-e2e-labs`; `.next` é um build regenerável.
+- O fluxo de coleta Radar continua sem implementação completa. Revisão integral de segurança, prompts, acessibilidade e produção, SMTP real e publicação continuam pendentes. O MVP não está liberado.
+- Worker com Redis real: teste de integração passou; o endpoint editorial e o processamento manual também foram testados com bloqueio concorrente no PostgreSQL. Navegador: autenticação, Labs, Hub, busca e Meu Espaço passaram; em busca verificou-se apenas um início de prática por revisão.

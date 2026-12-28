@@ -39,26 +39,31 @@ export function ExercisePlayer({ initialExercise }: ExercisePlayerProps) {
   // Chave de idempotência por ação intencional; mantida em reenvios por falha de rede.
   const idempotencyKeyRef = useRef<string>(createIdempotencyKey());
   const feedbackRef = useRef<HTMLDivElement | null>(null);
+  const startedRevisionRef = useRef<string | null>(null);
+  const startPromiseRef = useRef<Promise<void> | null>(null);
 
   // Registra o início explícito ao abrir a prática e garante cookie visitante assinado.
   useEffect(() => {
-    let active = true;
-    void fetch(`/api/v1/exercises/${encodeURIComponent(exercise.slug)}/start`, {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        accept: 'application/json',
+    const startKey = `${exercise.slug}:${exercise.revisionId}`;
+    if (startedRevisionRef.current === startKey) return;
+    startedRevisionRef.current = startKey;
+    startPromiseRef.current = fetch(
+      `/api/v1/exercises/${encodeURIComponent(exercise.slug)}/start`,
+      {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          accept: 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({}),
+        signal: AbortSignal.timeout(10000),
       },
-      credentials: 'include',
-      body: JSON.stringify({}),
-    }).catch(() => {
-      // Falha silenciosa no start não impede leitura; POST /attempts também garante o início.
-      if (!active) return;
-    });
-
-    return () => {
-      active = false;
-    };
+    )
+      .then(() => undefined)
+      .catch(() => {
+        // Falha silenciosa no start não impede leitura; POST /attempts também garante o início.
+      });
   }, [exercise.slug, exercise.revisionId]);
 
   async function submitWithCurrentKey() {
@@ -73,6 +78,7 @@ export function ExercisePlayer({ initialExercise }: ExercisePlayerProps) {
     setSubmitting(true);
 
     try {
+      await startPromiseRef.current;
       const response = await fetch(
         `/api/v1/exercises/${encodeURIComponent(exercise.slug)}/attempts`,
         {

@@ -52,6 +52,8 @@ describe('API Config & Health Contracts (e2e)', () => {
       DATABASE_URL: 'postgresql://localhost/orbyze',
       REDIS_URL: 'redis://localhost:6379',
       AUTH_SECRET: 'a'.repeat(32),
+      WORKER_INTERNAL_SECRET: 'w'.repeat(32),
+      AI_INTERNAL_SECRET: 'i'.repeat(32),
       SMTP_USER: 'usuario',
     };
     expect(() => loadApiEnv(base, { loadDotEnv: false })).toThrow(ApiEnvValidationError);

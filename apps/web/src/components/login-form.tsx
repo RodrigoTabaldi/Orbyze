@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useState, useSyncExternalStore, type FormEvent } from 'react';
 import { sanitizeReturnUrl, translateAuthError } from '@/lib/auth-helpers';
 
 interface LoginFormProps {
@@ -16,6 +16,10 @@ interface FieldErrors {
   password?: string;
 }
 
+const subscribeHydration = () => () => {};
+const hydratedSnapshot = () => true;
+const serverSnapshot = () => false;
+
 export function LoginForm({ returnTo, googleEnabled, sessionExpiredNotice }: LoginFormProps) {
   const router = useRouter();
   const safeReturnTo = sanitizeReturnUrl(returnTo, '/conta');
@@ -25,6 +29,7 @@ export function LoginForm({ returnTo, googleEnabled, sessionExpiredNotice }: Log
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const hydrated = useSyncExternalStore(subscribeHydration, hydratedSnapshot, serverSnapshot);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -116,6 +121,7 @@ export function LoginForm({ returnTo, googleEnabled, sessionExpiredNotice }: Log
           type="email"
           autoComplete="email"
           required
+          disabled={!hydrated}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           aria-invalid={Boolean(fieldErrors.email)}
@@ -151,6 +157,7 @@ export function LoginForm({ returnTo, googleEnabled, sessionExpiredNotice }: Log
           type="password"
           autoComplete="current-password"
           required
+          disabled={!hydrated}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           aria-invalid={Boolean(fieldErrors.password)}
@@ -170,7 +177,7 @@ export function LoginForm({ returnTo, googleEnabled, sessionExpiredNotice }: Log
 
       <button
         type="submit"
-        disabled={submitting}
+        disabled={!hydrated || submitting}
         className="min-h-[44px] w-full cursor-pointer bg-[#000000] px-5 py-3 text-base font-bold text-[#FFFFFF] transition-colors hover:bg-[#242424] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {submitting ? 'Entrando...' : 'Entrar na Orbyze'}

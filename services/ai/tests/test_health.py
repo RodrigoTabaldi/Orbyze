@@ -42,3 +42,8 @@ def test_provider_enabled_requires_api_key_without_exposing_values() -> None:
         load_ai_settings({"AI_PROVIDER_ENABLED": "true"})
 
     assert "AI_PROVIDER_API_KEY" in exc_info.value.invalid_keys
+
+
+def test_enabled_provider_never_falls_back_to_simulated_provider() -> None:
+    with pytest.raises(RuntimeError, match="sem adaptador implementado"):
+        create_app(raw_env={"AI_PROVIDER_ENABLED": "true", "AI_PROVIDER_API_KEY": "test-key"})

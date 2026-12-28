@@ -85,6 +85,7 @@ export class AppModule {
           webBaseUrl: options.env.APP_PUBLIC_URL,
           authSecret: options.env.AUTH_SECRET,
           enableWebRevalidation: options.env.NODE_ENV !== 'test',
+          workerSecret: options.env.WORKER_INTERNAL_SECRET,
         }),
         LearningModule.register({
           env: options.env,

@@ -2,13 +2,25 @@ import { spawn } from 'node:child_process';
 import crypto from 'node:crypto';
 import pg from 'pg';
 import { chromium } from 'playwright';
+import { getMergedLocalEnv } from './lib/env-loader.mjs';
+import { runCommand, resolveSpawnTarget } from './lib/exec.mjs';
+import { cleanupTestResources } from './test-cleanup.mjs';
 
 const API_PORT = 3301;
 const WEB_PORT = 3300;
 const API_URL = `http://127.0.0.1:${API_PORT}`;
 const WEB_URL = `http://127.0.0.1:${WEB_PORT}`;
-const DATABASE_URL =
-  process.env.DATABASE_URL?.trim() || 'postgresql://orbyze:orbyze@127.0.0.1:5450/orbyze_test';
+const localEnv = getMergedLocalEnv();
+const ADMIN_DATABASE_URL =
+  localEnv.DATABASE_URL?.trim() ||
+  'postgresql://orbyze:orbyze_dev_password@127.0.0.1:5432/orbyze_dev';
+const REDIS_URL = localEnv.REDIS_URL?.trim() || 'redis://127.0.0.1:6379/0';
+const suffix = `e2e_meu_espaco_${Date.now()}`;
+const dbName = `orbyze_test_${suffix}`;
+const dbUrl = new URL(ADMIN_DATABASE_URL);
+dbUrl.pathname = `/${dbName}`;
+const DATABASE_URL = dbUrl.toString();
+const redisPrefix = `orbyze:test:${suffix}`;
 const AUTH_SECRET = process.env.AUTH_SECRET?.trim() || 'meu-espaco-e2e-secret-key-1234567890';
 
 async function waitForHttp(url, timeoutMs = 45_000) {
@@ -16,7 +28,7 @@ async function waitForHttp(url, timeoutMs = 45_000) {
   while (Date.now() - started < timeoutMs) {
     try {
       const res = await fetch(url);
-      if (res.ok || res.status < 500) return;
+      if (res.ok) return;
     } catch {
       // retry
     }
@@ -40,10 +52,10 @@ async function stopProcess(child) {
   child.kill('SIGTERM');
 }
 function spawnServer(command, args, env, label) {
-  const proc = spawn(command, args, {
+  const { bin, binArgs } = resolveSpawnTarget(command, args);
+  const proc = spawn(bin, binArgs, {
     env: { ...process.env, ...env },
     stdio: ['ignore', 'pipe', 'pipe'],
-    shell: process.platform === 'win32',
   });
   proc.stdout.on('data', (d) => {
     if (process.env.E2E_VERBOSE) process.stdout.write(`[${label}] ${d}`);
@@ -83,7 +95,7 @@ async function createVerifiedUser(emailPrefix) {
 }
 
 async function loginInPage(page, email, password, returnUrl = '/meu-espaco') {
-  await page.goto(`${WEB_URL}/entrar?returnUrl=${encodeURIComponent(returnUrl)}`, {
+  await page.goto(`${WEB_URL}/entrar?returnTo=${encodeURIComponent(returnUrl)}`, {
     waitUntil: 'domcontentloaded',
   });
   const submitBtn = page.locator('button[type="submit"]');
@@ -91,24 +103,42 @@ async function loginInPage(page, email, password, returnUrl = '/meu-espaco') {
   await page.locator('input[type="email"]').fill(email);
   await page.locator('input[type="password"]').fill(password);
   await page.waitForTimeout(300);
-  await Promise.all([
-    page.waitForResponse(
-      (res) => res.url().includes('/api/auth/sign-in/email') && res.status() === 200,
-      { timeout: 15_000 },
-    ),
+  const [loginResponse] = await Promise.all([
+    page.waitForResponse((res) => res.url().includes('/api/auth/sign-in/email'), {
+      timeout: 15_000,
+    }),
     submitBtn.click(),
-  ]);
+  ]).catch(async (error) => {
+    const alerts = await page
+      .locator('[role="alert"]')
+      .allTextContents()
+      .catch(() => []);
+    throw new Error(
+      `Falha ao aguardar login em ${page.url()}; alertas: ${alerts.join(' | ')}; ${error.message}`,
+    );
+  });
+  if (!loginResponse.ok())
+    throw new Error(`Login falhou: HTTP ${loginResponse.status()} ${await loginResponse.text()}`);
   await page.goto(`${WEB_URL}${returnUrl}`, { waitUntil: 'domcontentloaded' });
 }
 
 async function main() {
+  const admin = new pg.Client({ connectionString: ADMIN_DATABASE_URL });
+  await admin.connect();
+  try {
+    await admin.query(`CREATE DATABASE "${dbName}"`);
+  } finally {
+    await admin.end();
+  }
   const sharedEnv = {
+    ...process.env,
     NODE_ENV: 'development',
     ORBYZE_LOAD_ENV_FILE: 'false',
     DATABASE_URL,
     DATABASE_MIGRATION_URL: DATABASE_URL,
-    REDIS_URL: process.env.REDIS_URL ?? 'redis://127.0.0.1:6379',
-    REDIS_KEY_PREFIX: `orbyze:test:e2e_meu_espaco_${Date.now()}`,
+    REDIS_URL,
+    REDIS_KEY_PREFIX: redisPrefix,
+    NEXT_DIST_DIR: '.next-e2e-meu-espaco',
     AUTH_SECRET,
     API_HOST: '127.0.0.1',
     API_PORT: String(API_PORT),
@@ -124,21 +154,25 @@ async function main() {
   };
 
   console.log('[e2e:meu-espaco] Iniciando API e Web isolados...');
-  const apiProc = spawnServer(
-    'pnpm.cmd',
-    ['--filter', '@orbyze/api', 'exec', 'tsx', 'src/main.ts'],
-    sharedEnv,
-    'API',
-  );
-  const webProc = spawnServer(
-    'pnpm.cmd',
-    ['--filter', '@orbyze/web', 'exec', 'next', 'dev', '-H', '127.0.0.1', '-p', String(WEB_PORT)],
-    sharedEnv,
-    'WEB',
-  );
-
+  let apiProc;
+  let webProc;
   let browser;
   try {
+    await runCommand('pnpm', ['run', 'db:migrate:deploy'], { env: sharedEnv });
+    await runCommand('pnpm', ['run', 'db:seed'], { env: sharedEnv });
+    apiProc = spawnServer(
+      'pnpm',
+      ['--filter', '@orbyze/api', 'exec', 'tsx', 'src/main.ts'],
+      sharedEnv,
+      'API',
+    );
+    webProc = spawnServer(
+      'pnpm',
+      ['--filter', '@orbyze/web', 'exec', 'next', 'dev', '-H', '127.0.0.1', '-p', String(WEB_PORT)],
+      sharedEnv,
+      'WEB',
+    );
+
     await waitForHttp(`${API_URL}/health/live`, 60_000);
     await waitForHttp(`${WEB_URL}/`, 60_000);
 
@@ -236,6 +270,7 @@ async function main() {
       }),
       page2.click('button:has-text("Sair da conta")'),
     ]);
+    await page2.waitForURL('**/entrar', { timeout: 15_000 });
 
     await loginInPage(page2, userB.email, userB.password, '/meu-espaco');
     const userBContinue = await page2.locator('[data-testid="section-continuar"]').innerText();
@@ -251,6 +286,13 @@ async function main() {
     if (browser) await browser.close();
     await stopProcess(apiProc);
     await stopProcess(webProc);
+    await cleanupTestResources({
+      adminDatabaseUrl: ADMIN_DATABASE_URL,
+      targetDbName: dbName,
+      redisUrl: REDIS_URL,
+      redisPrefix,
+      nodeEnv: 'test',
+    });
   }
 }
 

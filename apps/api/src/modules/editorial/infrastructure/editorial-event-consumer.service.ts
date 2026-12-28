@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { Inject, Injectable, Optional } from '@nestjs/common';
+import { Inject, Injectable, Optional, ServiceUnavailableException } from '@nestjs/common';
 import {
   ContentStatus,
   EditorialDeliveryStatus,
@@ -9,7 +9,7 @@ import {
 } from '@prisma/client';
 import { QUEUE_NAMES } from '@orbyze/contracts/queues';
 import { PrismaService } from '../../../database/prisma.service.js';
-import { RuntimeDependenciesService } from '../../../health/dependencies.service.js';
+import { HEALTH_PROBES_TOKEN, type HealthProbes } from '../../../health/dependencies.service.js';
 import {
   WEB_REVALIDATION_PORT_TOKEN,
   type EditorialEventProcessor,
@@ -22,6 +22,25 @@ import { upsertSearchProjectionFromContent } from './search-projection-writer.js
 
 export const EDITORIAL_DELIVERY_TARGETS = ['search_projection', 'web_revalidation'] as const;
 export type EditorialDeliveryTarget = (typeof EDITORIAL_DELIVERY_TARGETS)[number];
+
+export async function processEditorialOutboxEventsWithLock(
+  prisma: PrismaClient,
+  revalidationPort: WebRevalidationPort,
+  options?: { eventId?: string; includeFailed?: boolean; limit?: number },
+): Promise<ProcessEventsResult> {
+  return prisma.$transaction(
+    async (tx) => {
+      const locks = await tx.$queryRaw<
+        Array<{ acquired: boolean }>
+      >`SELECT pg_try_advisory_xact_lock(1330790996, 1) AS acquired`;
+      if (!locks[0]?.acquired) {
+        throw new ServiceUnavailableException('Processamento editorial já está em andamento.');
+      }
+      return processEditorialOutboxEvents(tx as unknown as PrismaClient, revalidationPort, options);
+    },
+    { timeout: 60000 },
+  );
+}
 
 /**
  * Executa o processamento idempotente de eventos duráveis do fluxo editorial.
@@ -272,8 +291,8 @@ export class EditorialEventConsumerService implements EditorialEventProcessor {
     @Inject(WEB_REVALIDATION_PORT_TOKEN)
     private readonly revalidationPort: WebRevalidationPort,
     @Optional()
-    @Inject(RuntimeDependenciesService)
-    private readonly dependencies?: RuntimeDependenciesService,
+    @Inject(HEALTH_PROBES_TOKEN)
+    private readonly dependencies?: HealthProbes,
   ) {}
 
   async processPendingEvents(options?: {
@@ -281,7 +300,7 @@ export class EditorialEventConsumerService implements EditorialEventProcessor {
     includeFailed?: boolean;
     limit?: number;
   }): Promise<ProcessEventsResult> {
-    return processEditorialOutboxEvents(this.prisma, this.revalidationPort, options);
+    return processEditorialOutboxEventsWithLock(this.prisma, this.revalidationPort, options);
   }
 
   async enqueueAfterCommit(

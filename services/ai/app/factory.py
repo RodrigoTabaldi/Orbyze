@@ -19,7 +19,6 @@ from app.schemas import (
     InternalTutorHintResponse,
 )
 from app.tutor import (
-    DeterministicSimulatedProvider,
     DisabledTutorProvider,
     TutorProviderAdapter,
     TutorProviderUnavailableError,
@@ -40,15 +39,11 @@ def create_app(
 ) -> FastAPI:
     """Cria a instância FastAPI validando a configuração no início sem exigir chaves externas."""
     resolved_settings = settings if settings is not None else load_ai_settings(raw_env)
-    provider: TutorProviderAdapter = (
-        tutor_provider
-        if tutor_provider is not None
-        else (
-            DeterministicSimulatedProvider()
-            if resolved_settings.AI_PROVIDER_ENABLED
-            else DisabledTutorProvider()
+    if resolved_settings.AI_PROVIDER_ENABLED and tutor_provider is None:
+        raise RuntimeError(
+            "Provedor de IA habilitado sem adaptador implementado; desative AI_PROVIDER_ENABLED."
         )
-    )
+    provider: TutorProviderAdapter = tutor_provider or DisabledTutorProvider()
 
     application = FastAPI(
         title="Orbyze AI Service",

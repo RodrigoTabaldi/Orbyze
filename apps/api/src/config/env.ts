@@ -131,6 +131,10 @@ const apiEnvSchema = z
     AUTH_GOOGLE_CLIENT_SECRET: z.string().optional(),
     AI_PROVIDER_ENABLED: booleanString('false'),
     AI_INTERNAL_SECRET: z.string().min(8).default('orbyze_dev_internal_ai_secret'),
+    WORKER_INTERNAL_SECRET: z
+      .string()
+      .min(32)
+      .default('orbyze_dev_worker_secret_change_this_32_chars'),
     TUTOR_DAILY_BUDGET_CENTS: z.coerce.number().int().min(0).max(1000000).default(0),
     TUTOR_CALL_COST_CENTS: z.coerce.number().int().min(1).max(10000).default(1),
     TUTOR_TIMEOUT_MS: z.coerce.number().int().min(500).max(30000).default(8000),
@@ -139,6 +143,16 @@ const apiEnvSchema = z
     VISITOR_RETENTION_DAYS: z.coerce.number().int().min(1).max(365).default(30),
   })
   .superRefine((data, ctx) => {
+    if (
+      data.NODE_ENV === 'production' &&
+      data.WORKER_INTERNAL_SECRET === 'orbyze_dev_worker_secret_change_this_32_chars'
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['WORKER_INTERNAL_SECRET'],
+        message: 'Segredo do worker obrigatório em produção.',
+      });
+    }
     if (Boolean(data.SMTP_USER) !== Boolean(data.SMTP_PASSWORD)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
@@ -153,11 +167,25 @@ const apiEnvSchema = z
         message: 'Credenciais SMTP obrigatórias em produção.',
       });
     }
-    if (data.NODE_ENV === 'production' && (!data.AUTH_SECRET || data.AUTH_SECRET.length < 32)) {
+    if (
+      data.NODE_ENV === 'production' &&
+      (!data.AUTH_SECRET || data.AUTH_SECRET === DEV_FALLBACK_AUTH_SECRET)
+    ) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['AUTH_SECRET'],
         message: 'AUTH_SECRET obrigatório com pelo menos 32 caracteres em produção.',
+      });
+    }
+    if (
+      data.NODE_ENV === 'production' &&
+      (data.AI_INTERNAL_SECRET === 'orbyze_dev_internal_ai_secret' ||
+        data.AI_INTERNAL_SECRET.length < 32)
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['AI_INTERNAL_SECRET'],
+        message: 'Segredo interno de IA obrigatório com pelo menos 32 caracteres em produção.',
       });
     }
     if (data.AUTH_GOOGLE_ENABLED) {
@@ -236,6 +264,7 @@ export function loadApiEnv(
     AUTH_GOOGLE_CLIENT_SECRET: merged.AUTH_GOOGLE_CLIENT_SECRET?.trim() || undefined,
     AI_PROVIDER_ENABLED: merged.AI_PROVIDER_ENABLED?.trim() || undefined,
     AI_INTERNAL_SECRET: merged.AI_INTERNAL_SECRET?.trim() || undefined,
+    WORKER_INTERNAL_SECRET: merged.WORKER_INTERNAL_SECRET?.trim() || undefined,
     TUTOR_DAILY_BUDGET_CENTS: merged.TUTOR_DAILY_BUDGET_CENTS?.trim() || undefined,
     TUTOR_CALL_COST_CENTS: merged.TUTOR_CALL_COST_CENTS?.trim() || undefined,
     TUTOR_TIMEOUT_MS: merged.TUTOR_TIMEOUT_MS?.trim() || undefined,

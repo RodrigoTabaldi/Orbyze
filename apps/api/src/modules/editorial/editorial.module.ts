@@ -47,6 +47,10 @@ import { AdminContentsController } from './presentation/admin-contents.controlle
 import { ArticlesController } from './presentation/articles.controller.js';
 import { ConceptsController } from './presentation/concepts.controller.js';
 import { SearchController } from './presentation/search.controller.js';
+import {
+  InternalEditorialController,
+  WORKER_SECRET_TOKEN,
+} from './presentation/internal-editorial.controller.js';
 
 export interface EditorialModuleOptions {
   articleReader?: ArticleReader;
@@ -60,6 +64,7 @@ export interface EditorialModuleOptions {
   webBaseUrl?: string;
   authSecret?: string;
   enableWebRevalidation?: boolean;
+  workerSecret?: string;
 }
 
 @Module({})
@@ -163,8 +168,10 @@ export class EditorialModule {
         ConceptsController,
         AdminConceptsController,
         SearchController,
+        InternalEditorialController,
       ],
       providers: [
+        { provide: WORKER_SECRET_TOKEN, useValue: options.workerSecret ?? '' },
         readerProvider,
         draftWriterProvider,
         conceptReaderProvider,

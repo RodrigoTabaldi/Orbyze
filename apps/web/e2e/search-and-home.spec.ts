@@ -45,6 +45,14 @@ test.describe('Etapa 15 — Página inicial e busca unificada (E2E)', () => {
     });
 
     // 2. Navega para o desafio e conclui uma tentativa para gerar retomada pessoal
+    let startRequests = 0;
+    pageA.on('request', (req) => {
+      if (
+        req.method() === 'POST' &&
+        req.url().includes('/exercises/trabalho-prazo-inventado-ata/start')
+      )
+        startRequests += 1;
+    });
     await ctaLink.click();
     await expect(pageA).toHaveURL(/\/labs\/trabalho-prazo-inventado-ata/);
 
@@ -53,6 +61,7 @@ test.describe('Etapa 15 — Página inicial e busca unificada (E2E)', () => {
     await firstOption.click();
     await pageA.getByRole('button', { name: 'Conferir resposta' }).click();
     await expect(pageA.getByTestId('labs-attempt-feedback')).toBeVisible();
+    expect(startRequests).toBe(1);
 
     // 3. Volta à Home no contexto A e confirma retomada pessoal
     await pageA.goto('/');

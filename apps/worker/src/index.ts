@@ -101,6 +101,39 @@ export async function startWorkerRuntime(env: WorkerEnv): Promise<ManagedWorkerH
     await probeClient.quit().catch(() => probeClient.disconnect());
   }
 
+  const processEditorialEvents = async (): Promise<void> => {
+    const response = await fetch(
+      `${env.API_INTERNAL_URL.replace(/\/+$/, '')}/internal/v1/editorial/process-events`,
+      {
+        method: 'POST',
+        headers: { 'x-orbyze-worker-secret': env.WORKER_INTERNAL_SECRET },
+        signal: AbortSignal.timeout(65000),
+      },
+    );
+    if (!response.ok)
+      throw new Error(`Processamento editorial indisponível (HTTP ${response.status}).`);
+    const result = (await response.json()) as { busy?: boolean; failedEvents?: number };
+    if (result.busy || result.failedEvents)
+      throw new Error('Eventos editoriais ocupados ou com falha; nova tentativa necessária.');
+  };
+
+  let reconciling = false;
+  const reconcile = () => {
+    if (reconciling) return;
+    reconciling = true;
+    void processEditorialEvents()
+      .catch((error: unknown) => {
+        console.error(
+          `[worker] Reconciliação editorial falhou: ${error instanceof Error ? error.message : 'erro desconhecido'}`,
+        );
+      })
+      .finally(() => {
+        reconciling = false;
+      });
+  };
+  const reconciliationTimer = setInterval(reconcile, 30000);
+  reconcile();
+
   const workers = ALL_QUEUE_DEFINITIONS.map((definition) => {
     const worker = new Worker(
       definition.name,
@@ -111,7 +144,8 @@ export async function startWorkerRuntime(env: WorkerEnv): Promise<ManagedWorkerH
           throw new Error('Coleta Radar ainda não integrada; tarefa preservada como falha.');
         }
         contentIndexJobSchema.parse(job.data);
-        throw new Error('Indexação ainda não integrada; tarefa preservada como falha.');
+        await processEditorialEvents();
+        return { processed: true };
       },
       {
         connection: { url: env.REDIS_URL, maxRetriesPerRequest: null },
@@ -134,6 +168,7 @@ export async function startWorkerRuntime(env: WorkerEnv): Promise<ManagedWorkerH
         return;
       }
       shuttingDown = true;
+      clearInterval(reconciliationTimer);
       console.log(
         `[worker] Recebido ${reason}. Interrompendo novas reservas e aguardando jobs em curso (limite ${env.WORKER_SHUTDOWN_TIMEOUT_MS} ms)...`,
       );

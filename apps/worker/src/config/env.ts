@@ -25,20 +25,38 @@ function parseDotEnvFile(filePath: string): Record<string, string> {
   return result;
 }
 
-const workerEnvSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  REDIS_URL: z
-    .string()
-    .min(1)
-    .refine((value) => /^rediss?:\/\//i.test(value), {
-      message: 'URL Redis inválida',
-    }),
-  REDIS_KEY_PREFIX: z.string().min(1).default('orbyze:dev'),
-  AI_SERVICE_URL: z.string().url().default('http://127.0.0.1:8000'),
-  WORKER_REDIS_RETRY_DELAY_MS: z.coerce.number().int().min(50).max(30000).default(500),
-  WORKER_REDIS_MAX_RETRIES: z.coerce.number().int().min(1).max(60).default(10),
-  WORKER_SHUTDOWN_TIMEOUT_MS: z.coerce.number().int().min(500).max(60000).default(5000),
-});
+const workerEnvSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    REDIS_URL: z
+      .string()
+      .min(1)
+      .refine((value) => /^rediss?:\/\//i.test(value), {
+        message: 'URL Redis inválida',
+      }),
+    REDIS_KEY_PREFIX: z.string().min(1).default('orbyze:dev'),
+    AI_SERVICE_URL: z.string().url().default('http://127.0.0.1:8000'),
+    API_INTERNAL_URL: z.string().url().default('http://127.0.0.1:3001'),
+    WORKER_INTERNAL_SECRET: z
+      .string()
+      .min(32)
+      .default('orbyze_dev_worker_secret_change_this_32_chars'),
+    WORKER_REDIS_RETRY_DELAY_MS: z.coerce.number().int().min(50).max(30000).default(500),
+    WORKER_REDIS_MAX_RETRIES: z.coerce.number().int().min(1).max(60).default(10),
+    WORKER_SHUTDOWN_TIMEOUT_MS: z.coerce.number().int().min(500).max(60000).default(5000),
+  })
+  .superRefine((data, ctx) => {
+    if (
+      data.NODE_ENV === 'production' &&
+      data.WORKER_INTERNAL_SECRET === 'orbyze_dev_worker_secret_change_this_32_chars'
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['WORKER_INTERNAL_SECRET'],
+        message: 'Segredo do worker obrigatório em produção.',
+      });
+    }
+  });
 
 export type WorkerEnv = z.infer<typeof workerEnvSchema>;
 
@@ -77,6 +95,8 @@ export function loadWorkerEnv(
     REDIS_URL: merged.REDIS_URL?.trim() || undefined,
     REDIS_KEY_PREFIX: merged.REDIS_KEY_PREFIX?.trim() || undefined,
     AI_SERVICE_URL: merged.AI_SERVICE_URL?.trim() || undefined,
+    API_INTERNAL_URL: merged.API_INTERNAL_URL?.trim() || undefined,
+    WORKER_INTERNAL_SECRET: merged.WORKER_INTERNAL_SECRET?.trim() || undefined,
     WORKER_REDIS_RETRY_DELAY_MS: merged.WORKER_REDIS_RETRY_DELAY_MS?.trim() || undefined,
     WORKER_REDIS_MAX_RETRIES: merged.WORKER_REDIS_MAX_RETRIES?.trim() || undefined,
     WORKER_SHUTDOWN_TIMEOUT_MS: merged.WORKER_SHUTDOWN_TIMEOUT_MS?.trim() || undefined,

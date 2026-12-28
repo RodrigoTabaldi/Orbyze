@@ -393,14 +393,27 @@ describe('Painel editorial, concorrência, máquina de estados e outbox durável
     expect(revalidatedCalls.filter((c) => c.eventId === eventId)).toHaveLength(0);
 
     // 1ª execução do consumidor: processa os 2 destinos (search_projection + web_revalidation)
+    await request(app.getHttpServer()).post('/internal/v1/editorial/process-events').expect(403);
+    await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT pg_try_advisory_xact_lock(1330790996, 1) AS acquired`;
+      await request(app.getHttpServer())
+        .post('/internal/v1/editorial/process-events')
+        .set('x-orbyze-worker-secret', 'orbyze_dev_worker_secret_change_this_32_chars')
+        .expect(503);
+      await request(app.getHttpServer())
+        .post('/api/v1/admin/editorial/events/process')
+        .set('Origin', 'http://127.0.0.1:3000')
+        .set('Cookie', editorCookie1)
+        .send({ eventId })
+        .expect(503);
+    });
     const run1 = await request(app.getHttpServer())
-      .post('/api/v1/admin/editorial/events/process')
-      .set('Origin', 'http://127.0.0.1:3000')
-      .set('Cookie', editorCookie1)
-      .send({ eventId })
-      .expect(200);
+      .post('/internal/v1/editorial/process-events')
+      .set('x-orbyze-worker-secret', 'orbyze_dev_worker_secret_change_this_32_chars')
+      .expect(201);
 
-    expect(run1.body.targetExecutions).toBe(2);
+    expect(run1.body.failedEvents).toBe(0);
+    expect(run1.body.scanned).toBeGreaterThanOrEqual(1);
     expect(revalidatedCalls.filter((c) => c.eventId === eventId)).toHaveLength(1);
 
     // 2ª execução do mesmo eventId: idempotente -> 0 execuções extras

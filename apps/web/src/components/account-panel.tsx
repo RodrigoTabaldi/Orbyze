@@ -119,7 +119,7 @@ export function AccountPanel({ initialProfile }: AccountPanelProps) {
   async function handleSignOut() {
     setSigningOut(true);
     try {
-      await fetch('/api/auth/sign-out', {
+      const response = await fetch('/api/auth/sign-out', {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
@@ -128,6 +128,10 @@ export function AccountPanel({ initialProfile }: AccountPanelProps) {
         credentials: 'include',
         body: JSON.stringify({}),
       });
+      if (!response.ok) {
+        setStatusMessage('Não foi possível sair da conta. Tente novamente.');
+        return;
+      }
       try {
         queryClient.clear();
         window.sessionStorage.clear();
@@ -136,6 +140,8 @@ export function AccountPanel({ initialProfile }: AccountPanelProps) {
       }
       router.push('/entrar');
       router.refresh();
+    } catch {
+      setStatusMessage('Falha de conexão ao sair da conta. Tente novamente.');
     } finally {
       setSigningOut(false);
     }

@@ -119,6 +119,11 @@ jobs:
       - name: Testes de banco real, restrições, seed e listagem Prisma
         run: pnpm test:db
 
+      - name: Worker e fila Redis
+        env:
+          RUN_REDIS_INTEGRATION: 'true'
+        run: pnpm --filter @orbyze/worker exec vitest run test/worker.integration.test.ts
+
       - name: Build de produção e validação de imports Python
         run: pnpm build
 
@@ -133,6 +138,9 @@ jobs:
 
       - name: Prática anônima e progresso
         run: pnpm test:e2e:labs
+
+      - name: Retomada e isolamento entre contas
+        run: pnpm test:e2e:meu-espaco
 
       - name: Guardar rastros de falha do navegador
         if: failure()

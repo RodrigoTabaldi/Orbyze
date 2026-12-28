@@ -34,6 +34,7 @@ services:
       NODE_ENV: production
       API_HOST: 0.0.0.0
       AI_SERVICE_URL: http://ai:8000
+      WORKER_INTERNAL_SECRET: ${WORKER_INTERNAL_SECRET:?obrigatório}
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
@@ -43,6 +44,8 @@ services:
     environment:
       NODE_ENV: production
       AI_SERVICE_URL: http://ai:8000
+      API_INTERNAL_URL: http://api:3001
+      WORKER_INTERNAL_SECRET: ${WORKER_INTERNAL_SECRET:?obrigatório}
       REDIS_URL: redis://redis:6379/0
       REDIS_KEY_PREFIX: ${REDIS_KEY_PREFIX:?obrigatório}
     depends_on:

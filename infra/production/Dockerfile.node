@@ -1,13 +1,17 @@
-FROM node:26.15.1-bookworm-slim AS build
+FROM node:26.15.1-bookworm-slim AS base
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+FROM base AS build
 WORKDIR /app
-RUN corepack enable
+RUN npm install --global pnpm@12.31.0
 COPY . .
 ARG NEXT_PUBLIC_APP_URL
 ARG NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL} NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
 RUN pnpm install --frozen-lockfile && pnpm db:generate && pnpm exec turbo run build
 
-FROM node:26.15.1-bookworm-slim AS runtime
+FROM base AS runtime
 WORKDIR /app
 ENV NODE_ENV=production ORBYZE_LOAD_ENV_FILE=false
 COPY --from=build --chown=node:node /app /app

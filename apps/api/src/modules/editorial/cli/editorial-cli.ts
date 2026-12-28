@@ -1,6 +1,6 @@
 import { ContentKind, ContentStatus, PrismaClient } from '@prisma/client';
 import { loadApiEnv } from '../../../config/env.js';
-import { processEditorialOutboxEvents } from '../infrastructure/editorial-event-consumer.service.js';
+import { processEditorialOutboxEventsWithLock } from '../infrastructure/editorial-event-consumer.service.js';
 import { listEditorialPendenciesReport } from '../infrastructure/prisma-editorial.repository.js';
 import { upsertSearchProjectionFromContent } from '../infrastructure/search-projection-writer.js';
 import {
@@ -195,7 +195,7 @@ async function main(): Promise<void> {
             enabled: env.NODE_ENV !== 'test',
           });
 
-      const result = await processEditorialOutboxEvents(prisma, revalidationPort, {
+      const result = await processEditorialOutboxEventsWithLock(prisma, revalidationPort, {
         eventId,
         includeFailed,
       });
