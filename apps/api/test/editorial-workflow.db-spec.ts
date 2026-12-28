@@ -131,8 +131,12 @@ describe('Painel editorial, concorrência, máquina de estados e outbox durável
     await app.init();
 
     await prisma.topic.upsert({
-      where: { slug: 'trabalho' },
-      create: { id: 'top_trabalho', slug: 'trabalho', name: 'Trabalho' },
+      where: { slug: 'trabalho-editorial-teste' },
+      create: {
+        id: 'top_trabalho_editorial_teste',
+        slug: 'trabalho-editorial-teste',
+        name: 'Trabalho',
+      },
       update: {},
     });
 
@@ -182,7 +186,7 @@ describe('Painel editorial, concorrência, máquina de estados e outbox durável
         kind: 'ARTICLE',
         title: 'Título v1',
         slug,
-        topic: 'trabalho',
+        topic: 'trabalho-editorial-teste',
         document: makeDoc('Corpo inicial v1'),
       })
       .expect(201);
@@ -252,7 +256,7 @@ describe('Painel editorial, concorrência, máquina de estados e outbox durável
         kind: 'ARTICLE',
         title: 'Versão pública 1',
         slug,
-        topic: 'trabalho',
+        topic: 'trabalho-editorial-teste',
         summary: 'Resumo autoral da primeira versão publicada.',
         document: makeDoc('Texto completo publicado com fontes verificadas na versão um.'),
         article: {
@@ -327,7 +331,10 @@ describe('Painel editorial, concorrência, máquina de estados e outbox durável
       baseUrl: `http://127.0.0.1:${address.port}`,
     });
 
-    const publicList = await publicClient.listPublishedArticles({ limit: 50, topic: 'trabalho' });
+    const publicList = await publicClient.listPublishedArticles({
+      limit: 50,
+      topic: 'trabalho-editorial-teste',
+    });
     expect(publicList.ok).toBe(true);
     if (publicList.ok) {
       const found = publicList.data.items.find((item) => item.slug === slug);
@@ -359,7 +366,7 @@ describe('Painel editorial, concorrência, máquina de estados e outbox durável
         kind: 'ARTICLE',
         title: 'Artigo com evento pendente',
         slug,
-        topic: 'trabalho',
+        topic: 'trabalho-editorial-teste',
         summary: 'Resumo completo para testar outbox durável.',
         document: makeDoc('Conteúdo estruturado válido para testar processamento idempotente.'),
         article: {
