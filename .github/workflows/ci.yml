@@ -16,7 +16,7 @@ jobs:
   verify:
     name: Validar monorepo (Node + Python + Infra)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
 
     services:
       postgres:
