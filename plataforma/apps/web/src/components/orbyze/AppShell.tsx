@@ -43,10 +43,10 @@ export function AppShell({
         Pular para o conteúdo principal
       </a>
 
-      <header className="border-b border-[#D9D9D9] bg-[#FFFFFF]">
-        <div className="mx-auto flex w-full max-w-[1200px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+      <header className="sticky top-0 z-40 border-b border-[#D9D9D9] bg-[#FFFFFF]/95 backdrop-blur-sm">
+        <div className="mx-auto flex w-full max-w-[1200px] items-center justify-between gap-2 px-4 py-3 sm:gap-3 sm:px-6 lg:px-8">
           {/* Esquerda: Marca (e título de seção no celular) */}
-          <div className="flex min-w-0 items-center gap-3">
+          <div className="flex shrink-0 items-center gap-3">
             <Link
               href="/"
               aria-label="Orbyze — Ir para a página inicial"
@@ -64,7 +64,7 @@ export function AppShell({
           {/* Centro: Seções em telas largas (>= 1024px) */}
           <SectionNavDesktop
             destinations={destinations}
-            maxInline={includeUpcomingNav ? 5 : 7}
+            maxInline={includeUpcomingNav ? 4 : 5}
             currentPathOverride={currentPathOverride}
           />
 
@@ -74,7 +74,7 @@ export function AppShell({
 
             <Link
               href="/meu-espaco"
-              className="hidden min-h-[44px] items-center rounded-full border border-[#D9D9D9] bg-[#FFFFFF] px-4 py-2 text-sm font-semibold text-[#000000] transition-colors hover:border-[#000000] lg:inline-flex"
+              className="hidden min-h-[44px] items-center whitespace-nowrap rounded-full border border-[#D9D9D9] bg-[#FFFFFF] px-3 py-2 text-sm font-semibold text-[#000000] transition-colors hover:border-[#000000] lg:inline-flex xl:px-4"
             >
               Meu espaço
             </Link>

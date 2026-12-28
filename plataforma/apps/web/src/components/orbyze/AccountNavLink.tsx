@@ -52,9 +52,9 @@ export function AccountNavLink({ initialProfile = null }: AccountNavLinkProps) {
   return (
     <Link
       href={accountHref}
-      className="hidden min-h-[44px] items-center gap-2 rounded-full bg-[#000000] px-5 py-2 text-sm font-bold text-[#FFFFFF] transition-colors hover:bg-[#242424] lg:inline-flex"
+      className="hidden min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full bg-[#000000] px-4 py-2 text-sm font-bold text-[#FFFFFF] transition-colors hover:bg-[#242424] lg:inline-flex xl:gap-2 xl:px-5"
     >
-      <span className="max-w-[140px] truncate">{accountLabel}</span>
+      <span className="max-w-[110px] truncate xl:max-w-[140px]">{accountLabel}</span>
       <span aria-hidden="true">→</span>
     </Link>
   );

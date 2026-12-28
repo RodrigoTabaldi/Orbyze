@@ -114,7 +114,7 @@ export default async function HomePage() {
                   Desafio rápido · Orbyze Labs
                 </span>
               </div>
-              <h1 className="mt-4 max-w-2xl text-3xl font-bold tracking-tight text-[#000000] sm:text-4xl">
+              <h1 className="mt-4 max-w-2xl text-2xl font-bold tracking-tight text-[#000000] sm:text-3xl lg:text-4xl">
                 A IA inventou um prazo. Você perceberia?
               </h1>
               <p className="mt-3 max-w-xl text-base leading-relaxed text-[#595959]">
@@ -123,16 +123,16 @@ export default async function HomePage() {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <Link
                 href={challengeHref}
-                className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#000000] px-6 py-2.5 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#1F1F1F]"
+                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-[#000000] px-6 py-2.5 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#1F1F1F] sm:w-auto"
               >
                 Testar agora
               </Link>
               <Link
                 href="/buscar"
-                className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#000000] bg-[#FFFFFF] px-5 py-2.5 text-sm font-semibold text-[#000000] transition-colors hover:bg-[#F2F2F2]"
+                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-[#000000] bg-[#FFFFFF] px-5 py-2.5 text-sm font-semibold text-[#000000] transition-colors hover:bg-[#F2F2F2] sm:w-auto"
               >
                 Buscar conteúdos
               </Link>

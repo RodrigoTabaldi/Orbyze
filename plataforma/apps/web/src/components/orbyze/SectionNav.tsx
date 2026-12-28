@@ -82,7 +82,7 @@ export function SectionNavDesktop({
                   aria-current={active ? 'page' : undefined}
                   title={dest.description}
                   className={cn(
-                    'inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-bold transition-colors',
+                    'inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-bold transition-colors xl:gap-2 xl:px-3.5',
                     active ? 'bg-[#000000] text-[#FFFFFF]' : 'text-[#000000] hover:bg-[#F2F2F2]',
                   )}
                 >
