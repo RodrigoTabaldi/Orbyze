@@ -442,6 +442,8 @@ export class RadarEditorialReviewUseCases {
       });
     }
 
+    const imageUrl = current.collectedItem.imageUrl ?? null;
+    const imageAuthorized = Boolean(imageUrl && current.sourceRights.allowImageUse === 'ALLOWED');
     const linked = await this.contentPort.upsertArticleDraft({
       existingContentId: current.contentId,
       slug: parsed.slug,
@@ -450,6 +452,9 @@ export class RadarEditorialReviewUseCases {
       topicSlug: parsed.topicSlug,
       bodyMarkdown: parsed.bodyMarkdown,
       sources: parsed.evidences,
+      imageUrl,
+      imageAlt: parsed.title,
+      imageAuthorized,
       actor: { id: actor.userId, displayName: actor.displayName },
       comment: asNullableString(body.reason) ?? 'Pauta aprovada para edição no Radar.',
     });
@@ -531,6 +536,8 @@ export class RadarEditorialReviewUseCases {
     }
 
     const nowIso = new Date().toISOString();
+    const imageUrl = current.collectedItem.imageUrl ?? null;
+    const imageAuthorized = Boolean(imageUrl && current.sourceRights.allowImageUse === 'ALLOWED');
     const published = await this.contentPort.publishArticle({
       existingContentId: current.contentId,
       slug: parsed.slug,
@@ -539,6 +546,9 @@ export class RadarEditorialReviewUseCases {
       topicSlug: parsed.topicSlug,
       bodyMarkdown: parsed.bodyMarkdown,
       sources: parsed.evidences,
+      imageUrl,
+      imageAlt: parsed.title,
+      imageAuthorized,
       actor: { id: actor.userId, displayName: actor.displayName },
       comment: asNullableString(body.reason) ?? 'Publicação aprovada no fluxo editorial do Radar.',
     });
@@ -622,6 +632,8 @@ export class RadarEditorialReviewUseCases {
       });
     }
 
+    const imageUrl = current.collectedItem.imageUrl ?? null;
+    const imageAuthorized = Boolean(imageUrl && current.sourceRights.allowImageUse === 'ALLOWED');
     const published = await this.contentPort.publishArticle({
       existingContentId: current.contentId,
       slug: parsed.slug,
@@ -630,6 +642,9 @@ export class RadarEditorialReviewUseCases {
       topicSlug: parsed.topicSlug,
       bodyMarkdown: parsed.bodyMarkdown,
       sources: parsed.evidences,
+      imageUrl,
+      imageAlt: parsed.title,
+      imageAuthorized,
       actor: { id: actor.userId, displayName: actor.displayName },
       comment: `Correção editorial: ${reason}`,
     });
@@ -730,5 +745,150 @@ export class RadarEditorialReviewUseCases {
     });
 
     return this.getPitchDetail(current.id, actor);
+  }
+
+  async autoPublishReadyItems(
+    input: { readonly sourceId?: string; readonly limit?: number } = {},
+  ): Promise<{
+    readonly evaluatedCount: number;
+    readonly publishedCount: number;
+    readonly skippedCount: number;
+    readonly publishedContentIds: readonly string[];
+  }> {
+    const actorInfo = await this.repository.resolveAutoPublishActor?.();
+    if (!actorInfo || !this.repository.listAutoPublishCandidateItemIds) {
+      return {
+        evaluatedCount: 0,
+        publishedCount: 0,
+        skippedCount: 0,
+        publishedContentIds: [],
+      };
+    }
+
+    const candidateIds = await this.repository.listAutoPublishCandidateItemIds({
+      sourceId: input.sourceId,
+      limit: input.limit ?? 50,
+    });
+
+    const actor: RadarEditorialActor = {
+      userId: actorInfo.userId,
+      displayName: actorInfo.displayName,
+      requestId: 'radar-auto-publish',
+    };
+
+    const publishedContentIds: string[] = [];
+    let skippedCount = 0;
+
+    for (const itemId of candidateIds) {
+      try {
+        const pitch = await this.resolveMutablePitch(itemId, actor);
+        if (
+          pitch.status !== 'PENDING_REVIEW' ||
+          pitch.sourceRights.isDemo ||
+          pitch.sourceRights.sourceStatus !== 'APPROVED' ||
+          pitch.sourceRights.allowCollect !== 'ALLOWED' ||
+          pitch.sourceRights.allowStore !== 'ALLOWED' ||
+          pitch.triage.decision !== 'READY_FOR_REVIEW'
+        ) {
+          skippedCount += 1;
+          continue;
+        }
+
+        const title = pitch.title.trim().slice(0, 160);
+        if (title.length < 5) {
+          skippedCount += 1;
+          continue;
+        }
+        const safeSlug =
+          pitch.slug
+            .toLowerCase()
+            .replace(/[^a-z0-9-]+/g, '-')
+            .replace(/^-+|-+$/g, '')
+            .slice(0, 72)
+            .replace(/-+$/g, '') || `pauta-${pitch.collectedItemId.slice(-8)}`;
+
+        const rawSummary = (pitch.summary ?? '').trim();
+        const baseSummary = rawSummary.length >= 15 ? rawSummary : `${title} — notícia de tecnologia e IA.`;
+        const summary = baseSummary.slice(0, 600);
+        const rawBody =
+          pitch.bodyMarkdown.trim().length >= 40
+            ? pitch.bodyMarkdown.trim()
+            : `${summary}\n\nFonte original: [${pitch.sourceRights.sourceName}](${pitch.collectedItem.canonicalUrl}).`;
+        const bodyMarkdown =
+          rawBody.split(/\s+/).length >= 6
+            ? rawBody
+            : `${rawBody}\n\nNotícia de tecnologia e inteligência artificial publicada no Radar Orbyze.`;
+        const evidences =
+          pitch.evidences.length > 0
+            ? [...pitch.evidences]
+            : [
+                {
+                  label: pitch.sourceRights.sourceName,
+                  url: pitch.collectedItem.canonicalUrl,
+                  accessedAt: pitch.collectedItem.firstCollectedAt,
+                },
+              ];
+
+        const imageUrl = pitch.collectedItem.imageUrl ?? null;
+        const imageAuthorized = Boolean(
+          imageUrl && pitch.sourceRights.allowImageUse === 'ALLOWED',
+        );
+
+        const published = await this.contentPort.publishArticle({
+          existingContentId: pitch.contentId,
+          slug: safeSlug,
+          title,
+          summary,
+          topicSlug: pitch.topicSlug,
+          bodyMarkdown,
+          sources: evidences,
+          imageUrl,
+          imageAlt: title,
+          imageAuthorized,
+          actor: { id: actor.userId, displayName: actor.displayName },
+          comment: 'Publicação automática de notícia de tecnologia/IA.',
+        });
+
+        await this.repository.savePitchDraft({
+          pitchId: pitch.id,
+          expectedVersion: pitch.version,
+          title,
+          slug: published.slug,
+          summary,
+          topicSlug: pitch.topicSlug,
+          bodyMarkdown,
+          evidences,
+          editorialNotes: pitch.editorialNotes,
+          contentId: published.contentId,
+          nextStatus: 'PUBLISHED',
+          humanReviewed: false,
+          reviewedByUserId: null,
+          reviewedAt: null,
+          actorUserId: actor.userId,
+          actorName: actor.displayName,
+          auditAction: 'PUBLISHED',
+          reason: 'Publicação automática após triagem de tecnologia/IA.',
+          requestId: actor.requestId,
+          snapshotJson: {
+            contentId: published.contentId,
+            slug: published.slug,
+            version: published.version,
+            eventId: published.eventId,
+            autoPublished: true,
+          },
+        });
+
+        publishedContentIds.push(published.contentId);
+      } catch {
+        skippedCount += 1;
+      }
+    }
+
+    return {
+      evaluatedCount: candidateIds.length,
+      publishedCount: publishedContentIds.length,
+      skippedCount,
+      publishedContentIds,
+    };
   }
 }

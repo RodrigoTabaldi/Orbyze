@@ -338,6 +338,29 @@ function parseAndSanitizePayload(input: {
       rawArticle.relatedGuideId !== undefined
         ? asNullableString(rawArticle.relatedGuideId)
         : (prev?.relatedGuideId ?? null);
+    const rawArticleType = asNullableString(rawArticle.articleType)?.toLowerCase();
+    const articleType =
+      rawArticleType === 'news' ||
+      rawArticleType === 'analysis' ||
+      rawArticleType === 'editorial_guide'
+        ? rawArticleType
+        : (prev?.articleType ?? null);
+    const rawImageUrl =
+      rawArticle.imageUrl !== undefined
+        ? asNullableString(rawArticle.imageUrl)
+        : (prev?.imageUrl ?? null);
+    const imageUrl =
+      rawImageUrl && rawImageUrl.startsWith('https://')
+        ? sanitizeEditorialUrl(rawImageUrl, { allowRelative: false })
+        : null;
+    const imageAlt =
+      rawArticle.imageAlt !== undefined
+        ? asNullableString(rawArticle.imageAlt)
+        : (prev?.imageAlt ?? null);
+    const imageAuthorized =
+      rawArticle.imageAuthorized !== undefined
+        ? asBoolean(rawArticle.imageAuthorized, false)
+        : (prev?.imageAuthorized ?? false);
 
     payload = {
       ...payload,
@@ -347,6 +370,10 @@ function parseAndSanitizePayload(input: {
         sourceDate,
         relatedConceptId,
         relatedGuideId,
+        articleType,
+        imageUrl,
+        imageAlt,
+        imageAuthorized: Boolean(imageUrl && imageAuthorized),
       },
     };
   } else if (kind === 'CONCEPT') {

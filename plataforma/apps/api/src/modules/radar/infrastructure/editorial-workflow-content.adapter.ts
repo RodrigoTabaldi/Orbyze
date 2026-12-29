@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { EditorialWorkflowUseCases } from '../../editorial/application/editorial-workflow.use-cases.js';
 import type {
@@ -39,6 +40,9 @@ export class EditorialWorkflowContentAdapter implements RadarEditorialContentPor
     readonly topicSlug: string | null;
     readonly bodyMarkdown: string;
     readonly sources: readonly RadarPitchEvidence[];
+    readonly imageUrl?: string | null;
+    readonly imageAlt?: string | null;
+    readonly imageAuthorized?: boolean;
     readonly actor: RadarEditorialContentActor;
     readonly comment: string | null;
   }): Promise<RadarLinkedContentState> {
@@ -51,9 +55,12 @@ export class EditorialWorkflowContentAdapter implements RadarEditorialContentPor
       bodyMarkdown: input.bodyMarkdown,
       comment: input.comment,
       article: {
-        articleType: 'NEWS',
+        articleType: 'news',
         authorName: input.actor.displayName || 'Redação Orbyze',
         sourceDate: input.sources[0]?.accessedAt ?? new Date().toISOString(),
+        imageUrl: input.imageUrl ?? null,
+        imageAlt: input.imageAlt ?? input.title,
+        imageAuthorized: Boolean(input.imageUrl && input.imageAuthorized),
         sources: input.sources.map((s) => ({
           label: s.label,
           url: s.url,
@@ -63,10 +70,29 @@ export class EditorialWorkflowContentAdapter implements RadarEditorialContentPor
     };
 
     if (!input.existingContentId) {
-      const created = await this.editorialWorkflow.createContent(payload, {
-        id: input.actor.id,
-        displayName: input.actor.displayName,
-      });
+      let created;
+      try {
+        created = await this.editorialWorkflow.createContent(payload, {
+          id: input.actor.id,
+          displayName: input.actor.displayName,
+        });
+      } catch (error) {
+        const msg = error instanceof Error ? error.message.toLowerCase() : '';
+        if (payload.topic && msg.includes('tema')) {
+          created = await this.editorialWorkflow.createContent(
+            { ...payload, topic: null },
+            { id: input.actor.id, displayName: input.actor.displayName },
+          );
+        } else if (msg.includes('slug')) {
+          const uniqueSlug = `${payload.slug.slice(0, 88)}-${crypto.randomBytes(3).toString('hex')}`;
+          created = await this.editorialWorkflow.createContent(
+            { ...payload, topic: null, slug: uniqueSlug },
+            { id: input.actor.id, displayName: input.actor.displayName },
+          );
+        } else {
+          throw error;
+        }
+      }
       return {
         contentId: created.id,
         slug: created.slug,
@@ -118,6 +144,9 @@ export class EditorialWorkflowContentAdapter implements RadarEditorialContentPor
     readonly topicSlug: string | null;
     readonly bodyMarkdown: string;
     readonly sources: readonly RadarPitchEvidence[];
+    readonly imageUrl?: string | null;
+    readonly imageAlt?: string | null;
+    readonly imageAuthorized?: boolean;
     readonly actor: RadarEditorialContentActor;
     readonly comment: string | null;
   }): Promise<{ contentId: string; slug: string; version: number; eventId: string }> {

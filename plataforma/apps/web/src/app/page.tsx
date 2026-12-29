@@ -11,6 +11,8 @@ import { OrbitalSymbol } from '@/components/orbyze/BrandMark';
 import { resolveInternalApiUrl } from '@/lib/api-client';
 import { formatUtcDatePtBr } from '@/components/orbyze/ArticleCard';
 import { ORBYZE_NAV_DESTINATIONS } from '@/lib/navigation';
+import { resolveNewsDestination } from '@/lib/radar-helpers';
+import { getServerCurrentProfile } from '@/lib/server-session';
 
 export const dynamic = 'force-dynamic';
 
@@ -61,11 +63,13 @@ const eyebrow = 'font-mono-label text-[11px] uppercase tracking-widest text-[#59
 
 export default async function HomePage() {
   const client = createOrbyzePublicClient({ baseUrl: resolveInternalApiUrl(), timeoutMs: 2500 });
-  const [homeNewsResult, discussionsResult, guidesResult] = await Promise.allSettled([
+  const [homeNewsResult, discussionsResult, guidesResult, profileResult] = await Promise.allSettled([
     client.getPublicHomeNews(),
     client.listHubDiscussions({ limit: 3 }),
     client.listPublishedGuides(),
+    getServerCurrentProfile(),
   ]);
+  const currentProfile = profileResult.status === 'fulfilled' ? profileResult.value : null;
   const homeNewsOk =
     homeNewsResult.status === 'fulfilled' &&
     homeNewsResult.value.ok &&
@@ -89,7 +93,7 @@ export default async function HomePage() {
   const moreNews = homeNewsItems.slice(2, 6);
 
   return (
-    <AppShell className="max-w-[1600px] py-4 sm:py-5">
+    <AppShell currentProfile={currentProfile} className="max-w-[1600px] py-4 sm:py-5">
       <div className="space-y-10 sm:space-y-12">
         <header
           className="flex flex-wrap items-end justify-between gap-2 border-b border-[#D9D9D9] pb-3"
@@ -160,43 +164,60 @@ export default async function HomePage() {
                   >
                     {primaryNews.map((item) => {
                       const displayDate = formatUtcDatePtBr(item.eventDate ?? item.publishedAt);
+                      const dest = resolveNewsDestination(item.slug, item.sourceUrl);
+                      const cardContent = (
+                        <>
+                          <div className="home-news-primary-image relative aspect-[16/9] overflow-hidden rounded-xl border border-[#D9D9D9] bg-[#F2F2F2] 2xl:aspect-[16/10]">
+                            {item.imageAuthorized && item.imageUrl ? (
+                              <Image
+                                src={item.imageUrl}
+                                alt={item.imageAlt ?? item.title}
+                                fill
+                                priority
+                                sizes="(min-width: 1024px) 18vw, (min-width: 640px) 20vw, 40vw"
+                                className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                              />
+                            ) : (
+                              <div className="flex h-full w-full items-center justify-center bg-[#000000] text-[#FFFFFF]">
+                                <OrbitalSymbol className="h-8 w-8 opacity-80" />
+                              </div>
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <p className={eyebrow}>
+                              {item.sourceLabel} · {displayDate}
+                              {item.topic ? ` · ${item.topic}` : ''}
+                            </p>
+                            <h3 className="mt-2 text-base font-bold leading-tight text-[#000000] transition-opacity group-hover:opacity-70 xl:text-lg 2xl:text-xl">
+                              {item.title}{' '}
+                              <span aria-hidden="true">{dest.external ? '↗' : '→'}</span>
+                            </h3>
+                            {item.summary ? (
+                              <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-[#595959]">
+                                {item.summary}
+                              </p>
+                            ) : null}
+                          </div>
+                        </>
+                      );
+                      const linkClass =
+                        'group grid grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] items-center gap-3';
                       return (
                         <article key={item.contentId}>
-                          <Link
-                            href={`/radar/${item.slug}`}
-                            className="group grid grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] items-center gap-3"
-                          >
-                            <div className="home-news-primary-image relative aspect-[16/9] overflow-hidden rounded-xl border border-[#D9D9D9] bg-[#F2F2F2] 2xl:aspect-[16/10]">
-                              {item.imageAuthorized && item.imageUrl ? (
-                                <Image
-                                  src={item.imageUrl}
-                                  alt={item.imageAlt ?? item.title}
-                                  fill
-                                  priority
-                                  sizes="(min-width: 1024px) 18vw, (min-width: 640px) 20vw, 40vw"
-                                  className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                                />
-                              ) : (
-                                <div className="flex h-full w-full items-center justify-center bg-[#000000] text-[#FFFFFF]">
-                                  <OrbitalSymbol className="h-8 w-8 opacity-80" />
-                                </div>
-                              )}
-                            </div>
-                            <div className="min-w-0">
-                              <p className={eyebrow}>
-                                {item.sourceLabel} · {displayDate}
-                                {item.topic ? ` · ${item.topic}` : ''}
-                              </p>
-                              <h3 className="mt-2 text-base font-bold leading-tight text-[#000000] transition-opacity group-hover:opacity-70 xl:text-lg 2xl:text-xl">
-                                {item.title} <span aria-hidden="true">→</span>
-                              </h3>
-                              {item.summary ? (
-                                <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-[#595959]">
-                                  {item.summary}
-                                </p>
-                              ) : null}
-                            </div>
-                          </Link>
+                          {dest.external ? (
+                            <a
+                              href={dest.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={linkClass}
+                            >
+                              {cardContent}
+                            </a>
+                          ) : (
+                            <Link href={dest.href} className={linkClass}>
+                              {cardContent}
+                            </Link>
+                          )}
                         </article>
                       );
                     })}
@@ -209,36 +230,53 @@ export default async function HomePage() {
                     >
                       {moreNews.map((item) => {
                         const displayDate = formatUtcDatePtBr(item.eventDate ?? item.publishedAt);
+                        const dest = resolveNewsDestination(item.slug, item.sourceUrl);
+                        const cardContent = (
+                          <>
+                            <div className="home-news-secondary-image relative aspect-[4/3] overflow-hidden rounded-lg border border-[#D9D9D9] bg-[#F2F2F2] sm:aspect-[16/6] 2xl:aspect-[16/7]">
+                              {item.imageAuthorized && item.imageUrl ? (
+                                <Image
+                                  src={item.imageUrl}
+                                  alt={item.imageAlt ?? item.title}
+                                  fill
+                                  sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 112px"
+                                  className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                                />
+                              ) : (
+                                <div className="flex h-full w-full items-center justify-center bg-[#000000] text-[#FFFFFF]">
+                                  <OrbitalSymbol className="h-6 w-6 opacity-80" />
+                                </div>
+                              )}
+                            </div>
+                            <div className="sm:mt-3">
+                              <p className={eyebrow}>
+                                {item.sourceLabel} · {displayDate}
+                              </p>
+                              <h3 className="mt-1.5 text-[15px] font-bold leading-snug text-[#000000] transition-opacity group-hover:opacity-70 2xl:text-base">
+                                {item.title}{' '}
+                                <span aria-hidden="true">{dest.external ? '↗' : '→'}</span>
+                              </h3>
+                            </div>
+                          </>
+                        );
+                        const linkClass =
+                          'group grid grid-cols-[112px_minmax(0,1fr)] gap-3 sm:block';
                         return (
                           <article key={item.contentId}>
-                            <Link
-                              href={`/radar/${item.slug}`}
-                              className="group grid grid-cols-[112px_minmax(0,1fr)] gap-3 sm:block"
-                            >
-                              <div className="home-news-secondary-image relative aspect-[4/3] overflow-hidden rounded-lg border border-[#D9D9D9] bg-[#F2F2F2] sm:aspect-[16/6] 2xl:aspect-[16/7]">
-                                {item.imageAuthorized && item.imageUrl ? (
-                                  <Image
-                                    src={item.imageUrl}
-                                    alt={item.imageAlt ?? item.title}
-                                    fill
-                                    sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 112px"
-                                    className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                                  />
-                                ) : (
-                                  <div className="flex h-full w-full items-center justify-center bg-[#000000] text-[#FFFFFF]">
-                                    <OrbitalSymbol className="h-6 w-6 opacity-80" />
-                                  </div>
-                                )}
-                              </div>
-                              <div className="sm:mt-3">
-                                <p className={eyebrow}>
-                                  {item.sourceLabel} · {displayDate}
-                                </p>
-                                <h3 className="mt-1.5 text-[15px] font-bold leading-snug text-[#000000] transition-opacity group-hover:opacity-70 2xl:text-base">
-                                  {item.title} <span aria-hidden="true">→</span>
-                                </h3>
-                              </div>
-                            </Link>
+                            {dest.external ? (
+                              <a
+                                href={dest.href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className={linkClass}
+                              >
+                                {cardContent}
+                              </a>
+                            ) : (
+                              <Link href={dest.href} className={linkClass}>
+                                {cardContent}
+                              </Link>
+                            )}
                           </article>
                         );
                       })}

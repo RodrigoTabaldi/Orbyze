@@ -227,6 +227,11 @@ export class RadarTriageUseCases {
         decision = 'DUPLICATE';
         decisionReason = `Duplicata identificada em relação à pauta ${duplicateOfItemId}.`;
         duplicateCount += 1;
+      } else if (!scored.isTechOrAiRelevant) {
+        decision = 'DISCARDED';
+        decisionReason =
+          'Conteúdo descartado: fora da área de tecnologia e inteligência artificial.';
+        discardedCount += 1;
       } else if (sufficiency === 'INSUFFICIENT') {
         decision = 'NEEDS_INVESTIGATION';
         decisionReason =

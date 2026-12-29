@@ -62,6 +62,7 @@
 html {
   font-size: 100%;
   overflow-x: clip;
+  scroll-behavior: smooth;
 }
 
 html,
@@ -75,9 +76,22 @@ body {
   overflow-x: clip;
 }
 
-/* Links não recebem realce cinza ao toque; o foco por teclado continua visível. */
+/* Links e controles não recebem realce cinza nem atraso de toque no celular. */
 a {
   -webkit-tap-highlight-color: transparent;
+}
+
+a,
+button,
+[role='button'],
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+[role='dialog'] {
+  overscroll-behavior: contain;
 }
 
 /* Em telas grandes e altas, a primeira dobra aproveita melhor o espaço disponível. */

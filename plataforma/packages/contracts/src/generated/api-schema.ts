@@ -3726,6 +3726,7 @@ export interface components {
       status: string;
       firstCollectedAt: string;
       lastSeenAt: string;
+      imageUrl?: string | null;
     };
     RadarPitchSourceRightsDto: {
       sourceId: string;

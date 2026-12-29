@@ -1099,6 +1099,20 @@ export class PrismaEditorialRepository implements EditorialAdminRepository {
           documentJson: input.document as unknown as Prisma.InputJsonValue,
           data: {
             editorialState: 'DRAFT',
+            ...(input.kind === 'ARTICLE' && input.payload.article
+              ? {
+                  ...(input.payload.article.articleType
+                    ? { articleType: input.payload.article.articleType }
+                    : {}),
+                  ...(input.payload.article.imageUrl
+                    ? {
+                        imageUrl: input.payload.article.imageUrl,
+                        imageAlt: input.payload.article.imageAlt ?? input.title,
+                        imageAuthorized: Boolean(input.payload.article.imageAuthorized),
+                      }
+                    : {}),
+                }
+              : {}),
           },
         },
       });
@@ -1299,6 +1313,20 @@ export class PrismaEditorialRepository implements EditorialAdminRepository {
           data: {
             editorialState: 'DRAFT',
             parentRevisionId: workingRow.id,
+            ...(content.kind === 'ARTICLE' && input.payload.article
+              ? {
+                  ...(input.payload.article.articleType
+                    ? { articleType: input.payload.article.articleType }
+                    : {}),
+                  ...(input.payload.article.imageUrl
+                    ? {
+                        imageUrl: input.payload.article.imageUrl,
+                        imageAlt: input.payload.article.imageAlt ?? input.title,
+                        imageAuthorized: Boolean(input.payload.article.imageAuthorized),
+                      }
+                    : {}),
+                }
+              : {}),
           },
         },
       });

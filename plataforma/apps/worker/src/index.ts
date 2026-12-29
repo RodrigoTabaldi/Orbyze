@@ -206,6 +206,8 @@ export async function processRadarCollectJob(
       title: string;
       url: string;
       publishedAt?: string | null;
+      summary?: string | null;
+      imageUrl?: string | null;
     }>;
     rejected?: number;
   };
@@ -227,6 +229,34 @@ export async function processRadarCollectJob(
   });
   if (!completeRes.ok) {
     throw new Error(`Falha ao persistir coleta Radar na API (HTTP ${completeRes.status}).`);
+  }
+
+  if (parsed.status === 'changed' && (parsed.items?.length ?? 0) > 0) {
+    try {
+      const autoRes = await fetch(`${apiBase}/internal/v1/radar/auto-publish`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-orbyze-worker-secret': env.WORKER_INTERNAL_SECRET,
+        },
+        body: JSON.stringify({ sourceId: payload.sourceId }),
+        signal: AbortSignal.timeout(30000),
+      });
+      if (autoRes.ok) {
+        const autoData = (await autoRes.json()) as {
+          autoPublished?: { publishedCount?: number };
+        };
+        if ((autoData.autoPublished?.publishedCount ?? 0) > 0) {
+          await fetch(`${apiBase}/internal/v1/editorial/refresh-news-selection`, {
+            method: 'POST',
+            headers: { 'x-orbyze-worker-secret': env.WORKER_INTERNAL_SECRET },
+            signal: AbortSignal.timeout(30000),
+          }).catch(() => {});
+        }
+      }
+    } catch {
+      // Falha na publicação automática não invalida a coleta já persistida.
+    }
   }
 
   return {

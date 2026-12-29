@@ -572,6 +572,21 @@ export function AdminRadarPitchDetail({ initialDetail }: AdminRadarPitchDetailPr
                 <dt className="text-muted-foreground">Uso de imagens</dt>
                 <dd>{pitch.sourceRights.allowImageUse}</dd>
               </div>
+              {pitch.collectedItem.imageUrl ? (
+                <div className="pt-2">
+                  <dt className="mb-1 text-muted-foreground">Imagem coletada da notícia</dt>
+                  <dd>
+                    <div className="overflow-hidden rounded-md border border-border bg-muted">
+                      <img
+                        src={pitch.collectedItem.imageUrl}
+                        alt={pitch.title}
+                        className="max-h-48 w-full object-cover"
+                        loading="lazy"
+                      />
+                    </div>
+                  </dd>
+                </div>
+              ) : null}
               <div className="flex justify-between gap-2">
                 <dt className="text-muted-foreground">Ref. verificação</dt>
                 <dd>{pitch.sourceRights.rightsVerificationRef ?? '—'}</dd>

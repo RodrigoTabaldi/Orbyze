@@ -52,7 +52,7 @@ export const ORBYZE_NAV_DESTINATIONS: readonly NavDestination[] = [
     label: 'Notícias',
     fullName: 'Notícias',
     description: 'Notícias e análises de IA com fontes verificadas e datas de revisão.',
-    href: '/radar',
+    href: '/radar?type=news',
     group: 'descoberta',
     publicEnabled: true,
     enabledInStage: 'Etapa 08 (ativa)',
@@ -162,8 +162,8 @@ export function groupDestinations(
 }
 
 export function isActivePath(currentPath: string, targetHref: string): boolean {
-  const normalizedCurrent = currentPath.replace(/\/+$/, '') || '/';
-  const normalizedTarget = targetHref.replace(/\/+$/, '') || '/';
+  const normalizedCurrent = (currentPath.split('?')[0] ?? '').replace(/\/+$/, '') || '/';
+  const normalizedTarget = (targetHref.split('?')[0] ?? '').replace(/\/+$/, '') || '/';
   if (normalizedTarget === '/') {
     return normalizedCurrent === '/';
   }

@@ -55,6 +55,10 @@ export interface EditorialRevisionPayload {
     readonly sourceDate: string | null;
     readonly relatedConceptId: string | null;
     readonly relatedGuideId: string | null;
+    readonly articleType?: 'news' | 'analysis' | 'editorial_guide' | null;
+    readonly imageUrl?: string | null;
+    readonly imageAlt?: string | null;
+    readonly imageAuthorized?: boolean;
   };
   readonly concept?: {
     readonly definitionBeginner: string;

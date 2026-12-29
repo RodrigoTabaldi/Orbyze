@@ -19,6 +19,7 @@ const FORWARDED_RESPONSE_HEADERS = [
   'content-type',
   'location',
   'retry-after',
+  'x-orbyze-cache',
   'x-request-id',
   'x-retry-after',
 ] as const;
@@ -71,7 +72,18 @@ export async function proxyRequestToApi(request: Request, targetPath: string): P
   }
 
   const responseHeaders = new Headers();
-  responseHeaders.set('cache-control', 'no-store');
+  const setCookies =
+    typeof upstreamResponse.headers.getSetCookie === 'function'
+      ? upstreamResponse.headers.getSetCookie()
+      : [];
+  const upstreamCacheControl = upstreamResponse.headers.get('cache-control');
+  const canForwardPublicCache =
+    (method === 'GET' || method === 'HEAD') &&
+    setCookies.length === 0 &&
+    upstreamCacheControl !== null &&
+    upstreamCacheControl.includes('public');
+
+  responseHeaders.set('cache-control', canForwardPublicCache ? upstreamCacheControl : 'no-store');
 
   for (const name of FORWARDED_RESPONSE_HEADERS) {
     const value = upstreamResponse.headers.get(name);
@@ -80,10 +92,6 @@ export async function proxyRequestToApi(request: Request, targetPath: string): P
     }
   }
 
-  const setCookies =
-    typeof upstreamResponse.headers.getSetCookie === 'function'
-      ? upstreamResponse.headers.getSetCookie()
-      : [];
   for (const cookie of setCookies) {
     responseHeaders.append('set-cookie', cookie);
   }

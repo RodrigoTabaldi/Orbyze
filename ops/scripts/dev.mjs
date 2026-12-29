@@ -100,6 +100,7 @@ async function main() {
   console.log('[dev] Iniciando serviços locais:');
   console.log(`  - Web (Next.js):  http://127.0.0.1:${WEB_PORT}  (log: .logs/web.log)`);
   console.log(`  - API (NestJS):   http://127.0.0.1:${API_PORT}/health/live  (log: .logs/api.log)`);
+  console.log(`  - Worker (BullMQ): filas radar.collect / seleção 30min (log: .logs/worker.log)`);
   console.log(`  - IA (FastAPI):   http://127.0.0.1:${AI_PORT}/health/live   (log: .logs/ai.log)`);
   console.log('[dev] Pressione Ctrl+C para encerrar todos os serviços.\n');
 
@@ -141,8 +142,32 @@ async function main() {
     critical: true,
   });
 
+  const sharedFeedToken =
+    localEnv.FEED_SERVICE_TOKEN ?? 'orbyze_dev_feed_service_token_change_this_32_chars';
+  const sharedWorkerSecret =
+    localEnv.WORKER_INTERNAL_SECRET ?? 'orbyze_dev_worker_secret_change_this_32_chars';
+
+  startService({
+    name: 'worker',
+    command: 'pnpm',
+    args: ['--filter', '@orbyze/worker', 'run', 'dev'],
+    cwd: REPO_ROOT,
+    env: {
+      REDIS_URL: apiEnv.REDIS_URL,
+      REDIS_KEY_PREFIX: apiEnv.REDIS_KEY_PREFIX,
+      API_INTERNAL_URL: `http://127.0.0.1:${API_PORT}`,
+      AI_SERVICE_URL: `http://127.0.0.1:${AI_PORT}`,
+      FEED_SERVICE_TOKEN: sharedFeedToken,
+      WORKER_INTERNAL_SECRET: sharedWorkerSecret,
+    },
+    critical: false,
+  });
+
   // FastAPI não recebe credenciais de banco de dados.
-  const aiEnv = { ...process.env };
+  const aiEnv = {
+    ...process.env,
+    FEED_SERVICE_TOKEN: sharedFeedToken,
+  };
   delete aiEnv.DATABASE_URL;
   delete aiEnv.DATABASE_MIGRATION_URL;
 

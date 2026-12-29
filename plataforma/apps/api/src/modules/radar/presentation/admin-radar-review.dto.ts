@@ -153,6 +153,9 @@ export class RadarPitchCollectedItemDto {
 
   @ApiProperty({ type: String })
   lastSeenAt!: string;
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  imageUrl?: string | null;
 }
 
 export class RadarEditorialPitchDto {

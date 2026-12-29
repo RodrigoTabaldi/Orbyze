@@ -175,7 +175,17 @@ export function AdminRadarReviewDashboard({
           {items.map((item) => (
             <Card key={item.id} className="p-4" role="listitem">
               <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="space-y-1.5">
+                {item.collectedItem.imageUrl ? (
+                  <div className="relative h-20 w-32 shrink-0 overflow-hidden rounded-md border border-border bg-muted">
+                    <img
+                      src={item.collectedItem.imageUrl}
+                      alt={item.title}
+                      className="h-full w-full object-cover"
+                      loading="lazy"
+                    />
+                  </div>
+                ) : null}
+                <div className="min-w-0 flex-1 space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant="outline">
                       {PITCH_STATUS_LABELS[item.status] ?? item.status}

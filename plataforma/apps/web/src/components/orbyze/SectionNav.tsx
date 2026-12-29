@@ -75,7 +75,7 @@ export function SectionNavDesktop({
   }, [exploreOpen]);
 
   return (
-    <nav aria-label="Navegação principal" className="hidden items-center gap-1 min-[1400px]:flex">
+    <nav aria-label="Navegação principal" className="hidden items-center gap-1 xl:flex">
       <ul className="flex flex-nowrap items-center gap-1">
         {inlineItems.map((dest) => {
           const active = isActivePath(activePath, dest.href);

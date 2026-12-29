@@ -70,6 +70,11 @@ export interface RadarEditorialReviewRepository {
   listAuditEvents(pitchId: string): Promise<RadarPitchAuditEvent[]>;
   savePitchDraft(input: UpsertPitchDraftRecordInput): Promise<RadarEditorialPitch>;
   transitionPitch(input: TransitionPitchRecordInput): Promise<RadarEditorialPitch>;
+  resolveAutoPublishActor?(): Promise<{ readonly userId: string; readonly displayName: string } | null>;
+  listAutoPublishCandidateItemIds?(input: {
+    readonly sourceId?: string;
+    readonly limit: number;
+  }): Promise<string[]>;
 }
 
 export interface RadarEditorialContentActor {
@@ -97,6 +102,9 @@ export interface RadarEditorialContentPort {
     readonly topicSlug: string | null;
     readonly bodyMarkdown: string;
     readonly sources: readonly RadarPitchEvidence[];
+    readonly imageUrl?: string | null;
+    readonly imageAlt?: string | null;
+    readonly imageAuthorized?: boolean;
     readonly actor: RadarEditorialContentActor;
     readonly comment: string | null;
   }): Promise<RadarLinkedContentState>;
@@ -108,6 +116,9 @@ export interface RadarEditorialContentPort {
     readonly topicSlug: string | null;
     readonly bodyMarkdown: string;
     readonly sources: readonly RadarPitchEvidence[];
+    readonly imageUrl?: string | null;
+    readonly imageAlt?: string | null;
+    readonly imageAuthorized?: boolean;
     readonly actor: RadarEditorialContentActor;
     readonly comment: string | null;
   }): Promise<{ contentId: string; slug: string; version: number; eventId: string }>;

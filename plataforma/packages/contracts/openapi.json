@@ -11365,6 +11365,10 @@
           },
           "lastSeenAt": {
             "type": "string"
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [

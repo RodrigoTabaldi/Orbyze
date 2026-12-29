@@ -19,8 +19,38 @@ export class InMemoryRadarEditorialReviewRepository implements RadarEditorialRev
     this.audits.set(pitch.id, [...events]);
   }
 
+  async resolveAutoPublishActor(): Promise<{ userId: string; displayName: string }> {
+    return { userId: 'usr_auto_radar', displayName: 'Radar Automático' };
+  }
+
+  async listAutoPublishCandidateItemIds(input: {
+    readonly sourceId?: string;
+    readonly limit: number;
+  }): Promise<string[]> {
+    return [...this.pitches.values()]
+      .filter(
+        (p) =>
+          (!input.sourceId || p.sourceId === input.sourceId) &&
+          p.status === 'PENDING_REVIEW' &&
+          p.triage.decision === 'READY_FOR_REVIEW' &&
+          !p.sourceRights.isDemo &&
+          p.sourceRights.sourceStatus === 'APPROVED' &&
+          p.sourceRights.allowCollect === 'ALLOWED' &&
+          p.sourceRights.allowStore === 'ALLOWED',
+      )
+      .slice(0, input.limit)
+      .map((p) => p.collectedItemId);
+  }
+
   async listPitches(filter: ListRadarPitchesFilter): Promise<RadarEditorialPitch[]> {
     let items = [...this.pitches.values()];
+    if (!filter.status) {
+      items = items.filter(
+        (item) =>
+          item.status !== 'PENDING_REVIEW' ||
+          (item.triage.decision !== 'DISCARDED' && item.triage.decision !== 'DUPLICATE'),
+      );
+    }
     if (filter.status) {
       items = items.filter((item) => item.status === filter.status);
     }

@@ -44,12 +44,12 @@ export function buildRadarHref(params: {
  * Seleciona uma análise em destaque (sem repetir o item na lista abaixo).
  * Em páginas subsequentes com cursor, nenhum item é destacado novamente.
  */
-export function splitFeaturedArticle(
-  items: readonly PublishedArticleItem[],
+export function splitFeaturedArticle<T extends PublishedArticleItem>(
+  items: readonly T[],
   hasCursor: boolean,
 ): {
-  featured: PublishedArticleItem | null;
-  remaining: PublishedArticleItem[];
+  featured: T | null;
+  remaining: T[];
 } {
   if (hasCursor || items.length === 0) {
     return { featured: null, remaining: [...items] };
@@ -72,4 +72,26 @@ export function buildCanonicalUrl(pathname: string): string {
   const base = (process.env.NEXT_PUBLIC_APP_URL ?? 'http://127.0.0.1:3000').replace(/\/+$/, '');
   const normalizedPath = pathname.startsWith('/') ? pathname : `/${pathname}`;
   return `${base}${normalizedPath}`;
+}
+
+/**
+ * Resolve o destino de uma notícia: prioriza a URL original verificada quando válida (http/https),
+ * mantendo fallback seguro para a rota interna do Radar.
+ */
+export function resolveNewsDestination(
+  slug: string,
+  sourceUrl?: string | null,
+): { href: string; external: boolean } {
+  const trimmed = sourceUrl?.trim();
+  if (trimmed) {
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+        return { href: parsed.toString(), external: true };
+      }
+    } catch {
+      // URL inválida: mantém rota interna
+    }
+  }
+  return { href: `/radar/${slug}`, external: false };
 }

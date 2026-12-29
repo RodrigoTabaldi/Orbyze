@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import {
   ContentKind,
   ContentStatus,
@@ -52,7 +52,7 @@ function extractHostLabel(rawUrl: string | null): string | null {
 
 @Injectable()
 export class PrismaNewsSelectionRepository implements NewsSelectionRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
 
   async loadPublishedNewsCandidates(): Promise<NewsSelectionCandidate[]> {
     const rows = await this.prisma.content.findMany({
@@ -62,11 +62,28 @@ export class PrismaNewsSelectionRepository implements NewsSelectionRepository {
         publishedRevisionId: { not: null },
         publishedAt: { not: null },
       },
-      include: {
+      select: {
+        id: true,
+        slug: true,
+        kind: true,
+        status: true,
+        publishedAt: true,
         topic: { select: { slug: true } },
         publishedRevision: {
-          include: {
-            articleDetail: true,
+          select: {
+            title: true,
+            summary: true,
+            data: true,
+            reviewedAt: true,
+            articleDetail: {
+              select: {
+                sourcesJson: true,
+                sourceDate: true,
+                reviewedAt: true,
+                readingMinutes: true,
+                isFictional: true,
+              },
+            },
           },
         },
       },

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PublishedArticleItem } from '@orbyze/contracts';
-import { buildRadarHref, splitFeaturedArticle } from '@/lib/radar-helpers';
+import { buildRadarHref, resolveNewsDestination, splitFeaturedArticle } from '@/lib/radar-helpers';
 
 const SAMPLE_ITEMS: PublishedArticleItem[] = [
   {
@@ -71,5 +71,20 @@ describe('radar-helpers', () => {
     expect(buildRadarHref({ type: 'editorial_guide', cursor: 'abc' })).toBe(
       '/radar?type=editorial_guide&cursor=abc',
     );
+  });
+
+  it('resolve destino externo para notícia com sourceUrl válida e fallback interno caso contrário', () => {
+    expect(resolveNewsDestination('noticia-1', 'https://openai.com/news/gpt-5')).toEqual({
+      href: 'https://openai.com/news/gpt-5',
+      external: true,
+    });
+    expect(resolveNewsDestination('noticia-2', null)).toEqual({
+      href: '/radar/noticia-2',
+      external: false,
+    });
+    expect(resolveNewsDestination('noticia-3', 'javascript:alert(1)')).toEqual({
+      href: '/radar/noticia-3',
+      external: false,
+    });
   });
 });

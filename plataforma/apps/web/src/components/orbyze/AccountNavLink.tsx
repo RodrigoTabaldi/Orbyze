@@ -6,14 +6,24 @@ import { useEffect, useState } from 'react';
 
 export interface AccountNavLinkProps {
   initialProfile?: CurrentUserProfile | null;
+  /** True quando o servidor já resolveu a sessão (evita fetch redundante para visitantes anônimos). */
+  profileResolved?: boolean;
 }
 
-export function AccountNavLink({ initialProfile = null }: AccountNavLinkProps) {
+export function AccountNavLink({
+  initialProfile = null,
+  profileResolved = false,
+}: AccountNavLinkProps) {
   const [profile, setProfile] = useState<CurrentUserProfile | null>(initialProfile);
 
   useEffect(() => {
     if (initialProfile) {
       setProfile(initialProfile);
+      return;
+    }
+
+    if (profileResolved) {
+      setProfile(null);
       return;
     }
 

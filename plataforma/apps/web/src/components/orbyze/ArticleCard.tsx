@@ -5,9 +5,14 @@ import { ARTICLE_TYPE_LABELS } from '@/lib/radar-helpers';
 import { cn } from '@/lib/cn';
 
 export interface ArticleCardProps {
-  article: PublishedArticleItem;
+  article: PublishedArticleItem & {
+    imageUrl?: string | null;
+    imageAlt?: string | null;
+    imageAuthorized?: boolean;
+  };
   /** Destino do link. Deve ser um único elemento <a> nativo sem botões aninhados. */
   href: string;
+  external?: boolean;
   compact?: boolean;
   className?: string;
 }
@@ -29,21 +34,33 @@ export function formatUtcDatePtBr(isoString: string): string {
  * Cartão de leitura editorial da Orbyze.
  * Regra de acessibilidade: um único link nativo cobrindo o cartão, sem botões aninhados.
  */
-export function ArticleCard({ article, href, compact = false, className }: ArticleCardProps) {
+export function ArticleCard({
+  article,
+  href,
+  external = false,
+  compact = false,
+  className,
+}: ArticleCardProps) {
   const formattedDate = formatUtcDatePtBr(article.publishedAt);
   const typeLabel = ARTICLE_TYPE_LABELS[article.type];
-
-  return (
-    <article className={cn('min-w-0', className)}>
-      <Link
-        href={href}
-        className={cn(
-          'group flex min-h-[44px] w-full flex-col justify-between gap-2 transition-colors',
-          compact
-            ? 'border-b border-[#D9D9D9] py-4 hover:bg-[#F2F2F2]/60'
-            : 'rounded-2xl border border-[#D9D9D9] bg-[#FFFFFF] p-6 hover:border-[#000000] hover:bg-[#F2F2F2]/40',
-        )}
-      >
+  const linkClassName = cn(
+    'group flex min-h-[44px] w-full flex-col justify-between gap-2 transition-colors',
+    compact
+      ? 'border-b border-[#D9D9D9] py-4 hover:bg-[#F2F2F2]/60'
+      : 'rounded-2xl border border-[#D9D9D9] bg-[#FFFFFF] p-6 hover:border-[#000000] hover:bg-[#F2F2F2]/40',
+  );
+  const cardBody = (
+    <>
+      {!compact && article.imageAuthorized && article.imageUrl ? (
+        <div className="mb-2 aspect-[16/9] w-full overflow-hidden rounded-xl border border-[#D9D9D9] bg-[#F2F2F2]">
+          <img
+            src={article.imageUrl}
+            alt={article.imageAlt ?? article.title}
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+            loading="lazy"
+          />
+        </div>
+      ) : null}
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <span className="font-mono-label rounded bg-[#F2F2F2] px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-wider text-[#000000]">
             {typeLabel}
@@ -97,7 +114,20 @@ export function ArticleCard({ article, href, compact = false, className }: Artic
             Revisado em {formatUtcDatePtBr(article.reviewedAt)} (UTC)
           </p>
         ) : null}
-      </Link>
+    </>
+  );
+
+  return (
+    <article className={cn('min-w-0', className)}>
+      {external ? (
+        <a href={href} target="_blank" rel="noopener noreferrer" className={linkClassName}>
+          {cardBody}
+        </a>
+      ) : (
+        <Link href={href} className={linkClassName}>
+          {cardBody}
+        </Link>
+      )}
     </article>
   );
 }

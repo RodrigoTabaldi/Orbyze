@@ -537,31 +537,169 @@ export function validateScoringConfigWeights(config: {
   return { valid: true };
 }
 
-const AI_RELEVANCE_TERMS = [
-  'ia',
-  'ai',
-  'inteligencia artificial',
-  'artificial intelligence',
-  'llm',
-  'modelo',
-  'model',
-  'agente',
-  'agent',
-  'neural',
-  'machine learning',
-  'deep learning',
-  'transformer',
-  'gpu',
-  'openai',
-  'anthropic',
-  'google',
-  'meta',
-  'deepmind',
-  'huggingface',
-  'rag',
-  'embedding',
-  'inference',
+const AI_CORE_PATTERNS: readonly RegExp[] = [
+  /\bia\b/,
+  /\bai\b/,
+  /\binteligencia artificial\b/,
+  /\bartificial intelligence\b/,
+  /\bllms?\b/,
+  /\blarge language models?\b/,
+  /\bmodelos? de linguagem\b/,
+  /\bgpt(?:-[a-z0-9.]+)?\b/,
+  /\bchatgpt\b/,
+  /\bclaude\b/,
+  /\banthropic\b/,
+  /\bgemini\b/,
+  /\bdeepseek\b/,
+  /\bllama\b/,
+  /\bmistral\b/,
+  /\bqwen\b/,
+  /\bgrok\b/,
+  /\bsora\b/,
+  /\bopenai\b/,
+  /\bdeepmind\b/,
+  /\bhugging\s?face\b/,
+  /\bmachine learning\b/,
+  /\baprendizado de maquina\b/,
+  /\bdeep learning\b/,
+  /\bneural networks?\b/,
+  /\bredes? neurais?\b/,
+  /\bneural\b/,
+  /\btransformers?\b/,
+  /\bgenerative ai\b/,
+  /\bia generativa\b/,
+  /\bgenerativ[ao]\b/,
+  /\bai agents?\b/,
+  /\bagentes? (?:de ia|autonomos?)\b/,
+  /\bmcp\b/,
+  /\bmodel context protocol\b/,
+  /\brag\b/,
+  /\bembeddings?\b/,
+  /\bfine[- ]tuning\b/,
+  /\bopen[- ]weights\b/,
+  /\bpesos abertos\b/,
+  /\bai alignment\b/,
+  /\bai safety\b/,
+  /\bseguranca em ia\b/,
+  /\bcomputer vision\b/,
+  /\bvisao computacional\b/,
+  /\bdiffusion\b/,
+  /\bmultimodal\b/,
+  /\binferenc(?:e|ia)\b/,
+  /\bprompts?\b/,
+  /\bcopilot\b/,
+  /\bbenchmarks?\b/,
+  /\barxiv\b/,
 ];
+
+const TECH_CORE_PATTERNS: readonly RegExp[] = [
+  /\btecnologia\b/,
+  /\btechnology\b/,
+  /\btech\b/,
+  /\bsoftware\b/,
+  /\bhardware\b/,
+  /\bcomputacao\b/,
+  /\bcomputing\b/,
+  /\bcomputador(?:es)?\b/,
+  /\bcloud\b/,
+  /\bnuvem\b/,
+  /\bciberseguranca\b/,
+  /\bcybersecurity\b/,
+  /\bvulnerabilidade\b/,
+  /\bvulnerability\b/,
+  /\bmalware\b/,
+  /\bransomware\b/,
+  /\bapis?\b/,
+  /\bsdks?\b/,
+  /\bopen[- ]source\b/,
+  /\bcodigo aberto\b/,
+  /\bprogramacao\b/,
+  /\bprogramming\b/,
+  /\bdesenvolvedor(?:es)?\b/,
+  /\bdevelopers?\b/,
+  /\bgithub\b/,
+  /\blinux\b/,
+  /\bkubernetes\b/,
+  /\bdocker\b/,
+  /\bpython\b/,
+  /\brust\b/,
+  /\btypescript\b/,
+  /\bjavascript\b/,
+  /\bsemicondutor(?:es)?\b/,
+  /\bsemiconductors?\b/,
+  /\bchips?\b/,
+  /\bgpus?\b/,
+  /\btpus?\b/,
+  /\bnpus?\b/,
+  /\bnvidia\b/,
+  /\bamd\b/,
+  /\bintel\b/,
+  /\bdata ?centers?\b/,
+  /\brobotica\b/,
+  /\brobotics?\b/,
+  /\brobos?\b/,
+  /\brobots?\b/,
+  /\bautomacao\b/,
+  /\bautomation\b/,
+  /\balgoritmos?\b/,
+  /\balgorithms?\b/,
+  /\bbig data\b/,
+  /\bbanco de dados\b/,
+  /\bdatabases?\b/,
+  /\bbrowsers?\b/,
+  /\bnavegador(?:es)?\b/,
+  /\bsmartphones?\b/,
+  /\bquantum\b/,
+  /\bquantica\b/,
+  /\bstartups?\b/,
+  /\bsaas\b/,
+  /\bcriptografia\b/,
+  /\bencryption\b/,
+];
+
+function normalizeForKeywordMatch(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function assessTechAndAiRelevance(
+  normalizedTitle: string,
+  excerptText: string,
+): {
+  readonly isTechOrAiRelevant: boolean;
+  readonly aiHits: number;
+  readonly techHits: number;
+} {
+  const haystack = `${normalizeForKeywordMatch(normalizedTitle)} ${normalizeForKeywordMatch(excerptText)}`.trim();
+  if (!haystack) {
+    return { isTechOrAiRelevant: false, aiHits: 0, techHits: 0 };
+  }
+
+  let aiHits = 0;
+  for (const pattern of AI_CORE_PATTERNS) {
+    if (pattern.test(haystack)) {
+      aiHits += 1;
+    }
+  }
+
+  let techHits = 0;
+  for (const pattern of TECH_CORE_PATTERNS) {
+    if (pattern.test(haystack)) {
+      techHits += 1;
+    }
+  }
+
+  return {
+    isTechOrAiRelevant: aiHits > 0 || techHits > 0,
+    aiHits,
+    techHits,
+  };
+}
 
 const IMPACT_TERMS = [
   'lancamento',
@@ -610,18 +748,22 @@ export function evaluateExplainableScore(input: {
   readonly breakdown: RadarScoreBreakdown;
   readonly rationale: string;
   readonly tieBreakerKey: string;
+  readonly isTechOrAiRelevant: boolean;
 } {
   const haystack = `${input.normalizedTitle} ${input.excerptText.toLowerCase()}`;
 
-  // 1. Relevância para IA (0..100)
-  let aiHits = 0;
-  for (const term of AI_RELEVANCE_TERMS) {
-    if (haystack.includes(term)) {
-      aiHits += 1;
-    }
+  // 1. Relevância para IA e Tecnologia (0..100) — exige sinal real no título/resumo
+  const { isTechOrAiRelevant, aiHits, techHits } = assessTechAndAiRelevance(
+    input.normalizedTitle,
+    input.excerptText,
+  );
+  const topicBoost = input.source.topics.length > 0 ? 10 : 0;
+  let relevanceRaw = 0;
+  if (aiHits > 0) {
+    relevanceRaw = Math.min(100, 45 + aiHits * 15 + topicBoost);
+  } else if (techHits > 0) {
+    relevanceRaw = Math.min(80, 25 + techHits * 12 + topicBoost);
   }
-  const topicBoost = input.source.topics.length > 0 ? 15 : 0;
-  const relevanceRaw = Math.min(100, 25 + aiHits * 15 + topicBoost);
 
   // 2. Impacto (0..100)
   let impactHits = 0;
@@ -703,7 +845,9 @@ export function evaluateExplainableScore(input: {
       rawScore: relevanceRaw,
       weight: input.config.relevanceWeight,
       weightedScore: relevanceWeighted,
-      reason: `${aiHits} termo(s) de IA identificados; tópicos da fonte: ${input.source.topics.length}.`,
+      reason: isTechOrAiRelevant
+        ? `${aiHits} sinal(is) de IA e ${techHits} sinal(is) de tecnologia identificados; tópicos da fonte: ${input.source.topics.length}.`
+        : 'Nenhum sinal de tecnologia ou inteligência artificial identificado no título ou resumo.',
     },
     impact: {
       rawScore: impactRaw,
@@ -758,6 +902,7 @@ export function evaluateExplainableScore(input: {
     breakdown,
     rationale,
     tieBreakerKey,
+    isTechOrAiRelevant,
   };
 }
 

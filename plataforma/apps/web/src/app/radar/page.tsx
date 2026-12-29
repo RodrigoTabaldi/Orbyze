@@ -14,6 +14,7 @@ import {
   RADAR_TYPE_FILTERS,
   buildCanonicalUrl,
   buildRadarHref,
+  resolveNewsDestination,
   splitFeaturedArticle,
 } from '@/lib/radar-helpers';
 
@@ -99,12 +100,19 @@ export default async function RadarPage({ searchParams }: RadarPageProps) {
           publishedAt: item.publishedAt,
           reviewedAt: item.reviewedAt,
           sourceLabel: item.sourceLabel,
+          sourceUrl: item.sourceUrl,
+          imageUrl: item.imageUrl,
+          imageAlt: item.imageAlt,
+          imageAuthorized: item.imageAuthorized,
           homeRank: item.homeRank,
           selectionRank: item.selectionRank,
         }))
       : []
     : articlesResponse && articlesResponse.result.ok
-      ? articlesResponse.result.data.items
+      ? articlesResponse.result.data.items.map((item) => ({
+          ...item,
+          sourceUrl: null as string | null,
+        }))
       : [];
 
   const nextCursor = isCuratedNewsView
@@ -236,12 +244,29 @@ export default async function RadarPage({ searchParams }: RadarPageProps) {
                     id="radar-destaque-titulo"
                     className="text-2xl font-bold leading-tight text-[#FFFFFF] sm:text-4xl"
                   >
-                    <Link
-                      href={`/radar/${featured.slug}`}
-                      className="hover:underline hover:underline-offset-4"
-                    >
-                      {featured.title}
-                    </Link>
+                    {(() => {
+                      const featuredDest = resolveNewsDestination(
+                        featured.slug,
+                        featured.sourceUrl,
+                      );
+                      return featuredDest.external ? (
+                        <a
+                          href={featuredDest.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="hover:underline hover:underline-offset-4"
+                        >
+                          {featured.title}
+                        </a>
+                      ) : (
+                        <Link
+                          href={featuredDest.href}
+                          className="hover:underline hover:underline-offset-4"
+                        >
+                          {featured.title}
+                        </Link>
+                      );
+                    })()}
                   </h2>
 
                   {featured.summary ? (
@@ -261,12 +286,27 @@ export default async function RadarPage({ searchParams }: RadarPageProps) {
                   </div>
 
                   <div className="pt-2">
-                    <Button asChild variant="inverted" size="md">
-                      <Link href={`/radar/${featured.slug}`}>
-                        <span>Ler análise completa</span>
-                        <span aria-hidden="true">→</span>
-                      </Link>
-                    </Button>
+                    {(() => {
+                      const featuredDest = resolveNewsDestination(
+                        featured.slug,
+                        featured.sourceUrl,
+                      );
+                      return (
+                        <Button asChild variant="inverted" size="md">
+                          {featuredDest.external ? (
+                            <a href={featuredDest.href} target="_blank" rel="noopener noreferrer">
+                              <span>Abrir notícia original</span>
+                              <span aria-hidden="true">↗</span>
+                            </a>
+                          ) : (
+                            <Link href={featuredDest.href}>
+                              <span>Ler análise completa</span>
+                              <span aria-hidden="true">→</span>
+                            </Link>
+                          )}
+                        </Button>
+                      );
+                    })()}
                   </div>
                 </div>
               </section>
@@ -288,11 +328,18 @@ export default async function RadarPage({ searchParams }: RadarPageProps) {
                   data-testid="radar-articles-list"
                   className="grid grid-cols-1 gap-4 md:grid-cols-2"
                 >
-                  {remaining.map((article) => (
-                    <li key={article.id}>
-                      <ArticleCard article={article} href={`/radar/${article.slug}`} />
-                    </li>
-                  ))}
+                  {remaining.map((article) => {
+                    const dest = resolveNewsDestination(article.slug, article.sourceUrl);
+                    return (
+                      <li key={article.id}>
+                        <ArticleCard
+                          article={article}
+                          href={dest.href}
+                          external={dest.external}
+                        />
+                      </li>
+                    );
+                  })}
                 </ul>
               </section>
             ) : null}

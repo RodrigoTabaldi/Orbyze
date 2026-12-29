@@ -36,6 +36,8 @@ export interface NormalizedFeedItemInput {
   readonly title: string;
   readonly url: string;
   readonly publishedAt: string | null;
+  readonly summary?: string | null;
+  readonly imageUrl?: string | null;
 }
 
 export interface CompleteCollectionRunInput {

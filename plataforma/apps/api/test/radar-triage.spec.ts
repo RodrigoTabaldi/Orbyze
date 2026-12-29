@@ -416,4 +416,49 @@ describe('Radar Triage — Domínio, Triagem, Agrupamento, Pontuação e IA', ()
     const errItem = await useCases.getTriageByItemId('item-err-ai');
     expect(errItem.triage.aiStatus).toBe('FALLBACK_ERROR');
   });
+
+  it('descarta notícias fora da área de tecnologia e IA mesmo com palavras contendo "ia" ou "ai"', async () => {
+    const repo = new InMemoryRadarTriageRepository();
+    repo.seedSource(makeSource({ id: 'src-geral', topics: ['brasil', 'ciencia'] }));
+    repo.seedCollectedItem(
+      makeItem({
+        id: 'item-offtopic',
+        sourceId: 'src-geral',
+        canonicalUrl: 'https://fonte.example.com/economia-familia',
+        title: 'Economia brasileira melhora no dia a dia da família',
+        rawMetadataJson: {
+          summary:
+            'Reportagem detalhada sobre variação de preços, agricultura e políticas sociais no Brasil em mais um mês.',
+          author: 'Redação',
+        },
+      }),
+    );
+    repo.seedCollectedItem(
+      makeItem({
+        id: 'item-tech',
+        sourceId: 'src-geral',
+        canonicalUrl: 'https://fonte.example.com/novo-chip-ia',
+        title: 'Novo chip acelerador de IA promete reduzir custo de inferência em nuvem',
+        rawMetadataJson: {
+          summary:
+            'Fabricante apresentou arquitetura de semicondutores voltada a modelos de linguagem e data centers.',
+          author: 'Redação',
+        },
+      }),
+    );
+
+    const useCases = new RadarTriageUseCases(repo);
+    const summary = await useCases.triageCollectedItems({ enableAi: false });
+    expect(summary.processedCount).toBe(2);
+    expect(summary.discardedCount).toBe(1);
+    expect(summary.readyForReviewCount).toBe(1);
+
+    const offtopic = await useCases.getTriageByItemId('item-offtopic');
+    expect(offtopic.triage.decision).toBe('DISCARDED');
+    expect(offtopic.triage.relevanceScore).toBe(0);
+
+    const tech = await useCases.getTriageByItemId('item-tech');
+    expect(tech.triage.decision).toBe('READY_FOR_REVIEW');
+    expect(tech.triage.relevanceScore).toBeGreaterThan(0);
+  });
 });

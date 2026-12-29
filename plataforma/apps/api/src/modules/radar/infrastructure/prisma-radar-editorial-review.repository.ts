@@ -20,11 +20,21 @@ import {
   type RadarPitchSourceRightsSnapshot,
   type RadarPitchTriageSnapshot,
 } from '../domain/radar-editorial-review.entity.js';
+import { assessTechAndAiRelevance } from '../domain/radar-triage.entity.js';
 
 function asRecord(value: unknown): Record<string, unknown> {
   return value && typeof value === 'object' && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : {};
+}
+
+function extractSafeImageUrl(rawMetadataJson: unknown): string | null {
+  const meta = asRecord(rawMetadataJson);
+  const raw = typeof meta.imageUrl === 'string' ? meta.imageUrl.trim() : '';
+  if (!raw || !raw.startsWith('https://')) {
+    return null;
+  }
+  return raw;
 }
 
 function extractStringArray(value: unknown): string[] {
@@ -38,6 +48,7 @@ function buildInitialDraftFromItem(item: {
   title: string;
   canonicalUrl: string;
   firstCollectedAt: Date;
+  rawMetadataJson?: unknown;
   source: { name: string };
   triage: {
     classifiedTopic: string;
@@ -58,15 +69,20 @@ function buildInitialDraftFromItem(item: {
   aiPromptVersion: string | null;
 } {
   const aiDraft = asRecord(item.triage?.aiDraftJson);
+  const rawMeta = asRecord(item.rawMetadataJson);
   const aiUsed = item.triage?.aiStatus === 'GENERATED';
   const title =
     typeof aiDraft.title === 'string' && aiDraft.title.trim().length >= 5
       ? aiDraft.title.trim()
       : item.title;
+  const metaSummary =
+    typeof rawMeta.summary === 'string' && rawMeta.summary.trim().length > 0
+      ? rawMeta.summary.trim().slice(0, 600)
+      : null;
   const summary =
     typeof aiDraft.summary === 'string' && aiDraft.summary.trim().length > 0
       ? aiDraft.summary.trim()
-      : null;
+      : metaSummary;
   const context = typeof aiDraft.context === 'string' ? aiDraft.context.trim() : '';
   const limitations = typeof aiDraft.limitations === 'string' ? aiDraft.limitations.trim() : '';
 
@@ -281,6 +297,7 @@ function mapPitchRecord(row: PitchWithRelations): RadarEditorialPitch {
       status: row.collectedItem.status,
       firstCollectedAt: row.collectedItem.firstCollectedAt.toISOString(),
       lastSeenAt: row.collectedItem.lastSeenAt.toISOString(),
+      imageUrl: extractSafeImageUrl(row.collectedItem.rawMetadataJson),
     },
     sourceRights: mapSourceRights(row.collectedItem.source),
     triage: mapTriageSnapshot(row.collectedItem.triage),
@@ -292,9 +309,32 @@ export class PrismaRadarEditorialReviewRepository implements RadarEditorialRevie
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
 
   async listPitches(filter: ListRadarPitchesFilter): Promise<RadarEditorialPitch[]> {
+    const includeDiscardedStatuses =
+      filter.status === 'REJECTED' || filter.status === 'WITHDRAWN';
     const items = await this.prisma.radarCollectedItem.findMany({
       where: {
         ...(filter.sourceId ? { sourceId: filter.sourceId } : {}),
+        ...(includeDiscardedStatuses
+          ? {}
+          : {
+              OR: [
+                {
+                  editorialPitch: {
+                    is: {
+                      status: { notIn: ['REJECTED', 'WITHDRAWN'] },
+                    },
+                  },
+                },
+                {
+                  editorialPitch: { is: null },
+                  status: { not: 'DISCARDED' },
+                  OR: [
+                    { triage: { is: null } },
+                    { triage: { decision: { notIn: ['DISCARDED', 'DUPLICATE'] } } },
+                  ],
+                },
+              ],
+            }),
         ...(filter.q
           ? {
               OR: [
@@ -344,10 +384,27 @@ export class PrismaRadarEditorialReviewRepository implements RadarEditorialRevie
         },
       },
       orderBy: [{ lastSeenAt: 'desc' }],
-      take: filter.limit ?? 50,
+      take: Math.min((filter.limit ?? 50) * 2, 200),
     });
 
-    const mapped = items.map((item): RadarEditorialPitch => {
+    const relevantItems = items.filter((item) => {
+      if (item.editorialPitch) {
+        return true;
+      }
+      if (item.triage) {
+        return item.triage.decision !== 'DISCARDED' && item.triage.decision !== 'DUPLICATE';
+      }
+      const meta = asRecord(item.rawMetadataJson);
+      const summary =
+        typeof meta.summary === 'string'
+          ? meta.summary
+          : typeof meta.description === 'string'
+            ? meta.description
+            : '';
+      return assessTechAndAiRelevance(item.title, summary).isTechOrAiRelevant;
+    });
+
+    const mapped = relevantItems.slice(0, filter.limit ?? 50).map((item): RadarEditorialPitch => {
       if (item.editorialPitch) {
         return mapPitchRecord({
           ...item.editorialPitch,
@@ -393,6 +450,7 @@ export class PrismaRadarEditorialReviewRepository implements RadarEditorialRevie
           status: item.status,
           firstCollectedAt: item.firstCollectedAt.toISOString(),
           lastSeenAt: item.lastSeenAt.toISOString(),
+          imageUrl: extractSafeImageUrl(item.rawMetadataJson),
         },
         sourceRights: mapSourceRights(item.source),
         triage: mapTriageSnapshot(item.triage),
@@ -581,6 +639,13 @@ export class PrismaRadarEditorialReviewRepository implements RadarEditorialRevie
         },
       });
 
+      if (input.nextStatus === 'PUBLISHED') {
+        await tx.radarCollectedItem.update({
+          where: { id: current.collectedItemId },
+          data: { isPublished: true },
+        });
+      }
+
       return tx.radarEditorialPitch.findUniqueOrThrow({
         where: { id: input.pitchId },
         include: PITCH_INCLUDE,
@@ -588,6 +653,56 @@ export class PrismaRadarEditorialReviewRepository implements RadarEditorialRevie
     });
 
     return mapPitchRecord(updated);
+  }
+
+  async resolveAutoPublishActor(): Promise<{ userId: string; displayName: string } | null> {
+    const adminOrEditor = await this.prisma.user.findFirst({
+      where: {
+        OR: [
+          { role: { in: ['ADMIN', 'EDITOR'] } },
+          { roles: { some: { role: { in: ['ADMIN', 'EDITOR'] } } } },
+        ],
+      },
+      orderBy: { createdAt: 'asc' },
+      select: { id: true, name: true },
+    });
+    if (adminOrEditor) {
+      return { userId: adminOrEditor.id, displayName: adminOrEditor.name || 'Radar Orbyze' };
+    }
+    const fallbackUser = await this.prisma.user.findFirst({
+      orderBy: { createdAt: 'asc' },
+      select: { id: true, name: true },
+    });
+    return fallbackUser
+      ? { userId: fallbackUser.id, displayName: fallbackUser.name || 'Radar Orbyze' }
+      : null;
+  }
+
+  async listAutoPublishCandidateItemIds(input: {
+    readonly sourceId?: string;
+    readonly limit: number;
+  }): Promise<string[]> {
+    const rows = await this.prisma.radarCollectedItem.findMany({
+      where: {
+        ...(input.sourceId ? { sourceId: input.sourceId } : {}),
+        isPublished: false,
+        status: { not: 'DISCARDED' },
+        source: {
+          status: 'APPROVED',
+          isDemo: false,
+          allowCollect: 'ALLOWED',
+          allowStore: 'ALLOWED',
+        },
+        triage: {
+          decision: 'READY_FOR_REVIEW',
+        },
+        OR: [{ editorialPitch: { is: null } }, { editorialPitch: { status: 'PENDING_REVIEW' } }],
+      },
+      orderBy: [{ triage: { totalScore: 'desc' } }, { lastSeenAt: 'desc' }],
+      take: Math.min(Math.max(input.limit, 1), 100),
+      select: { id: true },
+    });
+    return rows.map((r) => r.id);
   }
 
   async transitionPitch(input: TransitionPitchRecordInput): Promise<RadarEditorialPitch> {

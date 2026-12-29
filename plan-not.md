@@ -132,11 +132,12 @@ Execute os prompts em sequência. Cada prompt deve resultar em uma mudança pequ
 
 ## 9. Decisões e marcos pendentes
 
-1. Confirmar o formato inicial de cada pauta: notícia curta com link externo ou artigo próprio revisado. Recomenda-se permitir os dois, sem prometer texto completo quando a fonte não sustenta o conteúdo.
-2. Aprovar política editorial, responsáveis, direitos e lista inicial de 15–20 fontes; expandir até 100 após avaliar qualidade e capacidade operacional.
+1. **Formato inicial confirmado:** permitir os dois formatos (notícia curta com link externo e artigo próprio revisado), mantendo **aprovação humana obrigatória** no lançamento e seleção guiada pela pontuação editorial independente da fonte (com diversidade por tema/organização).
+2. **Fontes iniciais do piloto (17 fontes verificadas):** script idempotente criado em `ops/scripts/radar-pilot-sources.mjs` cobrindo universidades (MIT News AI, UC Berkeley BAIR, Jornal da USP), provedores/labs de IA (OpenAI, Google DeepMind, Google Research, Meta Engineering AI, NVIDIA, Microsoft Research, Hugging Face), mídia tech (MIT Technology Review, Ars Technica, TechCrunch AI, The Verge AI, WIRED AI) e cobertura brasileira (Tecnoblog, Manual do Usuário). Coleta ao vivo em `orbyze_dev` obteve `16/17 SUCCEEDED` e `282` itens coletados (`jornal-usp` retornou `UPSTREAM_REJECTED`).
 3. Ajustar pesos, corte mínimo, janela temporal e regras de diversidade com avaliações editoriais reais; definir metas numéricas somente após coletar dados do piloto.
 4. Medir precisão e utilidade das pautas, correções após publicação, duplicatas, diversidade, tempo de revisão e custo.
 5. Avaliar separadamente se categorias específicas podem ser publicadas sem revisão humana. Até existir decisão explícita e evidência suficiente, manter aprovação editorial obrigatória.
+6. **Bloqueios de produção externos pendentes (`projeto/operacao/estado-atual.md` e `ops/scripts/operacao/gate-lancamento.mjs`):** configurar SMTP autenticado (sem servidor de teste), domínio e TLS, revisão humana do conteúdo inaugural (sem `DEMO_SEED`) e ensaio final de backup/restauração em produção.
 
 ## 10. O que falta para implementação, busca de notícias e atualização automática do site funcionar (sem chave de IA externa)
 

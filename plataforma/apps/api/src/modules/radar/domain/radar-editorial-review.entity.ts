@@ -124,6 +124,7 @@ export interface RadarEditorialPitch {
     readonly status: string;
     readonly firstCollectedAt: string;
     readonly lastSeenAt: string;
+    readonly imageUrl?: string | null;
   };
   readonly sourceRights: RadarPitchSourceRightsSnapshot;
   readonly triage: RadarPitchTriageSnapshot;
@@ -245,7 +246,8 @@ export function slugifyPitchTitle(title: string, fallbackId: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
-    .slice(0, 72);
+    .slice(0, 72)
+    .replace(/-+$/g, '');
 
   if (base.length >= 3) {
     return base;

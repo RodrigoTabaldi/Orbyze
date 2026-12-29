@@ -25,14 +25,16 @@ export interface AppShellProps {
 export function AppShell({
   children,
   sectionTitle,
-  currentProfile = null,
+  currentProfile,
   includeUpcomingNav = false,
   currentPathOverride,
   className,
 }: AppShellProps) {
+  const profileResolved = currentProfile !== undefined;
+  const resolvedProfile = currentProfile ?? null;
   const destinations = getNavigationDestinations({ includeUpcoming: includeUpcomingNav });
   const isDev = process.env.NODE_ENV !== 'production';
-  const accountHref = currentProfile ? '/conta' : '/entrar';
+  const accountHref = resolvedProfile ? '/conta' : '/entrar';
 
   return (
     <div className="flex min-h-screen flex-col bg-[#FFFFFF] text-[#000000]">
@@ -55,7 +57,7 @@ export function AppShell({
               <BrandMark variant="full" size="md" />
             </Link>
             {sectionTitle ? (
-              <span className="font-mono-label truncate border-l border-[#D9D9D9] pl-3 text-xs font-medium uppercase tracking-wider text-[#595959] min-[1400px]:hidden">
+              <span className="font-mono-label truncate border-l border-[#D9D9D9] pl-3 text-xs font-medium uppercase tracking-wider text-[#595959] xl:hidden">
                 {sectionTitle}
               </span>
             ) : null}
@@ -73,16 +75,16 @@ export function AppShell({
             <ThemeToggle />
             <SearchTrigger includeUpcoming={includeUpcomingNav} variant="icon" />
 
-            <AccountNavLink initialProfile={currentProfile} />
+            <AccountNavLink initialProfile={resolvedProfile} profileResolved={profileResolved} />
 
-            <div className="min-[1400px]:hidden">
+            <div className="xl:hidden">
               <SectionNavMobileDrawer
                 destinations={destinations}
                 currentPathOverride={currentPathOverride}
                 accountHref={accountHref}
                 accountLabel={
-                  currentProfile
-                    ? `Minha conta (${currentProfile.displayName})`
+                  resolvedProfile
+                    ? `Minha conta (${resolvedProfile.displayName})`
                     : 'Entrar ou criar conta'
                 }
               />
@@ -111,7 +113,25 @@ export function AppShell({
 
           <div className="flex flex-wrap items-center gap-4">
             <span className="font-mono-label uppercase">PT-BR · PILOTO GRATUITO</span>
-            {currentProfile?.emailVerified && currentProfile.roles.includes('admin') ? (
+            {resolvedProfile?.emailVerified &&
+            (resolvedProfile.roles.includes('admin') ||
+              resolvedProfile.roles.includes('editor')) ? (
+              <>
+                <Link
+                  href="/admin"
+                  className="font-mono-label text-[#000000] underline underline-offset-4"
+                >
+                  Painel admin
+                </Link>
+                <Link
+                  href="/admin/radar"
+                  className="font-mono-label text-[#000000] underline underline-offset-4"
+                >
+                  Revisão Radar
+                </Link>
+              </>
+            ) : null}
+            {resolvedProfile?.emailVerified && resolvedProfile.roles.includes('admin') ? (
               <Link
                 href="/admin/insights"
                 className="font-mono-label text-[#000000] underline underline-offset-4"

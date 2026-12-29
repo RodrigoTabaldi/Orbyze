@@ -115,7 +115,15 @@ class StubEditorialContentPort implements RadarEditorialContentPort {
   async upsertArticleDraft(input: {
     readonly existingContentId: string | null;
     readonly slug: string;
+    readonly imageUrl?: string | null;
+    readonly imageAlt?: string | null;
+    readonly imageAuthorized?: boolean;
   }): Promise<RadarLinkedContentState> {
+    this.lastImageInput = {
+      imageUrl: input.imageUrl ?? null,
+      imageAlt: input.imageAlt ?? null,
+      imageAuthorized: Boolean(input.imageAuthorized),
+    };
     this.state = {
       contentId: input.existingContentId ?? 'cnt_radar_1',
       slug: input.slug,
@@ -128,11 +136,25 @@ class StubEditorialContentPort implements RadarEditorialContentPort {
     return this.state;
   }
 
+  public lastImageInput: {
+    imageUrl: string | null;
+    imageAlt: string | null;
+    imageAuthorized: boolean;
+  } | null = null;
+
   async publishArticle(input: {
     readonly existingContentId: string | null;
     readonly slug: string;
+    readonly imageUrl?: string | null;
+    readonly imageAlt?: string | null;
+    readonly imageAuthorized?: boolean;
   }): Promise<{ contentId: string; slug: string; version: number; eventId: string }> {
     this.publishedCalls += 1;
+    this.lastImageInput = {
+      imageUrl: input.imageUrl ?? null,
+      imageAlt: input.imageAlt ?? null,
+      imageAuthorized: Boolean(input.imageAuthorized),
+    };
     const version = (this.state?.currentVersion ?? 0) + 1;
     this.state = {
       contentId: input.existingContentId ?? 'cnt_radar_1',
@@ -305,5 +327,84 @@ describe('Radar — Revisão editorial de pautas e publicação segura (unit)', 
     await expect(
       useCases.saveDraft('rpitch_test_1', { expectedVersion: 1, title: 'Outro título' }, actor),
     ).rejects.toThrow(/outro editor/i);
+  });
+
+  it('oculta pautas descartadas na listagem padrão e propaga imagem autorizada ao publicar', async () => {
+    const repo = new InMemoryRadarEditorialReviewRepository();
+    const contentPort = new StubEditorialContentPort();
+    const useCases = new RadarEditorialReviewUseCases(repo, contentPort);
+
+    repo.seedPitch(
+      makePitch({
+        id: 'rpitch_discarded',
+        collectedItemId: 'rci_discarded',
+        triage: {
+          ...makePitch().triage,
+          decision: 'DISCARDED',
+        },
+      }),
+    );
+    repo.seedPitch(
+      makePitch({
+        id: 'rpitch_with_image',
+        collectedItemId: 'rci_with_image',
+        collectedItem: {
+          ...makePitch().collectedItem,
+          id: 'rci_with_image',
+          imageUrl: 'https://cdn.exemplo.org/capa.jpg',
+        },
+        sourceRights: {
+          ...makePitch().sourceRights,
+          allowImageUse: 'ALLOWED',
+        },
+      }),
+    );
+
+    const listed = await useCases.listPitches({});
+    expect(listed.map((p) => p.id)).toEqual(['rpitch_with_image']);
+
+    await useCases.publishPitch(
+      'rpitch_with_image',
+      { expectedVersion: 1, humanApproved: true },
+      actor,
+    );
+    expect(contentPort.lastImageInput).toEqual({
+      imageUrl: 'https://cdn.exemplo.org/capa.jpg',
+      imageAlt: 'Novo benchmark aberto para agentes de código em português',
+      imageAuthorized: true,
+    });
+  });
+
+  it('publica automaticamente pautas triadas de tecnologia/IA com imagem autorizada', async () => {
+    const repo = new InMemoryRadarEditorialReviewRepository();
+    const contentPort = new StubEditorialContentPort();
+    const useCases = new RadarEditorialReviewUseCases(repo, contentPort);
+
+    repo.seedPitch(
+      makePitch({
+        id: 'rpitch_auto_1',
+        collectedItemId: 'rci_auto_1',
+        collectedItem: {
+          ...makePitch().collectedItem,
+          id: 'rci_auto_1',
+          imageUrl: 'https://cdn.exemplo.org/auto.jpg',
+        },
+        sourceRights: {
+          ...makePitch().sourceRights,
+          allowImageUse: 'ALLOWED',
+        },
+      }),
+    );
+
+    const result = await useCases.autoPublishReadyItems({ limit: 10 });
+    expect(result.evaluatedCount).toBe(1);
+    expect(result.publishedCount).toBe(1);
+    expect(result.skippedCount).toBe(0);
+    expect(contentPort.publishedCalls).toBe(1);
+    expect(contentPort.lastImageInput).toEqual({
+      imageUrl: 'https://cdn.exemplo.org/auto.jpg',
+      imageAlt: 'Novo benchmark aberto para agentes de código em português',
+      imageAuthorized: true,
+    });
   });
 });

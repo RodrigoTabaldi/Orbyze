@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from html import unescape
+import re
 from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 from xml.etree import ElementTree
 
@@ -23,6 +25,67 @@ class FeedItem(BaseModel):
     title: str = Field(min_length=1, max_length=500)
     url: str = Field(min_length=1, max_length=4096)
     publishedAt: datetime | None = None
+    summary: str | None = None
+    imageUrl: str | None = None
+
+
+_HTML_TAG_RE = re.compile(r"<[^>]+>")
+_IMG_SRC_RE = re.compile(r"""<img[^>]+src=["']([^"']+)["']""", re.IGNORECASE)
+
+
+def _extract_summary(entry: object) -> str | None:
+    if not isinstance(entry, dict):
+        return None
+    raw = entry.get("summary") or entry.get("description") or ""
+    if not isinstance(raw, str) or not raw.strip():
+        return None
+    text = unescape(_HTML_TAG_RE.sub(" ", raw))
+    cleaned = " ".join(text.split())
+    if not cleaned:
+        return None
+    return cleaned[:600]
+
+
+def _extract_image_url(entry: object, source_url: str) -> str | None:
+    if not isinstance(entry, dict):
+        return None
+    candidates: list[str] = []
+    for media_key in ("media_content", "media_thumbnail"):
+        media_list = entry.get(media_key)
+        if isinstance(media_list, list):
+            for item in media_list:
+                if isinstance(item, dict) and isinstance(item.get("url"), str):
+                    media_type = str(item.get("type") or "").lower()
+                    if not media_type or media_type.startswith("image/"):
+                        candidates.append(item["url"])
+    enclosures = entry.get("enclosures")
+    if isinstance(enclosures, list):
+        for enc in enclosures:
+            if isinstance(enc, dict) and isinstance(enc.get("href") or enc.get("url"), str):
+                enc_type = str(enc.get("type") or "").lower()
+                if enc_type.startswith("image/"):
+                    candidates.append(str(enc.get("href") or enc.get("url")))
+    for html_field in (
+        entry.get("summary"),
+        entry.get("description"),
+        *(
+            c.get("value")
+            for c in (entry.get("content") or [])
+            if isinstance(c, dict) and isinstance(c.get("value"), str)
+        ),
+    ):
+        if isinstance(html_field, str):
+            match = _IMG_SRC_RE.search(html_field)
+            if match:
+                candidates.append(match.group(1))
+    for candidate in candidates:
+        try:
+            normalized = canonical_url(candidate, source_url)
+            if normalized.startswith("https://"):
+                return normalized
+        except ValueError:
+            continue
+    return None
 
 
 class FeedParseResult(BaseModel):
@@ -92,8 +155,17 @@ def parse_feed(body: bytes, source_url: str) -> FeedParseResult:
                 raise ValueError("Item sem título ou link")
             date = entry.get("published_parsed") or entry.get("updated_parsed")
             published = datetime(*date[:6]).replace(tzinfo=UTC) if date else None
+            summary = _extract_summary(entry)
+            image_url = _extract_image_url(entry, source_url)
             result.items.append(
-                FeedItem(externalId=external_id, title=title, url=url, publishedAt=published)
+                FeedItem(
+                    externalId=external_id,
+                    title=title,
+                    url=url,
+                    publishedAt=published,
+                    summary=summary,
+                    imageUrl=image_url,
+                )
             )
         except (ValueError, TypeError, OverflowError):
             result.rejected += 1

@@ -4,6 +4,8 @@ import { ApiExcludeController } from '@nestjs/swagger';
 import { z } from 'zod';
 import { ApiDomainError } from '../../../common/api-error.js';
 import { RadarCollectionUseCases } from '../application/radar-collection.use-cases.js';
+import { RadarEditorialReviewUseCases } from '../application/radar-editorial-review.use-cases.js';
+import { RadarTriageUseCases } from '../application/radar-triage.use-cases.js';
 
 export const RADAR_WORKER_SECRET_TOKEN = Symbol('RADAR_WORKER_SECRET_TOKEN');
 
@@ -19,6 +21,8 @@ const completeRunBodySchema = z.object({
         title: z.string().min(1).max(500),
         url: z.string().min(1).max(4096),
         publishedAt: z.string().nullable().optional(),
+        summary: z.string().max(2000).nullable().optional(),
+        imageUrl: z.string().max(4096).nullable().optional(),
       }),
     )
     .max(100)
@@ -38,6 +42,9 @@ export class InternalRadarController {
   constructor(
     @Inject(RADAR_WORKER_SECRET_TOKEN) private readonly secret: string,
     @Inject(RadarCollectionUseCases) private readonly useCases: RadarCollectionUseCases,
+    @Inject(RadarTriageUseCases) private readonly triageUseCases: RadarTriageUseCases,
+    @Inject(RadarEditorialReviewUseCases)
+    private readonly reviewUseCases: RadarEditorialReviewUseCases,
   ) {}
 
   private assertWorkerSecret(supplied?: string): void {
@@ -92,6 +99,8 @@ export class InternalRadarController {
         title: item.title,
         url: item.url,
         publishedAt: item.publishedAt ?? null,
+        summary: item.summary ?? null,
+        imageUrl: item.imageUrl ?? null,
       })),
     });
   }
@@ -112,5 +121,29 @@ export class InternalRadarController {
       });
     }
     return this.useCases.failRun(runId, parsed.data);
+  }
+
+  @Post('auto-publish')
+  async autoPublish(
+    @Body() rawBody: unknown,
+    @Headers('x-orbyze-worker-secret') supplied?: string,
+  ) {
+    this.assertWorkerSecret(supplied);
+    const obj =
+      rawBody && typeof rawBody === 'object' && !Array.isArray(rawBody)
+        ? (rawBody as Record<string, unknown>)
+        : {};
+    const sourceId = typeof obj.sourceId === 'string' && obj.sourceId.trim() ? obj.sourceId.trim() : undefined;
+    const triaged = await this.triageUseCases.triageCollectedItems({
+      sourceId,
+      onlyUntriaged: true,
+      enableAi: false,
+      limit: 100,
+    });
+    const autoPublished = await this.reviewUseCases.autoPublishReadyItems({
+      sourceId,
+      limit: 50,
+    });
+    return { triaged, autoPublished };
   }
 }

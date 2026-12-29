@@ -50,6 +50,17 @@ export class PrismaSearchProjectionReader {
           publishedRevisionId: { not: null },
         },
       },
+      select: {
+        contentId: true,
+        kind: true,
+        slug: true,
+        topicSlug: true,
+        revisionId: true,
+        revisionNumber: true,
+        title: true,
+        summary: true,
+        publishedAt: true,
+      },
       orderBy: [{ publishedAt: 'desc' }, { contentId: 'desc' }],
     });
 

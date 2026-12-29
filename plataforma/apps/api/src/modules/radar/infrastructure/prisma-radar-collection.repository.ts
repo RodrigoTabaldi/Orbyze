@@ -256,6 +256,8 @@ export class PrismaRadarCollectionRepository implements RadarCollectionRepositor
           externalId: item.externalId,
           canonicalUrl: item.url,
           publishedAt: item.publishedAt,
+          ...(item.summary ? { summary: item.summary } : {}),
+          ...(item.imageUrl ? { imageUrl: item.imageUrl } : {}),
         };
 
         if (existing) {

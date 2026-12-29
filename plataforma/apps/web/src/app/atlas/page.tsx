@@ -26,9 +26,10 @@ export default async function AtlasIndexPage({ searchParams }: AtlasPageProps) {
   const initialViewMode =
     params.modo === 'lista' ? 'list' : params.modo === 'mapa' ? 'map' : 'auto';
 
-  const [profile, graphRes] = await Promise.all([
+  const [profile, graphRes, defaultDetailRes] = await Promise.all([
     getServerCurrentProfile(),
     fetchConceptGraph({ view: 'graph', ...(query ? { q: query } : {}) }),
+    query ? Promise.resolve(null) : fetchConceptBySlug('contexto'),
   ]);
 
   if (!graphRes.result.ok) {
@@ -62,7 +63,10 @@ export default async function AtlasIndexPage({ searchParams }: AtlasPageProps) {
     );
   }
 
-  const detailRes = await fetchConceptBySlug(targetSlug);
+  const detailRes =
+    targetSlug === 'contexto' && defaultDetailRes
+      ? defaultDetailRes
+      : await fetchConceptBySlug(targetSlug);
   if (!detailRes.result.ok) {
     return (
       <AppShell sectionTitle="Atlas" currentProfile={profile}>
