@@ -5,6 +5,7 @@ import { createOrbyzePublicClient } from '@orbyze/contracts';
 import { AppShell } from '@/components/orbyze/AppShell';
 import { AreaIcon } from '@/components/orbyze/AreaIcon';
 import { HomeResumeBanner } from '@/components/orbyze/HomeResumeBanner';
+import { HomeAcademyArt } from '@/components/orbyze/HomeAcademyArt';
 import { Button } from '@/components/ui/button';
 import { OrbitalSymbol } from '@/components/orbyze/BrandMark';
 import { resolveInternalApiUrl } from '@/lib/api-client';
@@ -339,7 +340,7 @@ export default async function HomePage() {
               <h2 id="home-temas" className="mt-1 text-base font-bold text-[#000000]">
                 Assuntos em pauta
               </h2>
-              <ul className="mt-2 divide-y divide-[#D9D9D9]">
+              <ul className="mt-2">
                 {topics.map((topic) => (
                   <li key={topic.label}>
                     <Link
@@ -348,9 +349,6 @@ export default async function HomePage() {
                     >
                       <span className="text-sm font-semibold text-[#000000] transition-opacity group-hover:opacity-70">
                         {topic.label}
-                      </span>
-                      <span className="ml-auto text-xs text-[#595959]" aria-hidden="true">
-                        ↗
                       </span>
                     </Link>
                   </li>
@@ -373,16 +371,7 @@ export default async function HomePage() {
               <p className="mt-3 max-w-[45ch] text-sm leading-relaxed text-[#595959]">
                 Entenda os conceitos, veja exemplos e coloque o aprendizado em prática.
               </p>
-              <Link href="/academy" className="home-academy-art mt-5 block w-full max-w-[480px]">
-                <Image
-                  src="/home/academy-orbital-transparente.png"
-                  alt="Livro aberto com páginas que se transformam em órbitas e pontos conectados"
-                  width={1774}
-                  height={887}
-                  sizes="(min-width: 1024px) 45vw, 100vw"
-                  className="h-auto w-full"
-                />
-              </Link>
+              <HomeAcademyArt />
               <Button asChild className="mt-3">
                 <Link href="/academy">Explorar Academy</Link>
               </Button>

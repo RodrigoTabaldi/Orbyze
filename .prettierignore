@@ -7,6 +7,7 @@ dist
 coverage
 pnpm-lock.yaml
 plataforma/services/ai/uv.lock
+apps/web/next-env.d.ts
 plataforma/apps/web/next-env.d.ts
 plataforma/apps/web/AGENTS.md
 projeto/contexto/CONTEXTO.md

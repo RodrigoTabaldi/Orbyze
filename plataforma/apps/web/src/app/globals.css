@@ -213,6 +213,20 @@ html[data-theme='dark'] .home-community-link:is(:hover, :focus-visible) {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .home-academy-art img {
+    transform-origin: 32% 85%;
+    transition: transform 600ms var(--orbyze-ease);
+  }
+
+  .home-academy-art[data-visible='true'] img {
+    animation: academy-orbit 4s ease-in-out;
+  }
+
+  .home-academy-art:is(:hover, :focus-visible) img {
+    animation: none;
+    transform: rotate(-3deg) translateY(-8px);
+  }
+
   .home-community-list .home-community-link:not(:hover, :focus-visible) {
     animation: community-highlight 1.1s ease-in-out 3 both;
   }
@@ -223,6 +237,17 @@ html[data-theme='dark'] .home-community-link:is(:hover, :focus-visible) {
 
   .home-community-list li:nth-child(3) .home-community-link {
     animation-delay: 1s;
+  }
+}
+
+@keyframes academy-orbit {
+  0%,
+  100% {
+    transform: rotate(0) translateY(0);
+  }
+
+  50% {
+    transform: rotate(-3deg) translateY(-8px);
   }
 }
 
