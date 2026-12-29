@@ -3,7 +3,6 @@ import { AppShell } from '@/components/orbyze/AppShell';
 import { AsyncState } from '@/components/orbyze/AsyncState';
 import { AtlasWorkspace } from '@/components/atlas/AtlasWorkspace';
 import { fetchConceptBySlug, fetchConceptGraph } from '@/lib/api-client';
-import { getServerCurrentProfile } from '@/lib/server-session';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,15 +25,14 @@ export default async function AtlasIndexPage({ searchParams }: AtlasPageProps) {
   const initialViewMode =
     params.modo === 'lista' ? 'list' : params.modo === 'mapa' ? 'map' : 'auto';
 
-  const [profile, graphRes, defaultDetailRes] = await Promise.all([
-    getServerCurrentProfile(),
+  const [graphRes, defaultDetailRes] = await Promise.all([
     fetchConceptGraph({ view: 'graph', ...(query ? { q: query } : {}) }),
     query ? Promise.resolve(null) : fetchConceptBySlug('contexto'),
   ]);
 
   if (!graphRes.result.ok) {
     return (
-      <AppShell sectionTitle="Atlas" currentProfile={profile}>
+      <AppShell sectionTitle="Atlas">
         <AsyncState
           status="error"
           title="Não foi possível carregar o Orbyze Atlas"
@@ -53,7 +51,7 @@ export default async function AtlasIndexPage({ searchParams }: AtlasPageProps) {
 
   if (!targetSlug) {
     return (
-      <AppShell sectionTitle="Atlas" currentProfile={profile}>
+      <AppShell sectionTitle="Atlas">
         <AsyncState
           status="empty"
           title="Nenhum conceito publicado no Atlas"
@@ -69,7 +67,7 @@ export default async function AtlasIndexPage({ searchParams }: AtlasPageProps) {
       : await fetchConceptBySlug(targetSlug);
   if (!detailRes.result.ok) {
     return (
-      <AppShell sectionTitle="Atlas" currentProfile={profile}>
+      <AppShell sectionTitle="Atlas">
         <AsyncState
           status="error"
           title="Não foi possível carregar o detalhe do conceito"
@@ -81,7 +79,7 @@ export default async function AtlasIndexPage({ searchParams }: AtlasPageProps) {
   }
 
   return (
-    <AppShell sectionTitle="Atlas" currentProfile={profile}>
+    <AppShell sectionTitle="Atlas">
       <header className="mb-8">
         <p className="font-mono-label text-xs font-bold uppercase tracking-widest text-[#595959]">
           ORBYZE ATLAS · MAPA DE CONCEITOS

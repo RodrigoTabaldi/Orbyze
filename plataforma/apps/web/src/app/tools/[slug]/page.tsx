@@ -7,10 +7,9 @@ import { ToolApiCalculator } from '@/components/tools/ToolApiCalculator';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { loadWebEnv } from '@/config/env';
-import { getServerCurrentProfile } from '@/lib/server-session';
 import { formatTriStateLabel } from '@/lib/tools-helpers';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export async function generateMetadata({
   params,
@@ -31,10 +30,7 @@ export default async function ToolDetailPage({ params }: { params: Promise<{ slu
     timeoutMs: 4000,
   });
 
-  const [profile, toolRes] = await Promise.all([
-    getServerCurrentProfile(),
-    client.getPublishedToolBySlug(slug),
-  ]);
+  const toolRes = await client.getPublishedToolBySlug(slug);
 
   if (!toolRes.ok) {
     notFound();
@@ -50,7 +46,7 @@ export default async function ToolDetailPage({ params }: { params: Promise<{ slu
   const rawOutPrice = tool.pricingDetails?.outputPerMillionBrl;
 
   return (
-    <AppShell sectionTitle="Tools" currentProfile={profile}>
+    <AppShell sectionTitle="Tools">
       <article className="space-y-8">
         <header className="space-y-3 border-b border-[#D9D9D9] pb-6">
           <Link

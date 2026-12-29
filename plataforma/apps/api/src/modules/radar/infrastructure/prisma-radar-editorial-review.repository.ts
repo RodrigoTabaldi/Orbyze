@@ -309,8 +309,7 @@ export class PrismaRadarEditorialReviewRepository implements RadarEditorialRevie
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
 
   async listPitches(filter: ListRadarPitchesFilter): Promise<RadarEditorialPitch[]> {
-    const includeDiscardedStatuses =
-      filter.status === 'REJECTED' || filter.status === 'WITHDRAWN';
+    const includeDiscardedStatuses = filter.status === 'REJECTED' || filter.status === 'WITHDRAWN';
     const items = await this.prisma.radarCollectedItem.findMany({
       where: {
         ...(filter.sourceId ? { sourceId: filter.sourceId } : {}),

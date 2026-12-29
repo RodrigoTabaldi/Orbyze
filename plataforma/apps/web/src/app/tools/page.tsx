@@ -4,7 +4,6 @@ import { AppShell } from '@/components/orbyze/AppShell';
 import { ToolApiCalculator } from '@/components/tools/ToolApiCalculator';
 import { ToolsCatalogClient } from '@/components/tools/ToolsCatalogClient';
 import { loadWebEnv } from '@/config/env';
-import { getServerCurrentProfile } from '@/lib/server-session';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,20 +35,17 @@ export default async function ToolsPage({
     timeoutMs: 4000,
   });
 
-  const [profile, toolsRes] = await Promise.all([
-    getServerCurrentProfile(),
-    client.listPublishedTools({
-      task: task || undefined,
-      inputLanguage: inputLanguage || undefined,
-      free: free === 'true' ? true : undefined,
-      q: q || undefined,
-    }),
-  ]);
+  const toolsRes = await client.listPublishedTools({
+    task: task || undefined,
+    inputLanguage: inputLanguage || undefined,
+    free: free === 'true' ? true : undefined,
+    q: q || undefined,
+  });
 
   const initialTools = toolsRes.ok ? toolsRes.data.items : [];
 
   return (
-    <AppShell sectionTitle="Tools" currentProfile={profile}>
+    <AppShell sectionTitle="Tools">
       <div className="space-y-10">
         <header className="space-y-2 border-b border-[#D9D9D9] pb-6">
           <p className="font-mono-label text-xs uppercase tracking-wider text-[#595959]">

@@ -4,7 +4,6 @@ import { AppShell } from '@/components/orbyze/AppShell';
 import { AsyncState } from '@/components/orbyze/AsyncState';
 import { AtlasWorkspace } from '@/components/atlas/AtlasWorkspace';
 import { fetchConceptBySlug, fetchConceptGraph } from '@/lib/api-client';
-import { getServerCurrentProfile } from '@/lib/server-session';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,11 +27,7 @@ export async function generateMetadata({ params }: AtlasSlugPageProps): Promise<
 }
 
 export default async function AtlasConceptPage({ params, searchParams }: AtlasSlugPageProps) {
-  const [{ slug }, queryParams, profile] = await Promise.all([
-    params,
-    searchParams,
-    getServerCurrentProfile(),
-  ]);
+  const [{ slug }, queryParams] = await Promise.all([params, searchParams]);
 
   const query = queryParams.q?.trim() ?? '';
   const initialViewMode =
@@ -48,7 +43,7 @@ export default async function AtlasConceptPage({ params, searchParams }: AtlasSl
       notFound();
     }
     return (
-      <AppShell sectionTitle="Atlas" currentProfile={profile}>
+      <AppShell sectionTitle="Atlas">
         <AsyncState
           status="error"
           title="Não foi possível carregar este conceito"
@@ -61,7 +56,7 @@ export default async function AtlasConceptPage({ params, searchParams }: AtlasSl
 
   if (!graphRes.result.ok) {
     return (
-      <AppShell sectionTitle="Atlas" currentProfile={profile}>
+      <AppShell sectionTitle="Atlas">
         <AsyncState
           status="error"
           title="Não foi possível carregar o grafo de conceitos"
@@ -73,7 +68,7 @@ export default async function AtlasConceptPage({ params, searchParams }: AtlasSl
   }
 
   return (
-    <AppShell sectionTitle="Atlas" currentProfile={profile}>
+    <AppShell sectionTitle="Atlas">
       <header className="mb-8">
         <p className="font-mono-label text-xs font-bold uppercase tracking-widest text-[#595959]">
           ORBYZE ATLAS · MAPA DE CONCEITOS

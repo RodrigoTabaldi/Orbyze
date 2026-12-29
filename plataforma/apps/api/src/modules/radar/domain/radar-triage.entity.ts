@@ -675,7 +675,8 @@ export function assessTechAndAiRelevance(
   readonly aiHits: number;
   readonly techHits: number;
 } {
-  const haystack = `${normalizeForKeywordMatch(normalizedTitle)} ${normalizeForKeywordMatch(excerptText)}`.trim();
+  const haystack =
+    `${normalizeForKeywordMatch(normalizedTitle)} ${normalizeForKeywordMatch(excerptText)}`.trim();
   if (!haystack) {
     return { isTechOrAiRelevant: false, aiHits: 0, techHits: 0 };
   }

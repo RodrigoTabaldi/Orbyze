@@ -332,11 +332,7 @@ export default async function RadarPage({ searchParams }: RadarPageProps) {
                     const dest = resolveNewsDestination(article.slug, article.sourceUrl);
                     return (
                       <li key={article.id}>
-                        <ArticleCard
-                          article={article}
-                          href={dest.href}
-                          external={dest.external}
-                        />
+                        <ArticleCard article={article} href={dest.href} external={dest.external} />
                       </li>
                     );
                   })}

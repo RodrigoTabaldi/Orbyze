@@ -808,7 +808,8 @@ export class RadarEditorialReviewUseCases {
             .replace(/-+$/g, '') || `pauta-${pitch.collectedItemId.slice(-8)}`;
 
         const rawSummary = (pitch.summary ?? '').trim();
-        const baseSummary = rawSummary.length >= 15 ? rawSummary : `${title} — notícia de tecnologia e IA.`;
+        const baseSummary =
+          rawSummary.length >= 15 ? rawSummary : `${title} — notícia de tecnologia e IA.`;
         const summary = baseSummary.slice(0, 600);
         const rawBody =
           pitch.bodyMarkdown.trim().length >= 40
@@ -830,9 +831,7 @@ export class RadarEditorialReviewUseCases {
               ];
 
         const imageUrl = pitch.collectedItem.imageUrl ?? null;
-        const imageAuthorized = Boolean(
-          imageUrl && pitch.sourceRights.allowImageUse === 'ALLOWED',
-        );
+        const imageAuthorized = Boolean(imageUrl && pitch.sourceRights.allowImageUse === 'ALLOWED');
 
         const published = await this.contentPort.publishArticle({
           existingContentId: pitch.contentId,

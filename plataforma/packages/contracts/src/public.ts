@@ -903,11 +903,18 @@ async function performApiRequest<TData>(
       serializedBody = JSON.stringify(options.body);
     }
 
+    const hasPrivateAuthHeader = Object.keys(requestHeaders).some((key) => {
+      const lower = key.toLowerCase();
+      return lower === 'cookie' || lower === 'authorization';
+    });
+    const isPrivateOrMutation =
+      method !== 'GET' || options.credentials === 'include' || hasPrivateAuthHeader;
+
     const response = await fetchFn(url, {
       method,
       headers: requestHeaders,
       body: serializedBody,
-      cache: 'no-store',
+      ...(isPrivateOrMutation ? { cache: 'no-store' as const } : {}),
       credentials: options.credentials,
       signal: controller.signal,
     });

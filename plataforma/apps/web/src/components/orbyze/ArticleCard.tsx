@@ -61,59 +61,59 @@ export function ArticleCard({
           />
         </div>
       ) : null}
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <span className="font-mono-label rounded bg-[#F2F2F2] px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-wider text-[#000000]">
-            {typeLabel}
-          </span>
-          <span className="font-mono-label text-xs font-medium uppercase tracking-wider text-[#595959]">
-            {article.topic ?? 'geral'}
-          </span>
-          <span aria-hidden="true" className="text-[#D9D9D9]">
-            /
-          </span>
-          <time dateTime={article.publishedAt} className="font-mono-label text-xs text-[#595959]">
-            {formattedDate}
-          </time>
-          {article.readingMinutes !== null ? (
-            <>
-              <span aria-hidden="true" className="text-[#D9D9D9]">
-                /
-              </span>
-              <span className="font-mono-label text-xs text-[#595959]">
-                {article.readingMinutes} MIN
-              </span>
-            </>
-          ) : null}
-        </div>
-
-        <div className="flex items-start justify-between gap-3">
-          <h3
-            className={cn(
-              'min-w-0 flex-1 font-bold leading-snug text-[#000000] break-words group-hover:underline group-hover:underline-offset-4',
-              compact ? 'text-base sm:text-lg' : 'text-xl',
-            )}
-          >
-            {article.title}
-          </h3>
-          <span
-            aria-hidden="true"
-            className="mt-0.5 shrink-0 font-mono-label text-base text-[#000000] transition-transform duration-[var(--orbyze-motion-fast)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-          >
-            ↗
-          </span>
-        </div>
-
-        {!compact && article.summary ? (
-          <p className="max-w-[70ch] text-sm leading-relaxed text-[#595959] break-words">
-            {article.summary}
-          </p>
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+        <span className="font-mono-label rounded bg-[#F2F2F2] px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-wider text-[#000000]">
+          {typeLabel}
+        </span>
+        <span className="font-mono-label text-xs font-medium uppercase tracking-wider text-[#595959]">
+          {article.topic ?? 'geral'}
+        </span>
+        <span aria-hidden="true" className="text-[#D9D9D9]">
+          /
+        </span>
+        <time dateTime={article.publishedAt} className="font-mono-label text-xs text-[#595959]">
+          {formattedDate}
+        </time>
+        {article.readingMinutes !== null ? (
+          <>
+            <span aria-hidden="true" className="text-[#D9D9D9]">
+              /
+            </span>
+            <span className="font-mono-label text-xs text-[#595959]">
+              {article.readingMinutes} MIN
+            </span>
+          </>
         ) : null}
+      </div>
 
-        {!compact && article.reviewedAt ? (
-          <p className="font-mono-label text-[11px] text-[#595959]">
-            Revisado em {formatUtcDatePtBr(article.reviewedAt)} (UTC)
-          </p>
-        ) : null}
+      <div className="flex items-start justify-between gap-3">
+        <h3
+          className={cn(
+            'min-w-0 flex-1 font-bold leading-snug text-[#000000] break-words group-hover:underline group-hover:underline-offset-4',
+            compact ? 'text-base sm:text-lg' : 'text-xl',
+          )}
+        >
+          {article.title}
+        </h3>
+        <span
+          aria-hidden="true"
+          className="mt-0.5 shrink-0 font-mono-label text-base text-[#000000] transition-transform duration-[var(--orbyze-motion-fast)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+        >
+          ↗
+        </span>
+      </div>
+
+      {!compact && article.summary ? (
+        <p className="max-w-[70ch] text-sm leading-relaxed text-[#595959] break-words">
+          {article.summary}
+        </p>
+      ) : null}
+
+      {!compact && article.reviewedAt ? (
+        <p className="font-mono-label text-[11px] text-[#595959]">
+          Revisado em {formatUtcDatePtBr(article.reviewedAt)} (UTC)
+        </p>
+      ) : null}
     </>
   );
 

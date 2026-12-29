@@ -133,7 +133,8 @@ export class InternalRadarController {
       rawBody && typeof rawBody === 'object' && !Array.isArray(rawBody)
         ? (rawBody as Record<string, unknown>)
         : {};
-    const sourceId = typeof obj.sourceId === 'string' && obj.sourceId.trim() ? obj.sourceId.trim() : undefined;
+    const sourceId =
+      typeof obj.sourceId === 'string' && obj.sourceId.trim() ? obj.sourceId.trim() : undefined;
     const triaged = await this.triageUseCases.triageCollectedItems({
       sourceId,
       onlyUntriaged: true,

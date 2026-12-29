@@ -70,7 +70,10 @@ export interface RadarEditorialReviewRepository {
   listAuditEvents(pitchId: string): Promise<RadarPitchAuditEvent[]>;
   savePitchDraft(input: UpsertPitchDraftRecordInput): Promise<RadarEditorialPitch>;
   transitionPitch(input: TransitionPitchRecordInput): Promise<RadarEditorialPitch>;
-  resolveAutoPublishActor?(): Promise<{ readonly userId: string; readonly displayName: string } | null>;
+  resolveAutoPublishActor?(): Promise<{
+    readonly userId: string;
+    readonly displayName: string;
+  } | null>;
   listAutoPublishCandidateItemIds?(input: {
     readonly sourceId?: string;
     readonly limit: number;

@@ -63,12 +63,14 @@ const eyebrow = 'font-mono-label text-[11px] uppercase tracking-widest text-[#59
 
 export default async function HomePage() {
   const client = createOrbyzePublicClient({ baseUrl: resolveInternalApiUrl(), timeoutMs: 2500 });
-  const [homeNewsResult, discussionsResult, guidesResult, profileResult] = await Promise.allSettled([
-    client.getPublicHomeNews(),
-    client.listHubDiscussions({ limit: 3 }),
-    client.listPublishedGuides(),
-    getServerCurrentProfile(),
-  ]);
+  const [homeNewsResult, discussionsResult, guidesResult, profileResult] = await Promise.allSettled(
+    [
+      client.getPublicHomeNews(),
+      client.listHubDiscussions({ limit: 3 }),
+      client.listPublishedGuides(),
+      getServerCurrentProfile(),
+    ],
+  );
   const currentProfile = profileResult.status === 'fulfilled' ? profileResult.value : null;
   const homeNewsOk =
     homeNewsResult.status === 'fulfilled' &&

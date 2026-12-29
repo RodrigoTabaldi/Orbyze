@@ -4,6 +4,34 @@ import type { CurrentUserProfile } from '@orbyze/contracts';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
+const PROFILE_CACHE_KEY = 'orbyze:nav-profile-v1';
+const PROFILE_CACHE_TTL_MS = 30_000;
+
+function readCachedProfile(): { hit: true; profile: CurrentUserProfile | null } | { hit: false } {
+  try {
+    const raw = sessionStorage.getItem(PROFILE_CACHE_KEY);
+    if (!raw) return { hit: false };
+    const parsed = JSON.parse(raw) as { expiresAt?: number; profile?: CurrentUserProfile | null };
+    if (typeof parsed.expiresAt === 'number' && parsed.expiresAt > Date.now()) {
+      return { hit: true, profile: parsed.profile ?? null };
+    }
+  } catch {
+    // sessionStorage indisponível
+  }
+  return { hit: false };
+}
+
+function writeCachedProfile(profile: CurrentUserProfile | null): void {
+  try {
+    sessionStorage.setItem(
+      PROFILE_CACHE_KEY,
+      JSON.stringify({ expiresAt: Date.now() + PROFILE_CACHE_TTL_MS, profile }),
+    );
+  } catch {
+    // sessionStorage indisponível
+  }
+}
+
 export interface AccountNavLinkProps {
   initialProfile?: CurrentUserProfile | null;
   /** True quando o servidor já resolveu a sessão (evita fetch redundante para visitantes anônimos). */
@@ -19,11 +47,19 @@ export function AccountNavLink({
   useEffect(() => {
     if (initialProfile) {
       setProfile(initialProfile);
+      writeCachedProfile(initialProfile);
       return;
     }
 
     if (profileResolved) {
       setProfile(null);
+      writeCachedProfile(null);
+      return;
+    }
+
+    const cached = readCachedProfile();
+    if (cached.hit) {
+      setProfile(cached.profile);
       return;
     }
 
@@ -42,8 +78,11 @@ export function AccountNavLink({
         return (await res.json()) as CurrentUserProfile;
       })
       .then((data) => {
-        if (active && data?.displayName) {
-          setProfile(data);
+        if (!active) return;
+        const nextProfile = data?.displayName ? data : null;
+        writeCachedProfile(nextProfile);
+        if (nextProfile) {
+          setProfile(nextProfile);
         }
       })
       .catch(() => {
@@ -54,7 +93,7 @@ export function AccountNavLink({
       active = false;
       controller.abort();
     };
-  }, [initialProfile]);
+  }, [initialProfile, profileResolved]);
 
   const accountHref = profile ? '/conta' : '/entrar';
   const accountLabel = profile ? profile.displayName : 'Entrar';

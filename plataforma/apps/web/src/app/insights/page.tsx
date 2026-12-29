@@ -1,20 +1,16 @@
 ﻿import type { Metadata } from 'next';
 import { AppShell } from '@/components/orbyze/AppShell';
-import { getServerCurrentProfile } from '@/lib/server-session';
 import { formatDate, getInsights, type PublicInsights } from '@/lib/insights';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 export const metadata: Metadata = {
   title: 'Orbyze Insights — Aprendizagem em números',
   description: 'Temas praticados pela comunidade Orbyze.',
 };
 export default async function InsightsPage() {
-  const [profile, data] = await Promise.all([
-    getServerCurrentProfile().catch(() => null),
-    getInsights<PublicInsights>(),
-  ]);
+  const data = await getInsights<PublicInsights>();
   return (
-    <AppShell sectionTitle="Insights" currentProfile={profile}>
+    <AppShell sectionTitle="Insights">
       <header className="mb-10 space-y-4 border-b border-[#d9d9d9] pb-8">
         <p className="font-mono-label text-xs font-bold uppercase tracking-widest text-[#595959]">
           ORBYZE INSIGHTS · APRENDIZAGEM
