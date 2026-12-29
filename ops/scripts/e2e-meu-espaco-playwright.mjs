@@ -216,7 +216,30 @@ async function main() {
     );
 
     // 5. Favorita o guia trabalho
-    await page1.click('[data-testid="section-continuar"] [data-testid="favorite-guide-trabalho"]');
+    const dashboardResponsePromise = page1.waitForResponse(
+      (res) => res.url().includes('/api/v1/me/space') && res.request().method() === 'GET',
+      { timeout: 15_000 },
+    );
+    const [favoriteResponse] = await Promise.all([
+      page1.waitForResponse(
+        (res) =>
+          res.url().includes('/api/v1/me/favorites/guides/trabalho') &&
+          res.request().method() === 'PUT',
+        { timeout: 15_000 },
+      ),
+      page1.click('[data-testid="section-continuar"] [data-testid="favorite-guide-trabalho"]'),
+    ]);
+    if (!favoriteResponse.ok()) {
+      throw new Error(`Falha ao favoritar guia: HTTP ${favoriteResponse.status()}`);
+    }
+    const dashboardResponse = await dashboardResponsePromise;
+    const dashboardBody = await dashboardResponse.json();
+    if (
+      !dashboardResponse.ok() ||
+      !dashboardBody.favoriteGuides?.some((g) => g.guideSlug === 'trabalho')
+    ) {
+      throw new Error('O painel não refletiu o guia favoritado imediatamente.');
+    }
     await page1.waitForSelector(
       '[data-testid="section-favoritos"] [data-testid="guide-card-trabalho"]',
       {

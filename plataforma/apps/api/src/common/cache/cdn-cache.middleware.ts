@@ -1,4 +1,3 @@
-import crypto from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
 import type { RedisCacheService } from './redis-cache.service.js';
 
@@ -69,67 +68,6 @@ export function createPublicCacheAndCdnMiddleware(cache: RedisCacheService) {
     if (isPrivatePath(path)) {
       res.setHeader('Cache-Control', 'private, no-store, max-age=0');
       res.setHeader('Surrogate-Control', 'no-store');
-
-      // Cache privado por sessão (5s) apenas para /api/v1/me/space e /api/v1/me/progress,
-      // evitando stampede no PostgreSQL sem jamais compartilhar entre contas ou na CDN.
-      const cookieHeader = req.headers.cookie;
-      if (
-        (path === '/api/v1/me/space' || path === '/api/v1/me/progress') &&
-        typeof cookieHeader === 'string' &&
-        cookieHeader.includes('session_token')
-      ) {
-        const sessionHash = crypto.createHash('sha256').update(cookieHeader).digest('hex');
-        const privateKey = `private:${sessionHash}:${req.originalUrl || req.url}`;
-        try {
-          const result = await cache.getOrComputeJson<{
-            statusCode: number;
-            contentType: string;
-            body: string;
-          }>(
-            privateKey,
-            () =>
-              new Promise((resolve) => {
-                const chunks: Buffer[] = [];
-                const origWrite = res.write.bind(res);
-                const origEnd = res.end.bind(res);
-
-                res.write = ((chunk: unknown, ...args: unknown[]) => {
-                  if (chunk) {
-                    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk)));
-                  }
-                  return (origWrite as (...a: unknown[]) => boolean)(chunk, ...args);
-                }) as typeof res.write;
-
-                res.end = ((chunk?: unknown, ...args: unknown[]) => {
-                  if (chunk) {
-                    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk)));
-                  }
-                  const body = Buffer.concat(chunks).toString('utf8');
-                  const contentType = String(
-                    res.getHeader('content-type') || 'application/json; charset=utf-8',
-                  );
-                  resolve({ statusCode: res.statusCode, contentType, body });
-                  return (origEnd as (...a: unknown[]) => Response)(chunk, ...args);
-                }) as typeof res.end;
-
-                res.setHeader('X-Orbyze-Cache', 'MISS');
-                next();
-              }),
-            5,
-            (val) => val.statusCode === 200,
-          );
-
-          if (result.cacheStatus === 'HIT') {
-            res.setHeader('X-Orbyze-Cache', 'HIT');
-            res.setHeader('Content-Type', result.value.contentType);
-            res.status(result.value.statusCode).send(result.value.body);
-          }
-          return;
-        } catch {
-          next();
-          return;
-        }
-      }
 
       next();
       return;
