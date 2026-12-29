@@ -12,7 +12,10 @@ export const RADAR_COLLECTION_REPOSITORY_TOKEN = Symbol('RADAR_COLLECTION_REPOSI
 export const RADAR_QUEUE_PRODUCER_TOKEN = Symbol('RADAR_QUEUE_PRODUCER');
 
 export interface RadarQueueProducer {
-  enqueueCollectJob(payload: { readonly sourceId: string; readonly runId: string }): Promise<string>;
+  enqueueCollectJob(payload: {
+    readonly sourceId: string;
+    readonly runId: string;
+  }): Promise<string>;
 }
 
 export interface CreateCollectionRunInput {

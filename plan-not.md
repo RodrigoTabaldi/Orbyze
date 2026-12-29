@@ -143,11 +143,13 @@ Execute os prompts em sequência. Cada prompt deve resultar em uma mudança pequ
 Decisão atual: iniciar a operação em modo local/degradado (`AI_PROVIDER_ENABLED=false`), sem chave de API externa de IA.
 
 ### A. Implementação e consolidação técnica
+
 1. **Consolidar as entregas paralelas:** revisar, resolver eventuais pendências de tipagem/formatação e commitar as alterações dos Prompts 1–5 (`git status -s`).
 2. **Aplicar migrações e validar contratos/build:** executar `pnpm db:migrate:deploy`, `pnpm contracts:check`, `pnpm test:db` e `pnpm build` no ambiente alvo.
 3. **Validação integrada ponta a ponta:** executar um teste completo do fluxo real (**fonte aprovada → coleta `radar.collect` → triagem determinística → revisão e publicação em `/admin/radar` → seleção 50/6 na Home `/` e em `/radar?type=news`**).
 
 ### B. Busca e coleta automática de notícias
+
 1. **Cadastrar e aprovar fontes reais (15–20 no piloto):**
    - Nenhuma fonte entra na coleta sem ser cadastrada, ter endpoint RSS/Atom e disponibilidade conferidos, ter direitos verificados (coleta, armazenamento, envio para IA, resumo, tradução, trechos e imagem) e ser aprovada manualmente por usuário autorizado (`/api/v1/admin/radar/sources*`).
 2. **Manter a stack completa em execução contínua (`api` + `worker` + `ai` + `postgres` + `redis`):**
@@ -155,6 +157,7 @@ Decisão atual: iniciar a operação em modo local/degradado (`AI_PROVIDER_ENABL
    - Caso futuramente se deseje tradução/resumo por LLM, será necessário implementar o adaptador do provedor em `plataforma/services/ai/app/` e configurar `AI_PROVIDER_ENABLED=true` + `AI_PROVIDER_API_KEY`.
 
 ### C. Atualização automática do site (Home `/` e `/radar?type=news`)
+
 1. **Aprovação humana na publicação (ou decisão explícita de publicação automática):**
    - Pelo plano atual (seções 1 e 9), o sistema coleta, agrupa, pontua e gera rascunhos automaticamente, mas **não publica sozinho**: um editor precisa aprovar e publicar cada pauta em `/admin/radar`.
    - Publicação 100% automática só deve ser habilitada após decisão explícita de produto e avaliação do piloto (precisão, duplicatas, diversidade, custo e correções pós-publicação).

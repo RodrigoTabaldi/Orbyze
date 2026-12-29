@@ -1,13 +1,5 @@
 import { timingSafeEqual } from 'node:crypto';
-import {
-  Body,
-  Controller,
-  ForbiddenException,
-  Headers,
-  Inject,
-  Param,
-  Post,
-} from '@nestjs/common';
+import { Body, Controller, ForbiddenException, Headers, Inject, Param, Post } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
 import { z } from 'zod';
 import { ApiDomainError } from '../../../common/api-error.js';

@@ -1,9 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { QUEUE_NAMES } from '@orbyze/contracts/queues';
-import {
-  HEALTH_PROBES_TOKEN,
-  type HealthProbes,
-} from '../../../health/dependencies.service.js';
+import { HEALTH_PROBES_TOKEN, type HealthProbes } from '../../../health/dependencies.service.js';
 import type { RadarQueueProducer } from '../application/radar-collection.port.js';
 
 @Injectable()

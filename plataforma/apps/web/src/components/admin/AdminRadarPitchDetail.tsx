@@ -173,8 +173,16 @@ export function AdminRadarPitchDetail({ initialDetail }: AdminRadarPitchDetailPr
         </div>
       </div>
 
-      {errorMsg ? <Alert tone="error" title="Ação não concluída">{errorMsg}</Alert> : null}
-      {successMsg ? <Alert tone="success" title="Atualização registrada">{successMsg}</Alert> : null}
+      {errorMsg ? (
+        <Alert tone="error" title="Ação não concluída">
+          {errorMsg}
+        </Alert>
+      ) : null}
+      {successMsg ? (
+        <Alert tone="success" title="Atualização registrada">
+          {successMsg}
+        </Alert>
+      ) : null}
 
       {!eligibility.eligible ? (
         <Alert tone="warning" title="Bloqueios para aprovação/publicação">

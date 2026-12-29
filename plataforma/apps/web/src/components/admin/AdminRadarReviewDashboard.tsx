@@ -101,7 +101,11 @@ export function AdminRadarReviewDashboard({
         </div>
       </div>
 
-      {errorMsg ? <Alert tone="error" title="Erro ao carregar pautas">{errorMsg}</Alert> : null}
+      {errorMsg ? (
+        <Alert tone="error" title="Erro ao carregar pautas">
+          {errorMsg}
+        </Alert>
+      ) : null}
 
       <Card className="p-4">
         <form onSubmit={applyFilters} className="grid gap-3 md:grid-cols-4">

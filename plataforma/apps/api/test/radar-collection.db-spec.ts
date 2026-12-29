@@ -61,7 +61,10 @@ describe('Etapa 2 — Radar: coleta agendada/manual, BullMQ/Redis, idempotência
     const user = await prisma.user.findUnique({ where: { email } });
     if (!user) throw new Error('Usuário de teste não encontrado.');
 
-    await prisma.user.update({ where: { id: user.id }, data: { emailVerified: true, role: 'EDITOR' } });
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { emailVerified: true, role: 'EDITOR' },
+    });
     await prisma.userRoleAssignment.create({
       data: { userId: user.id, role: 'EDITOR' },
     });
@@ -174,10 +177,13 @@ describe('Etapa 2 — Radar: coleta agendada/manual, BullMQ/Redis, idempotência
       QUEUE_NAMES.RADAR_COLLECT,
       async (job) => {
         const payload = radarCollectJobSchema.parse(job.data);
-        const claimRes = await fetch(`${apiBaseUrl}/internal/v1/radar/runs/${payload.runId}/claim`, {
-          method: 'POST',
-          headers: { 'x-orbyze-worker-secret': workerSecret },
-        });
+        const claimRes = await fetch(
+          `${apiBaseUrl}/internal/v1/radar/runs/${payload.runId}/claim`,
+          {
+            method: 'POST',
+            headers: { 'x-orbyze-worker-secret': workerSecret },
+          },
+        );
         const claim = (await claimRes.json()) as {
           shouldFetch: boolean;
           endpointUrl?: string;

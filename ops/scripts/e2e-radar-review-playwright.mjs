@@ -57,26 +57,40 @@ async function main() {
   const pg = new Client({ connectionString: TEST_DB_URL });
 
   try {
-    const migrate = spawnBaseManaged('pnpm', ['--filter', '@orbyze/api', 'exec', 'prisma', 'migrate', 'deploy'], {
-      cwd: REPO_ROOT,
-      env: sharedEnv,
-      name: 'migrate',
-    });
+    const migrate = spawnBaseManaged(
+      'pnpm',
+      ['--filter', '@orbyze/api', 'exec', 'prisma', 'migrate', 'deploy'],
+      {
+        cwd: REPO_ROOT,
+        env: sharedEnv,
+        name: 'migrate',
+      },
+    );
     const migrateCode = await new Promise((resolve) => migrate.on('exit', resolve));
     assert.equal(migrateCode, 0, 'Falha ao aplicar migrações Prisma no banco E2E.');
 
     await pg.connect();
 
-    apiProc = spawnBaseManaged(
-      'node',
-      ['plataforma/apps/api/dist/main.js'],
-      { cwd: REPO_ROOT, env: sharedEnv, name: 'api' },
-    );
+    apiProc = spawnBaseManaged('node', ['plataforma/apps/api/dist/main.js'], {
+      cwd: REPO_ROOT,
+      env: sharedEnv,
+      name: 'api',
+    });
     await waitForHttp(`http://127.0.0.1:${API_PORT}/health/live`);
 
     webProc = spawnBaseManaged(
       'pnpm',
-      ['--filter', '@orbyze/web', 'exec', 'next', 'start', '-H', '127.0.0.1', '-p', String(WEB_PORT)],
+      [
+        '--filter',
+        '@orbyze/web',
+        'exec',
+        'next',
+        'start',
+        '-H',
+        '127.0.0.1',
+        '-p',
+        String(WEB_PORT),
+      ],
       { cwd: REPO_ROOT, env: sharedEnv, name: 'web' },
     );
     await waitForHttp(`http://127.0.0.1:${WEB_PORT}/radar`);
@@ -97,7 +111,9 @@ async function main() {
     const signUpData = await signUpRes.json();
     const userId = signUpData.user.id;
 
-    await pg.query('UPDATE "users" SET email_verified = true, role = \'EDITOR\' WHERE id = $1', [userId]);
+    await pg.query('UPDATE "users" SET email_verified = true, role = \'EDITOR\' WHERE id = $1', [
+      userId,
+    ]);
     await pg.query(
       'INSERT INTO "user_roles" ("user_id", "role") VALUES ($1, \'MEMBER\'), ($1, \'EDITOR\') ON CONFLICT DO NOTHING',
       [userId],
@@ -151,9 +167,12 @@ async function main() {
     const page = await context.newPage();
 
     // 1. Login no navegador
-    await page.goto(`http://127.0.0.1:${WEB_PORT}/entrar?returnTo=${encodeURIComponent('/admin/radar')}`, {
-      waitUntil: 'networkidle',
-    });
+    await page.goto(
+      `http://127.0.0.1:${WEB_PORT}/entrar?returnTo=${encodeURIComponent('/admin/radar')}`,
+      {
+        waitUntil: 'networkidle',
+      },
+    );
     await page.getByLabel('E-mail').fill(editorEmail);
     await page.getByLabel('Senha').fill(password);
     await page.getByRole('button', { name: /Entrar/i }).click();
@@ -183,18 +202,28 @@ async function main() {
 
     // 4. Verificar exibição pública em /radar/[slug]
     await page.goto(`http://127.0.0.1:${WEB_PORT}/radar/${slug}`, { waitUntil: 'networkidle' });
-    await page.getByRole('heading', { name: `Notícia E2E Publicada ${suffix}` }).waitFor({ timeout: 10000 });
+    await page
+      .getByRole('heading', { name: `Notícia E2E Publicada ${suffix}` })
+      .waitFor({ timeout: 10000 });
 
     // 5. Voltar para o painel, retirar/arquivar com justificativa e verificar remoção pública
-    await page.goto(`http://127.0.0.1:${WEB_PORT}/admin/radar/${itemId}`, { waitUntil: 'networkidle' });
+    await page.goto(`http://127.0.0.1:${WEB_PORT}/admin/radar/${itemId}`, {
+      waitUntil: 'networkidle',
+    });
     await page.locator('#pitch-reason').fill('Retirada E2E para validar remoção pública imediata.');
     await page.getByRole('button', { name: 'Retirar / Arquivar' }).click();
     await page
       .getByText('Conteúdo retirado/arquivado com remoção imediata das rotas públicas.')
       .waitFor({ timeout: 15000 });
 
-    const postWithdrawApiCheck = await fetch(`http://127.0.0.1:${API_PORT}/api/v1/articles/${slug}`);
-    assert.equal(postWithdrawApiCheck.status, 404, 'Notícia retirada deve deixar de ser pública na API.');
+    const postWithdrawApiCheck = await fetch(
+      `http://127.0.0.1:${API_PORT}/api/v1/articles/${slug}`,
+    );
+    assert.equal(
+      postWithdrawApiCheck.status,
+      404,
+      'Notícia retirada deve deixar de ser pública na API.',
+    );
 
     const freshContext = await browser.newContext();
     const freshPage = await freshContext.newPage();
@@ -212,7 +241,9 @@ async function main() {
       `Notícia retirada não deve mais aparecer no navegador (HTTP ${res?.status()}, title="${pageTitle}").`,
     );
 
-    console.log('[e2e:radar-review] OK — Fluxo completo de revisão, publicação e retirada validado.');
+    console.log(
+      '[e2e:radar-review] OK — Fluxo completo de revisão, publicação e retirada validado.',
+    );
   } finally {
     await browser?.close().catch(() => {});
     await stopProcess(webProc);
