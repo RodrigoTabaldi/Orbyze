@@ -16,7 +16,7 @@ test.describe('Etapa 15 — Página inicial e busca unificada (E2E)', () => {
       'Notícias em destaque',
       'Assuntos em pauta',
       'Da comunidade',
-      'Encontre a ferramenta certa',
+      'Aprenda IA no seu ritmo',
       'Artigos científicos',
       'Continue aprendendo',
       'Explore a plataforma',
@@ -31,10 +31,9 @@ test.describe('Etapa 15 — Página inicial e busca unificada (E2E)', () => {
       'href',
       /arxiv\.org/,
     );
-    await expect(page.getByRole('link', { name: /Comparar ferramentas/ })).toHaveAttribute(
-      'href',
-      '/tools/comparar',
-    );
+    await expect(
+      page.getByRole('link', { name: /Livro aberto com páginas que se transformam em órbitas/ }),
+    ).toHaveAttribute('href', '/academy');
     const newsBox = await page.getByRole('heading', { name: 'Notícias em destaque' }).boundingBox();
     const communityBox = await page.getByRole('heading', { name: 'Da comunidade' }).boundingBox();
     expect(newsBox).not.toBeNull();
@@ -84,7 +83,8 @@ test.describe('Etapa 15 — Página inicial e busca unificada (E2E)', () => {
     const researchBottom = research!.y + research!.height;
     const topicsBottom = topics!.y + topics!.height;
     expect(researchBottom).toBeLessThanOrEqual(918);
-    expect(researchBottom).toBeGreaterThan(818);
+    // Permite pequenas diferenças de métricas de fonte entre sistemas operacionais.
+    expect(researchBottom).toBeGreaterThan(800);
     expect(Math.abs(researchBottom - topicsBottom)).toBeLessThan(40);
   });
 

@@ -31,7 +31,7 @@ test.describe('Etapa 06 — Interface, acessibilidade e navegação responsiva',
     page,
   }) => {
     await page.setViewportSize({ width: 360, height: 800 });
-    await page.goto('/dev/componentes', { waitUntil: 'networkidle' });
+    await page.goto('/dev/componentes', { waitUntil: 'domcontentloaded' });
 
     const longTitleCard = page.getByTestId('t1-long-title-card');
     await expect(longTitleCard).toBeVisible();
@@ -71,7 +71,8 @@ test.describe('Etapa 06 — Interface, acessibilidade e navegação responsiva',
     page,
   }) => {
     await page.setViewportSize({ width: 360, height: 800 });
-    await page.goto('/dev/componentes', { waitUntil: 'networkidle' });
+    await page.goto('/dev/componentes', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('t1-long-title-card')).toBeVisible();
 
     // 1. Primeiro Tab ativa o link "Pular para o conteúdo principal"
     await page.keyboard.press('Tab');
@@ -114,7 +115,7 @@ test.describe('Etapa 06 — Interface, acessibilidade e navegação responsiva',
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
-    await page.goto('/dev/componentes', { waitUntil: 'networkidle' });
+    await page.goto('/dev/componentes', { waitUntil: 'domcontentloaded' });
 
     const simulator = page.getByTestId('t3-recovery-simulator');
     await simulator.scrollIntoViewIfNeeded();
@@ -159,7 +160,8 @@ test.describe('Etapa 06 — Interface, acessibilidade e navegação responsiva',
 
     // Validação de ampliação de texto em 200% no desktop e em 360px sem rolagem lateral indevida
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/dev/componentes', { waitUntil: 'networkidle' });
+    await page.goto('/dev/componentes', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('t1-long-title-card')).toBeVisible();
     await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
     await assertNoHorizontalOverflow(page);
   });

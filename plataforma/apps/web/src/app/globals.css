@@ -81,13 +81,24 @@ a {
 }
 
 /* Em telas grandes e altas, a primeira dobra aproveita melhor o espaço disponível. */
+@media (min-width: 1024px) and (min-height: 700px) {
+  .home-discovery-panel {
+    min-height: calc(100svh - 110px);
+    justify-content: space-between;
+  }
+}
+
 @media (min-width: 1536px) and (min-height: 880px) {
   .home-news-primary-image {
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 6 / 5;
   }
 
   .home-news-secondary-image {
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 8 / 5;
+  }
+
+  .home-research-image {
+    min-height: 88px;
   }
 
   .home-topic-link {
@@ -167,6 +178,69 @@ html[data-theme='dark'] :is(input, textarea)[class*='placeholder:text-']::placeh
 /* Tipografia editorial da Orbyze */
 .font-mono-label {
   font-family: var(--font-mono);
+}
+
+.home-community-link {
+  transition: background-color var(--orbyze-motion-base) var(--orbyze-ease);
+}
+
+.home-discovery-link {
+  transition: opacity var(--orbyze-motion-base) var(--orbyze-ease);
+}
+
+html[data-theme='dark'] .home-academy-art img {
+  filter: invert(1);
+}
+
+.home-discovery-link:is(:hover, :focus-visible) {
+  opacity: 0.75;
+}
+
+.home-atlas-link > svg {
+  transition: transform 500ms var(--orbyze-ease);
+}
+
+.home-atlas-link:is(:hover, :focus-visible) > svg {
+  transform: rotate(20deg);
+}
+
+.home-community-link:is(:hover, :focus-visible) {
+  background-color: #f8f8f8;
+}
+
+html[data-theme='dark'] .home-community-link:is(:hover, :focus-visible) {
+  background-color: #181818;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-community-list .home-community-link:not(:hover, :focus-visible) {
+    animation: community-highlight 1.1s ease-in-out 3 both;
+  }
+
+  .home-community-list li:nth-child(2) .home-community-link {
+    animation-delay: 0.5s;
+  }
+
+  .home-community-list li:nth-child(3) .home-community-link {
+    animation-delay: 1s;
+  }
+}
+
+@keyframes community-highlight {
+  0%,
+  100% {
+    background-color: transparent;
+    transform: translateX(0);
+  }
+
+  45% {
+    background-color: var(--community-highlight, #f8f8f8);
+    transform: translateX(5px);
+  }
+}
+
+html[data-theme='dark'] .home-community-list {
+  --community-highlight: #181818;
 }
 
 .orbyze-prose {

@@ -3,7 +3,6 @@
 import type { GuideProgressItem, MeLearningProgressResponse } from '@orbyze/contracts';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { Badge } from '@/components/ui/badge';
 
 function selectResumeGuide(guides: readonly GuideProgressItem[]): GuideProgressItem | null {
   const inProgress = guides.find((g) => g.status === 'IN_PROGRESS');
@@ -32,8 +31,8 @@ export function HomeResumeBanner() {
         return (await res.json()) as MeLearningProgressResponse;
       })
       .then((data) => {
-        if (!active || !data) return;
-        setResumeGuide(selectResumeGuide(data.guides ?? []));
+        if (!active) return;
+        if (data) setResumeGuide(selectResumeGuide(data.guides ?? []));
         setLoaded(true);
       })
       .catch(() => {
@@ -52,10 +51,7 @@ export function HomeResumeBanner() {
     : '/academy';
 
   return (
-    <section
-      aria-label="Retomada pessoal de estudos"
-      className="min-h-[88px] rounded-2xl border border-[#D9D9D9] bg-[#F2F2F2] p-4 sm:p-5"
-    >
+    <section aria-label="Retomada pessoal de estudos" className="min-h-[72px] py-4">
       {!loaded ? (
         <div className="flex h-full min-h-[48px] items-center justify-between gap-4">
           <div className="space-y-2">
@@ -67,7 +63,7 @@ export function HomeResumeBanner() {
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
             <div className="flex items-center gap-2">
-              <Badge variant="inverted">Seu progresso</Badge>
+              <span className="text-sm font-bold text-[#000000]">Seu progresso</span>
               <span className="font-mono-label text-xs uppercase text-[#595959]">
                 {resumeGuide.completedCount} de {resumeGuide.totalCount} concluídos (
                 {resumeGuide.percent}%)
@@ -79,7 +75,7 @@ export function HomeResumeBanner() {
           </div>
           <Link
             href={targetHref}
-            className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-xl bg-[#000000] px-5 py-2.5 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#1F1F1F]"
+            className="home-discovery-link inline-flex min-h-[44px] shrink-0 items-center text-sm font-bold text-[#000000]"
           >
             Continuar {resumeGuide.guideTitle}
           </Link>
@@ -96,7 +92,7 @@ export function HomeResumeBanner() {
           </div>
           <Link
             href="/academy"
-            className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-xl border border-[#000000] bg-[#FFFFFF] px-4 py-2 text-sm font-semibold text-[#000000] transition-colors hover:bg-[#000000] hover:text-[#FFFFFF]"
+            className="home-discovery-link inline-flex min-h-[44px] shrink-0 items-center text-sm font-bold text-[#000000]"
           >
             Explorar Academy
           </Link>

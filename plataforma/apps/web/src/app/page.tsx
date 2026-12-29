@@ -5,6 +5,8 @@ import { createOrbyzePublicClient } from '@orbyze/contracts';
 import { AppShell } from '@/components/orbyze/AppShell';
 import { AreaIcon } from '@/components/orbyze/AreaIcon';
 import { HomeResumeBanner } from '@/components/orbyze/HomeResumeBanner';
+import { Button } from '@/components/ui/button';
+import { OrbitalSymbol } from '@/components/orbyze/BrandMark';
 import { resolveInternalApiUrl } from '@/lib/api-client';
 import { ORBYZE_NAV_DESTINATIONS } from '@/lib/navigation';
 
@@ -265,7 +267,7 @@ export default async function HomePage() {
                       rel="noopener noreferrer"
                       className="group flex h-full gap-3"
                     >
-                      <div className="relative min-h-[68px] w-[80px] shrink-0 overflow-hidden bg-[#000000] 2xl:min-h-[72px] 2xl:w-[96px]">
+                      <div className="home-research-image relative min-h-[68px] w-[80px] shrink-0 overflow-hidden bg-[#000000] 2xl:min-h-[72px] 2xl:w-[96px]">
                         <Image
                           src={item.image}
                           alt={item.imageAlt}
@@ -298,12 +300,12 @@ export default async function HomePage() {
                 Da comunidade
               </h2>
               {discussions.length ? (
-                <ul className="mt-1">
+                <ul className="home-community-list mt-1">
                   {discussions.map((item) => (
                     <li key={item.articleId}>
                       <Link
                         href={`/radar/${item.articleSlug}#hub-discussao`}
-                        className="group block px-3 py-2 text-[#000000] no-underline transition-colors hover:bg-[#F2F2F2] hover:no-underline"
+                        className="home-community-link group mx-1 block rounded-xl px-2 py-2 text-[#000000] no-underline hover:no-underline"
                       >
                         <span className="block text-xs text-[#595959]">Conversa da comunidade</span>
                         <span className="mt-1 block text-sm font-bold leading-snug">
@@ -324,27 +326,26 @@ export default async function HomePage() {
               )}
               <Link
                 href="/hub"
-                className="block px-3 py-2 text-sm font-bold text-[#000000] no-underline hover:bg-[#F2F2F2] hover:no-underline"
+                className="home-community-link mx-1 block rounded-xl px-2 py-2 text-sm font-bold text-[#000000] no-underline hover:no-underline"
               >
                 Ver todas
               </Link>
             </section>
             <section
               aria-labelledby="home-temas"
-              className="rounded-xl border border-[#D9D9D9] bg-[#F2F2F2] p-4"
+              className="rounded-xl border border-[#D9D9D9] bg-[#FFFFFF] p-4"
             >
               <p className={eyebrow}>Para acompanhar</p>
               <h2 id="home-temas" className="mt-1 text-base font-bold text-[#000000]">
                 Assuntos em pauta
               </h2>
               <ul className="mt-2 divide-y divide-[#D9D9D9]">
-                {topics.map((topic, index) => (
+                {topics.map((topic) => (
                   <li key={topic.label}>
                     <Link
                       href={`/buscar?q=${encodeURIComponent(topic.query)}`}
-                      className="home-topic-link group flex min-h-[40px] items-center gap-3 py-2"
+                      className="home-community-link home-topic-link group flex min-h-[40px] items-center gap-3 rounded-xl py-2"
                     >
-                      <span className="font-mono-label text-xs text-[#595959]">0{index + 1}</span>
                       <span className="text-sm font-semibold text-[#000000] transition-opacity group-hover:opacity-70">
                         {topic.label}
                       </span>
@@ -359,173 +360,196 @@ export default async function HomePage() {
           </aside>
         </div>
 
-        <div className="grid gap-6 border-t border-[#D9D9D9] pt-7 lg:grid-cols-2">
-          <section
-            aria-labelledby="home-comparar"
-            className="rounded-xl border border-[#D9D9D9] bg-[#F2F2F2] p-5 sm:p-6"
-          >
-            <p className={eyebrow}>Orbyze Tools</p>
-            <h2 id="home-comparar" className="mt-2 text-xl font-bold text-[#000000]">
-              Encontre a ferramenta certa
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#595959]">
-              Explore o catálogo e compare recursos para sua tarefa. A seleção específica de agentes
-              será ampliada futuramente.
-            </p>
-            <Link
-              href="/tools/comparar"
-              className="mt-4 inline-flex min-h-[44px] items-center rounded-full bg-[#000000] px-5 text-sm font-bold text-[#FFFFFF] hover:bg-[#242424]"
-            >
-              Comparar ferramentas ↗
-            </Link>
-          </section>
-          <section aria-labelledby="home-aprender">
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <p className={eyebrow}>Um passo de cada vez</p>
-                <h2 id="home-aprender" className="mt-1 text-xl font-bold text-[#000000]">
-                  Continue aprendendo
-                </h2>
-              </div>
-              <Link href="/academy" className={sectionLink}>
-                Ver guias ↗
-              </Link>
-            </div>
-            {guides.length ? (
-              <div className="mt-3 divide-y divide-[#D9D9D9] border-y border-[#D9D9D9]">
-                {guides.map((guide) => (
-                  <Link
-                    key={guide.id}
-                    href={`/academy/${guide.slug}`}
-                    className="block py-3 text-[#000000] transition-opacity hover:opacity-70"
-                  >
-                    <span className={eyebrow}>
-                      {guide.estimatedMinutes} MIN · {guide.level}
-                    </span>
-                    <span className="mt-1 block font-bold">{guide.title} ↗</span>
-                  </Link>
-                ))}
-              </div>
-            ) : (
-              <p className="mt-3 text-sm text-[#595959]">
-                Explore guias e conceitos para começar seus estudos.
+        <div className="home-discovery-panel flex flex-col gap-8 pt-7">
+          <div className="grid items-center gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-20">
+            <section aria-labelledby="home-academy-destaque" className="pt-4">
+              <p className={eyebrow}>Orbyze Academy</p>
+              <h2
+                id="home-academy-destaque"
+                className="mt-2 max-w-[22ch] text-3xl font-bold leading-tight text-[#000000] sm:text-4xl"
+              >
+                Aprenda IA no seu ritmo
+              </h2>
+              <p className="mt-3 max-w-[45ch] text-sm leading-relaxed text-[#595959]">
+                Entenda os conceitos, veja exemplos e coloque o aprendizado em prática.
               </p>
-            )}
-            <p className="mt-3 text-sm text-[#595959]">
-              Que tal praticar?{' '}
-              <Link
-                href="/labs/trabalho-prazo-inventado-ata"
-                className="font-bold text-[#000000] underline underline-offset-4"
-              >
-                Testar agora
+              <Link href="/academy" className="home-academy-art mt-5 block w-full max-w-[480px]">
+                <Image
+                  src="/home/academy-orbital-transparente.png"
+                  alt="Livro aberto com páginas que se transformam em órbitas e pontos conectados"
+                  width={1774}
+                  height={887}
+                  sizes="(min-width: 1024px) 45vw, 100vw"
+                  className="h-auto w-full"
+                />
               </Link>
-            </p>
-          </section>
-        </div>
-
-        <HomeResumeBanner />
-        <section aria-label="Áreas da Orbyze" className="border-t border-[#D9D9D9] pt-7">
-          <h2 className="text-xl font-bold text-[#000000]">Explore a plataforma</h2>
-          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {areas.map((area) => (
-              <Link
-                key={area.id}
-                href={area.href}
-                className="flex items-start gap-3 rounded-xl border border-[#D9D9D9] bg-[#FFFFFF] p-4 hover:border-[#000000]"
-              >
-                <AreaIcon area={area.id} className="mt-0.5 text-[#000000]" />
+              <Button asChild className="mt-3">
+                <Link href="/academy">Explorar Academy</Link>
+              </Button>
+            </section>
+            <section aria-labelledby="home-aprender" className="lg:pl-4">
+              <div className="flex items-center justify-between gap-2">
                 <div>
-                  <p className="text-sm font-bold text-[#000000]">{area.fullName}</p>
-                  <p className="mt-1 text-xs text-[#595959]">{area.description}</p>
+                  <p className={eyebrow}>Um passo de cada vez</p>
+                  <h2 id="home-aprender" className="mt-1 text-xl font-bold text-[#000000]">
+                    Continue aprendendo
+                  </h2>
                 </div>
+                <Link
+                  href="/academy"
+                  className="home-discovery-link inline-flex min-h-[44px] items-center text-sm font-bold text-[#000000]"
+                >
+                  Ver guias
+                </Link>
+              </div>
+              <p className="mt-2 text-sm text-[#595959]">
+                Guias em português, exemplos resolvidos e exercícios para praticar.
+              </p>
+              {guides.length ? (
+                <div className="mt-5 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+                  {guides.map((guide) => (
+                    <Link
+                      key={guide.id}
+                      href={`/academy/${guide.slug}`}
+                      className="home-discovery-link block py-2 text-[#000000]"
+                    >
+                      <span className={eyebrow}>
+                        {guide.estimatedMinutes} MIN · {guide.level}
+                      </span>
+                      <span className="mt-1 block text-lg font-bold">{guide.title}</span>
+                    </Link>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-3 text-sm text-[#595959]">
+                  Explore guias e conceitos para começar seus estudos.
+                </p>
+              )}
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <p className="text-sm text-[#595959]">Que tal praticar?</p>
+                <Button asChild>
+                  <Link href="/labs/trabalho-prazo-inventado-ata">Testar agora</Link>
+                </Button>
+              </div>
+              <Link
+                href="/atlas"
+                className="home-atlas-link home-discovery-link mt-4 flex min-h-[76px] items-center gap-4 py-3 text-[#000000]"
+              >
+                <OrbitalSymbol size={36} decorative />
+                <span className="min-w-0">
+                  <span className="font-mono-label block text-xs text-[#595959]">ATLAS IA</span>
+                  <span className="mt-1 block text-sm font-bold">
+                    Entenda como os conceitos se conectam
+                  </span>
+                </span>
               </Link>
-            ))}
+              <HomeResumeBanner />
+            </section>
           </div>
-        </section>
-        <p className="border-t border-[#D9D9D9] pt-4 text-xs leading-relaxed text-[#595959]">
-          Fotos de arquivo:{' '}
-          <a
-            className="underline"
-            href="https://www.pexels.com/photo/computer-server-in-data-center-room-17489156/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            panumas nikhomkhai
-          </a>
-          ,{' '}
-          <a
-            className="underline"
-            href="https://www.pexels.com/photo/a-person-using-laptop-7988114/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Mikhail Nilov
-          </a>
-          ,{' '}
-          <a
-            className="underline"
-            href="https://www.pexels.com/photo/black-hardwares-on-data-server-room-4597280/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Brett Sayles
-          </a>
-          ,{' '}
-          <a
-            className="underline"
-            href="https://www.pexels.com/photo/person-using-both-computer-and-a-laptop-1181673/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Christina Morillo
-          </a>{' '}
-          (
-          <a
-            className="underline"
-            href="https://www.pexels.com/photo/person-using-silver-macbook-pro-1181467/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            outra foto
-          </a>
-          ) ,{' '}
-          <a
-            className="underline"
-            href="https://www.pexels.com/photo/network-servers-on-an-enclosure-6466141/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Sergei Starostin
-          </a>
-          ,{' '}
-          <a
-            className="underline"
-            href="https://www.pexels.com/photo/programmer-working-at-desk-18935831/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Cláudio Emanuel
-          </a>
-          ,{' '}
-          <a
-            className="underline"
-            href="https://www.pexels.com/photo/modern-workspace-with-coding-screens-and-keyboard-34212896/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Jakub Zerdzicki
-          </a>{' '}
-          e{' '}
-          <a
-            className="underline"
-            href="https://www.pexels.com/photo/software-engineers-working-on-computers-256219/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Pixabay
-          </a>{' '}
-          / Pexels.
-        </p>
+
+          <section aria-label="Áreas da Orbyze">
+            <h2 className="text-xl font-bold text-[#000000]">Explore a plataforma</h2>
+            <div className="mt-4 grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
+              {areas.map((area) => (
+                <Link
+                  key={area.id}
+                  href={area.href}
+                  className="home-discovery-link flex items-start gap-3 py-2"
+                >
+                  <AreaIcon area={area.id} className="mt-0.5 text-[#000000]" />
+                  <div>
+                    <p className="text-sm font-bold text-[#000000]">{area.fullName}</p>
+                    <p className="mt-1 text-xs text-[#595959]">{area.description}</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+          <p className="pt-2 text-xs leading-relaxed text-[#595959]">
+            Fotos de arquivo:{' '}
+            <a
+              className="font-semibold hover:opacity-70"
+              href="https://www.pexels.com/photo/computer-server-in-data-center-room-17489156/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              panumas nikhomkhai
+            </a>
+            ,{' '}
+            <a
+              className="font-semibold hover:opacity-70"
+              href="https://www.pexels.com/photo/a-person-using-laptop-7988114/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Mikhail Nilov
+            </a>
+            ,{' '}
+            <a
+              className="font-semibold hover:opacity-70"
+              href="https://www.pexels.com/photo/black-hardwares-on-data-server-room-4597280/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Brett Sayles
+            </a>
+            ,{' '}
+            <a
+              className="font-semibold hover:opacity-70"
+              href="https://www.pexels.com/photo/person-using-both-computer-and-a-laptop-1181673/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Christina Morillo
+            </a>{' '}
+            (
+            <a
+              className="font-semibold hover:opacity-70"
+              href="https://www.pexels.com/photo/person-using-silver-macbook-pro-1181467/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              outra foto
+            </a>
+            ) ,{' '}
+            <a
+              className="font-semibold hover:opacity-70"
+              href="https://www.pexels.com/photo/network-servers-on-an-enclosure-6466141/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Sergei Starostin
+            </a>
+            ,{' '}
+            <a
+              className="font-semibold hover:opacity-70"
+              href="https://www.pexels.com/photo/programmer-working-at-desk-18935831/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Cláudio Emanuel
+            </a>
+            ,{' '}
+            <a
+              className="font-semibold hover:opacity-70"
+              href="https://www.pexels.com/photo/modern-workspace-with-coding-screens-and-keyboard-34212896/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Jakub Zerdzicki
+            </a>{' '}
+            e{' '}
+            <a
+              className="font-semibold hover:opacity-70"
+              href="https://www.pexels.com/photo/software-engineers-working-on-computers-256219/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Pixabay
+            </a>{' '}
+            / Pexels.
+          </p>
+        </div>
       </div>
     </AppShell>
   );
