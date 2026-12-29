@@ -545,6 +545,11 @@ export class EditorialWorkflowUseCases {
   constructor(
     private readonly repository: EditorialAdminRepository,
     private readonly eventProcessor: EditorialEventProcessor,
+    private readonly onContentArchived?: (
+      contentId: string,
+      actorId: string,
+      reason: string,
+    ) => Promise<void>,
   ) {}
 
   async listContents(rawQuery: Record<string, unknown>): Promise<AdminContentListItem[]> {
@@ -868,6 +873,10 @@ export class EditorialWorkflowUseCases {
       actorId: actor.id,
       actorName: actor.displayName,
     });
+
+    if (this.onContentArchived) {
+      await this.onContentArchived(contentId, actor.id, reason).catch(() => {});
+    }
 
     await this.eventProcessor.enqueueAfterCommit(archived.eventId, contentId, null).catch(() => {});
 

@@ -1515,6 +1515,83 @@
         "tags": ["Search"]
       }
     },
+    "/api/v1/news/selection": {
+      "get": {
+        "description": "Retorna exclusivamente notícias publicadas e elegíveis (excluindo análises e guias) da versão ativa da seleção do Radar.",
+        "operationId": "getPublicNewsSelection",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "topic",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicNewsSelectionResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Retorna a seleção vigente de até 50 notícias publicadas e os 6 destaques da Home",
+        "tags": ["Editorial"]
+      }
+    },
+    "/api/v1/news/home": {
+      "get": {
+        "description": "Subconjunto consistente extraído exclusivamente da seleção vigente de 50 notícias do Radar.",
+        "operationId": "getPublicHomeNews",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicHomeNewsResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Retorna até 6 notícias em destaque para a página inicial",
+        "tags": ["Editorial"]
+      }
+    },
     "/api/v1/guides": {
       "get": {
         "description": "Retorna os guias curtos publicados com objetivo, público, duração, resultado observável, revisão e vínculos com o Atlas. Leitura livre sem exigir cadastro.",
@@ -3120,6 +3197,2152 @@
         "summary": "Indicadores privados do piloto para administradores",
         "tags": ["Insights"]
       }
+    },
+    "/api/v1/admin/radar/sources": {
+      "get": {
+        "operationId": "listAdminRadarSources",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "includeDemo",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "independence",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListRadarSourcesResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Lista fontes cadastradas do Radar com filtros e capacidade atual",
+        "tags": ["Admin Radar"]
+      },
+      "post": {
+        "operationId": "createAdminRadarSource",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRadarSourceRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadarSourceDetailResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Cadastra uma nova fonte do Radar em rascunho (nunca aprovada automaticamente)",
+        "tags": ["Admin Radar"]
+      }
+    },
+    "/api/v1/admin/radar/sources/{id}": {
+      "get": {
+        "operationId": "getAdminRadarSourceDetail",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadarSourceDetailResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Consulta detalhes, permissões efetivas e histórico de governança da fonte",
+        "tags": ["Admin Radar"]
+      },
+      "patch": {
+        "operationId": "updateAdminRadarSource",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRadarSourceRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadarSourceDetailResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Atualiza metadados, endpoints aprovados e política de direitos de uma fonte",
+        "tags": ["Admin Radar"]
+      }
+    },
+    "/api/v1/admin/radar/sources/{id}/policy": {
+      "get": {
+        "operationId": "getAdminRadarSourcePolicy",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadarSourcePolicyResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Consulta a política de direitos e permissões efetivas por finalidade da fonte",
+        "tags": ["Admin Radar"]
+      }
+    },
+    "/api/v1/admin/radar/sources/{id}/approve": {
+      "post": {
+        "operationId": "approveAdminRadarSource",
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RadarSourceTransitionRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadarSourceDetailResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Aprova uma fonte verificada para coleta após validar direitos e endpoints",
+        "tags": ["Admin Radar"]
+      }
+    },
+    "/api/v1/admin/radar/sources/{id}/pause": {
+      "post": {
+        "operationId": "pauseAdminRadarSource",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RadarSourceTransitionRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadarSourceDetailResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Pausa temporariamente uma fonte aprovada com motivo obrigatório",
+        "tags": ["Admin Radar"]
+      }
+    },
+    "/api/v1/admin/radar/sources/{id}/resume": {
+      "post": {
+        "operationId": "resumeAdminRadarSource",
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RadarSourceTransitionRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadarSourceDetailResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Retoma uma fonte pausada após revalidar requisitos de aprovação",
+        "tags": ["Admin Radar"]
+      }
+    },
+    "/api/v1/admin/radar/sources/{id}/archive": {
+      "post": {
+        "operationId": "archiveAdminRadarSource",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RadarSourceTransitionRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadarSourceDetailResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Arquiva uma fonte do Radar com motivo obrigatório",
+        "tags": ["Admin Radar"]
+      }
+    },
+    "/api/v1/admin/radar/sources/{id}/restore-draft": {
+      "post": {
+        "operationId": "restoreAdminRadarSourceDraft",
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RadarSourceTransitionRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadarSourceDetailResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Restaura uma fonte arquivada para rascunho para nova verificação",
+        "tags": ["Admin Radar"]
+      }
+    },
+    "/api/v1/admin/radar/sources/{id}/collect": {
+      "post": {
+        "operationId": "triggerAdminRadarSourceCollect",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadarCollectionRunDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Dispara coleta manual na fila radar.collect para uma fonte aprovada",
+        "tags": ["Admin Radar"]
+      }
+    },
+    "/api/v1/admin/radar/runs": {
+      "get": {
+        "operationId": "listAdminRadarCollectionRuns",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sourceId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListRadarCollectionRunsResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Lista histórico de execuções de coleta do Radar",
+        "tags": ["Admin Radar"]
+      }
+    },
+    "/api/v1/admin/radar/runs/{runId}/reprocess": {
+      "post": {
+        "operationId": "reprocessAdminRadarCollectionRun",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadarCollectionRunDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Reprocessa com segurança uma execução de coleta falha ou ignorada",
+        "tags": ["Admin Radar"]
+      }
+    },
+    "/api/v1/admin/radar/items": {
+      "get": {
+        "operationId": "listAdminRadarCollectedItems",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sourceId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListRadarCollectedItemsResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Lista pautas brutas coletadas (sempre não publicadas na etapa de coleta)",
+        "tags": ["Admin Radar"]
+      }
+    },
+    "/api/v1/admin/radar/triage/config": {
+      "get": {
+        "operationId": "getAdminRadarTriageConfig",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadarScoringConfigDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Consulta a configuração ativa de critérios e pesos da triagem do Radar",
+        "tags": ["Admin Radar"]
+      },
+      "put": {
+        "operationId": "updateAdminRadarTriageConfig",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadarScoringConfigDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Atualiza a configuração versionada de pesos e limiares da triagem do Radar",
+        "tags": ["Admin Radar"]
+      }
+    },
+    "/api/v1/admin/radar/triage/run": {
+      "post": {
+        "operationId": "runAdminRadarTriage",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadarTriageBatchSummaryDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Executa triagem, deduplicação, agrupamento, pontuação e preparação opcional por IA",
+        "tags": ["Admin Radar"]
+      }
+    },
+    "/api/v1/admin/radar/triage/items": {
+      "get": {
+        "operationId": "listAdminRadarTriages",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "topic",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "clusterId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "decision",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListRadarTriagesResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Lista pautas triadas ordenadas por pontuação explicável e desempate determinístico",
+        "tags": ["Admin Radar"]
+      }
+    },
+    "/api/v1/admin/radar/triage/items/{itemId}": {
+      "get": {
+        "operationId": "getAdminRadarTriageByItem",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadarTriageContextDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Consulta o resultado detalhado da triagem de uma pauta coletada",
+        "tags": ["Admin Radar"]
+      }
+    },
+    "/api/v1/admin/radar/triage/clusters": {
+      "get": {
+        "operationId": "listAdminRadarClusters",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListRadarClustersResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Lista agrupamentos de acontecimentos identificados na triagem do Radar",
+        "tags": ["Admin Radar"]
+      }
+    },
+    "/api/v1/admin/radar/triage/items/{itemId}/move-cluster": {
+      "post": {
+        "operationId": "moveAdminRadarTriageCluster",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadarTriageContextDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Move uma pauta para outro agrupamento com justificativa e auditoria",
+        "tags": ["Admin Radar"]
+      }
+    },
+    "/api/v1/admin/radar/triage/items/{itemId}/split-cluster": {
+      "post": {
+        "operationId": "splitAdminRadarTriageCluster",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadarTriageContextDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Separa uma pauta em um novo agrupamento com justificativa e auditoria",
+        "tags": ["Admin Radar"]
+      }
+    },
+    "/api/v1/admin/radar/triage/clusters/merge": {
+      "post": {
+        "operationId": "mergeAdminRadarTriageClusters",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadarEventClusterDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Une dois agrupamentos de acontecimentos com justificativa e auditoria",
+        "tags": ["Admin Radar"]
+      }
+    },
+    "/api/v1/admin/radar/triage/items/{itemId}/override-decision": {
+      "post": {
+        "operationId": "overrideAdminRadarTriageDecision",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadarTriageContextDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Sobrescreve manualmente a decisão de triagem com justificativa e auditoria",
+        "tags": ["Admin Radar"]
+      }
+    },
+    "/api/v1/admin/radar/pitches": {
+      "get": {
+        "operationId": "listAdminRadarPitches",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "aiUsed",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "sourceId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListRadarPitchesResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Lista pautas do Radar para revisão editorial (nunca expõe rascunhos publicamente)",
+        "tags": ["Admin Radar"]
+      }
+    },
+    "/api/v1/admin/radar/pitches/{id}": {
+      "get": {
+        "operationId": "getAdminRadarPitchDetail",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadarPitchDetailResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Inspeciona origens, direitos, agrupamento, pontuação, evidências, uso de IA e histórico da pauta",
+        "tags": ["Admin Radar"]
+      },
+      "patch": {
+        "operationId": "saveAdminRadarPitchDraft",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveRadarPitchDraftRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadarPitchDetailResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Edita título, síntese, texto e evidências da pauta sem publicar",
+        "tags": ["Admin Radar"]
+      }
+    },
+    "/api/v1/admin/radar/pitches/{id}/request-reporting": {
+      "post": {
+        "operationId": "requestAdminRadarPitchReporting",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RadarPitchReasonRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadarPitchDetailResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Solicita apuração adicional para a pauta com justificativa auditada",
+        "tags": ["Admin Radar"]
+      }
+    },
+    "/api/v1/admin/radar/pitches/{id}/reject": {
+      "post": {
+        "operationId": "rejectAdminRadarPitch",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RadarPitchReasonRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadarPitchDetailResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Rejeita a pauta com justificativa obrigatória e histórico",
+        "tags": ["Admin Radar"]
+      }
+    },
+    "/api/v1/admin/radar/pitches/{id}/approve": {
+      "post": {
+        "operationId": "approveAdminRadarPitch",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveRadarPitchDraftRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadarPitchDetailResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Aprova a pauta após verificação de direitos e evidências, criando rascunho de artigo",
+        "tags": ["Admin Radar"]
+      }
+    },
+    "/api/v1/admin/radar/pitches/{id}/publish": {
+      "post": {
+        "operationId": "publishAdminRadarPitch",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishRadarPitchRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadarPitchDetailResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Publica pauta aprovada por humano no sistema editorial com revalidação de cache",
+        "tags": ["Admin Radar"]
+      }
+    },
+    "/api/v1/admin/radar/pitches/{id}/correct": {
+      "post": {
+        "operationId": "correctAdminRadarPitch",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrectRadarPitchRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadarPitchDetailResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Publica nova revisão corrigida de notícia do Radar com justificativa e histórico",
+        "tags": ["Admin Radar"]
+      }
+    },
+    "/api/v1/admin/radar/pitches/{id}/withdraw": {
+      "post": {
+        "operationId": "withdrawAdminRadarPitch",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RadarPitchReasonRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadarPitchDetailResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Retira ou arquiva notícia do Radar com justificativa, removendo da exibição pública e cache",
+        "tags": ["Admin Radar"]
+      }
     }
   },
   "info": {
@@ -3152,6 +5375,10 @@
     {
       "name": "Admin Editorial",
       "description": "Fluxo editorial autenticado."
+    },
+    {
+      "name": "Admin Radar",
+      "description": "Cadastro e governança de fontes do Radar."
     },
     {
       "name": "Admin Moderation",
@@ -5177,6 +7404,194 @@
           }
         },
         "required": ["items", "nextCursor"]
+      },
+      "PublicNewsSelectionItemDto": {
+        "type": "object",
+        "properties": {
+          "contentId": {
+            "type": "string",
+            "example": "art_01J00000000000000001"
+          },
+          "slug": {
+            "type": "string",
+            "example": "mudanca-modelos-abertos-2026"
+          },
+          "title": {
+            "type": "string",
+            "example": "Novos modelos abertos ampliam uso local em empresas"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          },
+          "topic": {
+            "type": "string",
+            "nullable": true,
+            "example": "modelos"
+          },
+          "readingMinutes": {
+            "type": "number",
+            "nullable": true,
+            "example": 3
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "eventDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "reviewedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "selectionRank": {
+            "type": "number",
+            "example": 1
+          },
+          "homeRank": {
+            "type": "number",
+            "nullable": true,
+            "example": 1
+          },
+          "pinned": {
+            "type": "boolean",
+            "example": false
+          },
+          "scoreTotal": {
+            "type": "number",
+            "example": 84.5
+          },
+          "sourceLabel": {
+            "type": "string",
+            "example": "Orbyze Radar"
+          },
+          "sourceUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "organization": {
+            "type": "string",
+            "example": "Orbyze Radar"
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "imageAlt": {
+            "type": "string",
+            "nullable": true
+          },
+          "imageAuthorized": {
+            "type": "boolean",
+            "example": false
+          },
+          "aiAssisted": {
+            "type": "boolean",
+            "example": false
+          },
+          "humanReviewed": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "contentId",
+          "slug",
+          "title",
+          "summary",
+          "topic",
+          "readingMinutes",
+          "publishedAt",
+          "eventDate",
+          "reviewedAt",
+          "selectionRank",
+          "homeRank",
+          "pinned",
+          "scoreTotal",
+          "sourceLabel",
+          "sourceUrl",
+          "organization",
+          "imageUrl",
+          "imageAlt",
+          "imageAuthorized",
+          "aiAssisted",
+          "humanReviewed"
+        ]
+      },
+      "PublicNewsSelectionResponseDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "example": 1
+          },
+          "ruleVersion": {
+            "type": "string",
+            "example": "v1"
+          },
+          "refreshIntervalMinutes": {
+            "type": "number",
+            "example": 30
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "totalSelected": {
+            "type": "number",
+            "example": 12
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicNewsSelectionItemDto"
+            }
+          },
+          "homeHighlights": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicNewsSelectionItemDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "version",
+          "ruleVersion",
+          "refreshIntervalMinutes",
+          "generatedAt",
+          "totalSelected",
+          "items",
+          "homeHighlights",
+          "nextCursor"
+        ]
+      },
+      "PublicHomeNewsResponseDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "example": 1
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicNewsSelectionItemDto"
+            }
+          }
+        },
+        "required": ["version", "generatedAt", "items"]
       },
       "GuideConceptLinkDto": {
         "type": "object",
@@ -7774,6 +10189,1771 @@
           }
         },
         "required": ["periodStart", "periodEnd", "updatedAt", "timeZone", "weekly", "rates"]
+      },
+      "RadarSourceRightsPolicyDto": {
+        "type": "object",
+        "properties": {
+          "allowCollect": {
+            "type": "string",
+            "enum": ["UNKNOWN", "ALLOWED", "DENIED"]
+          },
+          "allowStore": {
+            "type": "string",
+            "enum": ["UNKNOWN", "ALLOWED", "DENIED"]
+          },
+          "allowSendToAi": {
+            "type": "string",
+            "enum": ["UNKNOWN", "ALLOWED", "DENIED"]
+          },
+          "allowSummarize": {
+            "type": "string",
+            "enum": ["UNKNOWN", "ALLOWED", "DENIED"]
+          },
+          "allowTranslate": {
+            "type": "string",
+            "enum": ["UNKNOWN", "ALLOWED", "DENIED"]
+          },
+          "allowExcerptDisplay": {
+            "type": "string",
+            "enum": ["UNKNOWN", "ALLOWED", "DENIED"]
+          },
+          "allowImageUse": {
+            "type": "string",
+            "enum": ["UNKNOWN", "ALLOWED", "DENIED"]
+          }
+        },
+        "required": [
+          "allowCollect",
+          "allowStore",
+          "allowSendToAi",
+          "allowSummarize",
+          "allowTranslate",
+          "allowExcerptDisplay",
+          "allowImageUse"
+        ]
+      },
+      "RadarSourceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "organization": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "PRIMARY_LAB",
+              "SCIENTIFIC_INSTITUTION",
+              "INDEPENDENT_MEDIA",
+              "PUBLIC_BODY",
+              "BRAZILIAN_COVERAGE",
+              "COMMUNITY_ECOSYSTEM",
+              "OTHER"
+            ]
+          },
+          "language": {
+            "type": "string"
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "approvedDomains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "approvedEndpoints": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceType": {
+            "type": "string",
+            "enum": [
+              "PRIMARY_ANNOUNCEMENT",
+              "INDEPENDENT_REPORTING",
+              "SCIENTIFIC_PUBLICATION",
+              "PUBLIC_INSTITUTION",
+              "COMMUNITY_CURATED"
+            ]
+          },
+          "independence": {
+            "type": "string",
+            "enum": ["INDEPENDENT", "PRIMARY_VENDOR", "ACADEMIC", "GOVERNMENT", "AFFILIATED"]
+          },
+          "fetchFormat": {
+            "type": "string",
+            "enum": ["RSS", "ATOM", "JSON_FEED"]
+          },
+          "fetchIntervalMinutes": {
+            "type": "number"
+          },
+          "maxItemsPerRun": {
+            "type": "number"
+          },
+          "maxRequestsPerHour": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["DRAFT", "APPROVED", "PAUSED", "ARCHIVED"]
+          },
+          "isDemo": {
+            "type": "boolean"
+          },
+          "ownerUserId": {
+            "type": "string",
+            "nullable": true
+          },
+          "rightsReviewedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "rightsReviewedById": {
+            "type": "string",
+            "nullable": true
+          },
+          "rightsVerificationRef": {
+            "type": "string",
+            "nullable": true
+          },
+          "rightsNotes": {
+            "type": "string",
+            "nullable": true
+          },
+          "rights": {
+            "$ref": "#/components/schemas/RadarSourceRightsPolicyDto"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "organization",
+          "category",
+          "language",
+          "topics",
+          "approvedDomains",
+          "approvedEndpoints",
+          "sourceType",
+          "independence",
+          "fetchFormat",
+          "fetchIntervalMinutes",
+          "maxItemsPerRun",
+          "maxRequestsPerHour",
+          "status",
+          "isDemo",
+          "ownerUserId",
+          "rightsReviewedAt",
+          "rightsReviewedById",
+          "rightsVerificationRef",
+          "rightsNotes",
+          "rights",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "RadarEffectivePermissionsDto": {
+        "type": "object",
+        "properties": {
+          "collect": {
+            "type": "boolean"
+          },
+          "store": {
+            "type": "boolean"
+          },
+          "sendToAi": {
+            "type": "boolean"
+          },
+          "summarize": {
+            "type": "boolean"
+          },
+          "translate": {
+            "type": "boolean"
+          },
+          "excerptDisplay": {
+            "type": "boolean"
+          },
+          "imageUse": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "collect",
+          "store",
+          "sendToAi",
+          "summarize",
+          "translate",
+          "excerptDisplay",
+          "imageUse"
+        ]
+      },
+      "RadarSourceListItemDto": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/RadarSourceDto"
+          },
+          "effectivePermissions": {
+            "$ref": "#/components/schemas/RadarEffectivePermissionsDto"
+          },
+          "collectible": {
+            "type": "boolean"
+          }
+        },
+        "required": ["source", "effectivePermissions", "collectible"]
+      },
+      "RadarSourceCapacityDto": {
+        "type": "object",
+        "properties": {
+          "activeCount": {
+            "type": "number"
+          },
+          "maxSources": {
+            "type": "number"
+          }
+        },
+        "required": ["activeCount", "maxSources"]
+      },
+      "ListRadarSourcesResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RadarSourceListItemDto"
+            }
+          },
+          "capacity": {
+            "$ref": "#/components/schemas/RadarSourceCapacityDto"
+          }
+        },
+        "required": ["items", "capacity"]
+      },
+      "CreateRadarSourceRequestDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "organization": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "PRIMARY_LAB",
+              "SCIENTIFIC_INSTITUTION",
+              "INDEPENDENT_MEDIA",
+              "PUBLIC_BODY",
+              "BRAZILIAN_COVERAGE",
+              "COMMUNITY_ECOSYSTEM",
+              "OTHER"
+            ]
+          },
+          "language": {
+            "type": "string"
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "approvedDomains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "approvedEndpoints": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceType": {
+            "type": "string",
+            "enum": [
+              "PRIMARY_ANNOUNCEMENT",
+              "INDEPENDENT_REPORTING",
+              "SCIENTIFIC_PUBLICATION",
+              "PUBLIC_INSTITUTION",
+              "COMMUNITY_CURATED"
+            ]
+          },
+          "independence": {
+            "type": "string",
+            "enum": ["INDEPENDENT", "PRIMARY_VENDOR", "ACADEMIC", "GOVERNMENT", "AFFILIATED"]
+          },
+          "fetchFormat": {
+            "type": "string",
+            "enum": ["RSS", "ATOM", "JSON_FEED"]
+          },
+          "fetchIntervalMinutes": {
+            "type": "number"
+          },
+          "maxItemsPerRun": {
+            "type": "number"
+          },
+          "maxRequestsPerHour": {
+            "type": "number"
+          },
+          "isDemo": {
+            "type": "boolean"
+          },
+          "ownerUserId": {
+            "type": "string",
+            "nullable": true
+          },
+          "rightsVerificationRef": {
+            "type": "string",
+            "nullable": true
+          },
+          "rightsNotes": {
+            "type": "string",
+            "nullable": true
+          },
+          "rights": {
+            "$ref": "#/components/schemas/RadarSourceRightsPolicyDto"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "organization",
+          "category",
+          "language",
+          "approvedDomains",
+          "approvedEndpoints",
+          "sourceType",
+          "independence"
+        ]
+      },
+      "RadarSourceAuditEventDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "sourceId": {
+            "type": "string"
+          },
+          "actorUserId": {
+            "type": "string",
+            "nullable": true
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "CREATED",
+              "UPDATED",
+              "APPROVED",
+              "PAUSED",
+              "RESUMED",
+              "ARCHIVED",
+              "RIGHTS_UPDATED"
+            ]
+          },
+          "fromStatus": {
+            "type": "string",
+            "nullable": true,
+            "enum": ["DRAFT", "APPROVED", "PAUSED", "ARCHIVED"]
+          },
+          "toStatus": {
+            "type": "string",
+            "enum": ["DRAFT", "APPROVED", "PAUSED", "ARCHIVED"]
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "requestId": {
+            "type": "string",
+            "nullable": true
+          },
+          "snapshotJson": {
+            "type": "object"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "sourceId",
+          "actorUserId",
+          "action",
+          "fromStatus",
+          "toStatus",
+          "reason",
+          "requestId",
+          "snapshotJson",
+          "createdAt"
+        ]
+      },
+      "RadarSourceDetailResponseDto": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/RadarSourceDto"
+          },
+          "effectivePermissions": {
+            "$ref": "#/components/schemas/RadarEffectivePermissionsDto"
+          },
+          "collectible": {
+            "type": "boolean"
+          },
+          "auditEvents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RadarSourceAuditEventDto"
+            }
+          }
+        },
+        "required": ["source", "effectivePermissions", "collectible", "auditEvents"]
+      },
+      "RadarSourcePolicyResponseDto": {
+        "type": "object",
+        "properties": {
+          "sourceId": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["DRAFT", "APPROVED", "PAUSED", "ARCHIVED"]
+          },
+          "isDemo": {
+            "type": "boolean"
+          },
+          "collectible": {
+            "type": "boolean"
+          },
+          "approvedDomains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "approvedEndpoints": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ownerUserId": {
+            "type": "string",
+            "nullable": true
+          },
+          "rightsReviewedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "rightsReviewedById": {
+            "type": "string",
+            "nullable": true
+          },
+          "rightsVerificationRef": {
+            "type": "string",
+            "nullable": true
+          },
+          "rightsNotes": {
+            "type": "string",
+            "nullable": true
+          },
+          "rights": {
+            "$ref": "#/components/schemas/RadarSourceRightsPolicyDto"
+          },
+          "effectivePermissions": {
+            "$ref": "#/components/schemas/RadarEffectivePermissionsDto"
+          }
+        },
+        "required": [
+          "sourceId",
+          "slug",
+          "status",
+          "isDemo",
+          "collectible",
+          "approvedDomains",
+          "approvedEndpoints",
+          "ownerUserId",
+          "rightsReviewedAt",
+          "rightsReviewedById",
+          "rightsVerificationRef",
+          "rightsNotes",
+          "rights",
+          "effectivePermissions"
+        ]
+      },
+      "UpdateRadarSourceRequestDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "organization": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "PRIMARY_LAB",
+              "SCIENTIFIC_INSTITUTION",
+              "INDEPENDENT_MEDIA",
+              "PUBLIC_BODY",
+              "BRAZILIAN_COVERAGE",
+              "COMMUNITY_ECOSYSTEM",
+              "OTHER"
+            ]
+          },
+          "language": {
+            "type": "string"
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "approvedDomains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "approvedEndpoints": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceType": {
+            "type": "string",
+            "enum": [
+              "PRIMARY_ANNOUNCEMENT",
+              "INDEPENDENT_REPORTING",
+              "SCIENTIFIC_PUBLICATION",
+              "PUBLIC_INSTITUTION",
+              "COMMUNITY_CURATED"
+            ]
+          },
+          "independence": {
+            "type": "string",
+            "enum": ["INDEPENDENT", "PRIMARY_VENDOR", "ACADEMIC", "GOVERNMENT", "AFFILIATED"]
+          },
+          "fetchFormat": {
+            "type": "string",
+            "enum": ["RSS", "ATOM", "JSON_FEED"]
+          },
+          "fetchIntervalMinutes": {
+            "type": "number"
+          },
+          "maxItemsPerRun": {
+            "type": "number"
+          },
+          "maxRequestsPerHour": {
+            "type": "number"
+          },
+          "ownerUserId": {
+            "type": "string",
+            "nullable": true
+          },
+          "rightsVerificationRef": {
+            "type": "string",
+            "nullable": true
+          },
+          "rightsNotes": {
+            "type": "string",
+            "nullable": true
+          },
+          "rights": {
+            "$ref": "#/components/schemas/RadarSourceRightsPolicyDto"
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "RadarSourceTransitionRequestDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "RadarCollectionRunDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "sourceId": {
+            "type": "string"
+          },
+          "endpointUrl": {
+            "type": "string"
+          },
+          "trigger": {
+            "type": "string",
+            "enum": ["SCHEDULED", "MANUAL", "RETRY"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["QUEUED", "RUNNING", "SUCCEEDED", "UNCHANGED", "FAILED", "SKIPPED"]
+          },
+          "failureClass": {
+            "type": "string",
+            "enum": [
+              "NONE",
+              "TRANSIENT_UPSTREAM",
+              "TRANSIENT_NETWORK",
+              "RATE_LIMITED",
+              "PERMANENT_FORBIDDEN",
+              "PERMANENT_INVALID_FEED",
+              "SOURCE_PAUSED",
+              "CONFIG_INVALID"
+            ]
+          },
+          "attempt": {
+            "type": "number"
+          },
+          "maxAttempts": {
+            "type": "number"
+          },
+          "requestedByUserId": {
+            "type": "string",
+            "nullable": true
+          },
+          "itemsFound": {
+            "type": "number"
+          },
+          "itemsCreated": {
+            "type": "number"
+          },
+          "itemsUpdated": {
+            "type": "number"
+          },
+          "itemsRejected": {
+            "type": "number"
+          },
+          "errorCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "errorMessage": {
+            "type": "string",
+            "nullable": true
+          },
+          "nextRetryAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "queuedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "startedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "finishedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "sourceId",
+          "endpointUrl",
+          "trigger",
+          "status",
+          "failureClass",
+          "attempt",
+          "maxAttempts",
+          "requestedByUserId",
+          "itemsFound",
+          "itemsCreated",
+          "itemsUpdated",
+          "itemsRejected",
+          "errorCode",
+          "errorMessage",
+          "nextRetryAt",
+          "queuedAt",
+          "startedAt",
+          "finishedAt"
+        ]
+      },
+      "ListRadarCollectionRunsResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RadarCollectionRunDto"
+            }
+          }
+        },
+        "required": ["items"]
+      },
+      "RadarCollectedItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "sourceId": {
+            "type": "string"
+          },
+          "firstRunId": {
+            "type": "string"
+          },
+          "lastRunId": {
+            "type": "string"
+          },
+          "externalId": {
+            "type": "string"
+          },
+          "canonicalUrl": {
+            "type": "string"
+          },
+          "identityHash": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "publishedAtSource": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["COLLECTED", "READY_FOR_TRIAGE", "DISCARDED", "PROMOTED"]
+          },
+          "isPublished": {
+            "type": "boolean"
+          },
+          "firstCollectedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastSeenAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "sourceId",
+          "firstRunId",
+          "lastRunId",
+          "externalId",
+          "canonicalUrl",
+          "identityHash",
+          "title",
+          "publishedAtSource",
+          "status",
+          "isPublished",
+          "firstCollectedAt",
+          "lastSeenAt"
+        ]
+      },
+      "ListRadarCollectedItemsResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RadarCollectedItemDto"
+            }
+          }
+        },
+        "required": ["items"]
+      },
+      "RadarScoringConfigDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "relevanceWeight": {
+            "type": "number"
+          },
+          "impactWeight": {
+            "type": "number"
+          },
+          "recencyWeight": {
+            "type": "number"
+          },
+          "reportingQualityWeight": {
+            "type": "number"
+          },
+          "audienceInterestWeight": {
+            "type": "number"
+          },
+          "minScoreThreshold": {
+            "type": "number"
+          },
+          "recencyWindowHours": {
+            "type": "number"
+          },
+          "clusterWindowHours": {
+            "type": "number"
+          },
+          "clusterSimilarityThreshold": {
+            "type": "number"
+          },
+          "createdByUserId": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "isActive",
+          "relevanceWeight",
+          "impactWeight",
+          "recencyWeight",
+          "reportingQualityWeight",
+          "audienceInterestWeight",
+          "minScoreThreshold",
+          "recencyWindowHours",
+          "clusterWindowHours",
+          "clusterSimilarityThreshold",
+          "createdByUserId",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "RadarItemTriageDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "collectedItemId": {
+            "type": "string"
+          },
+          "clusterId": {
+            "type": "string"
+          },
+          "rulesVersion": {
+            "type": "string"
+          },
+          "classifiedTopic": {
+            "type": "string"
+          },
+          "metadataSufficiency": {
+            "type": "string"
+          },
+          "missingDataFlags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "isDuplicate": {
+            "type": "boolean"
+          },
+          "duplicateOfItemId": {
+            "type": "string",
+            "nullable": true
+          },
+          "decision": {
+            "type": "string"
+          },
+          "decisionReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "totalScore": {
+            "type": "number"
+          },
+          "scoreRationale": {
+            "type": "string"
+          },
+          "tieBreakerKey": {
+            "type": "string"
+          },
+          "aiStatus": {
+            "type": "string"
+          },
+          "aiModelVersion": {
+            "type": "string",
+            "nullable": true
+          },
+          "aiPromptVersion": {
+            "type": "string",
+            "nullable": true
+          },
+          "aiEstimatedCostCents": {
+            "type": "number"
+          },
+          "aiDraftJson": {
+            "type": "object",
+            "nullable": true
+          },
+          "aiLimitationReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "isManuallyOverridden": {
+            "type": "boolean"
+          },
+          "triagedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "collectedItemId",
+          "clusterId",
+          "rulesVersion",
+          "classifiedTopic",
+          "metadataSufficiency",
+          "missingDataFlags",
+          "isDuplicate",
+          "duplicateOfItemId",
+          "decision",
+          "decisionReason",
+          "totalScore",
+          "scoreRationale",
+          "tieBreakerKey",
+          "aiStatus",
+          "aiModelVersion",
+          "aiPromptVersion",
+          "aiEstimatedCostCents",
+          "aiDraftJson",
+          "aiLimitationReason",
+          "isManuallyOverridden",
+          "triagedAt"
+        ]
+      },
+      "RadarTriageBatchSummaryDto": {
+        "type": "object",
+        "properties": {
+          "processedCount": {
+            "type": "number"
+          },
+          "readyForReviewCount": {
+            "type": "number"
+          },
+          "needsInvestigationCount": {
+            "type": "number"
+          },
+          "duplicateCount": {
+            "type": "number"
+          },
+          "discardedCount": {
+            "type": "number"
+          },
+          "aiGeneratedCount": {
+            "type": "number"
+          },
+          "aiFallbackCount": {
+            "type": "number"
+          },
+          "aiBlockedByRightsCount": {
+            "type": "number"
+          },
+          "totalEstimatedCostCents": {
+            "type": "number"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RadarItemTriageDto"
+            }
+          }
+        },
+        "required": [
+          "processedCount",
+          "readyForReviewCount",
+          "needsInvestigationCount",
+          "duplicateCount",
+          "discardedCount",
+          "aiGeneratedCount",
+          "aiFallbackCount",
+          "aiBlockedByRightsCount",
+          "totalEstimatedCostCents",
+          "items"
+        ]
+      },
+      "RadarEventClusterDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "clusterKey": {
+            "type": "string"
+          },
+          "canonicalTitle": {
+            "type": "string"
+          },
+          "normalizedTitle": {
+            "type": "string"
+          },
+          "primaryTopic": {
+            "type": "string",
+            "nullable": true
+          },
+          "leadItemId": {
+            "type": "string",
+            "nullable": true
+          },
+          "itemCount": {
+            "type": "number"
+          },
+          "distinctSourceCount": {
+            "type": "number"
+          },
+          "highestScore": {
+            "type": "number"
+          },
+          "isManuallyAdjusted": {
+            "type": "boolean"
+          },
+          "firstSeenAt": {
+            "type": "string"
+          },
+          "lastSeenAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "clusterKey",
+          "canonicalTitle",
+          "normalizedTitle",
+          "primaryTopic",
+          "leadItemId",
+          "itemCount",
+          "distinctSourceCount",
+          "highestScore",
+          "isManuallyAdjusted",
+          "firstSeenAt",
+          "lastSeenAt"
+        ]
+      },
+      "RadarTriageContextDto": {
+        "type": "object",
+        "properties": {
+          "triage": {
+            "$ref": "#/components/schemas/RadarItemTriageDto"
+          },
+          "cluster": {
+            "$ref": "#/components/schemas/RadarEventClusterDto"
+          }
+        },
+        "required": ["triage", "cluster"]
+      },
+      "ListRadarTriagesResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RadarTriageContextDto"
+            }
+          }
+        },
+        "required": ["items"]
+      },
+      "ListRadarClustersResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RadarEventClusterDto"
+            }
+          }
+        },
+        "required": ["items"]
+      },
+      "RadarPitchEvidenceDto": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "accessedAt": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": ["label", "url", "accessedAt"]
+      },
+      "RadarPitchCollectedItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "canonicalUrl": {
+            "type": "string"
+          },
+          "externalId": {
+            "type": "string"
+          },
+          "publishedAtSource": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string"
+          },
+          "firstCollectedAt": {
+            "type": "string"
+          },
+          "lastSeenAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "canonicalUrl",
+          "externalId",
+          "publishedAtSource",
+          "status",
+          "firstCollectedAt",
+          "lastSeenAt"
+        ]
+      },
+      "RadarPitchSourceRightsDto": {
+        "type": "object",
+        "properties": {
+          "sourceId": {
+            "type": "string"
+          },
+          "sourceSlug": {
+            "type": "string"
+          },
+          "sourceName": {
+            "type": "string"
+          },
+          "organization": {
+            "type": "string"
+          },
+          "sourceStatus": {
+            "type": "string"
+          },
+          "isDemo": {
+            "type": "boolean"
+          },
+          "allowCollect": {
+            "type": "string"
+          },
+          "allowStore": {
+            "type": "string"
+          },
+          "allowSendToAi": {
+            "type": "string"
+          },
+          "allowSummarize": {
+            "type": "string"
+          },
+          "allowTranslate": {
+            "type": "string"
+          },
+          "allowExcerptDisplay": {
+            "type": "string"
+          },
+          "allowImageUse": {
+            "type": "string"
+          },
+          "rightsVerificationRef": {
+            "type": "string",
+            "nullable": true
+          },
+          "rightsReviewedAt": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "sourceId",
+          "sourceSlug",
+          "sourceName",
+          "organization",
+          "sourceStatus",
+          "isDemo",
+          "allowCollect",
+          "allowStore",
+          "allowSendToAi",
+          "allowSummarize",
+          "allowTranslate",
+          "allowExcerptDisplay",
+          "allowImageUse",
+          "rightsVerificationRef",
+          "rightsReviewedAt"
+        ]
+      },
+      "RadarPitchTriageDto": {
+        "type": "object",
+        "properties": {
+          "triageId": {
+            "type": "string",
+            "nullable": true
+          },
+          "clusterId": {
+            "type": "string",
+            "nullable": true
+          },
+          "clusterKey": {
+            "type": "string",
+            "nullable": true
+          },
+          "clusterTitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "clusterItemCount": {
+            "type": "number"
+          },
+          "clusterDistinctSourceCount": {
+            "type": "number"
+          },
+          "rulesVersion": {
+            "type": "string",
+            "nullable": true
+          },
+          "decision": {
+            "type": "string",
+            "nullable": true
+          },
+          "metadataSufficiency": {
+            "type": "string",
+            "nullable": true
+          },
+          "missingDataFlags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "totalScore": {
+            "type": "number",
+            "nullable": true
+          },
+          "relevanceScore": {
+            "type": "number",
+            "nullable": true
+          },
+          "impactScore": {
+            "type": "number",
+            "nullable": true
+          },
+          "recencyScore": {
+            "type": "number",
+            "nullable": true
+          },
+          "reportingQualityScore": {
+            "type": "number",
+            "nullable": true
+          },
+          "audienceInterestScore": {
+            "type": "number",
+            "nullable": true
+          },
+          "scoreBreakdownJson": {
+            "type": "object"
+          },
+          "scoreRationale": {
+            "type": "string",
+            "nullable": true
+          },
+          "aiStatus": {
+            "type": "string",
+            "nullable": true
+          },
+          "aiModelVersion": {
+            "type": "string",
+            "nullable": true
+          },
+          "aiPromptVersion": {
+            "type": "string",
+            "nullable": true
+          },
+          "aiDraftJson": {
+            "type": "object",
+            "nullable": true
+          },
+          "aiLimitationReason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "triageId",
+          "clusterId",
+          "clusterKey",
+          "clusterTitle",
+          "clusterItemCount",
+          "clusterDistinctSourceCount",
+          "rulesVersion",
+          "decision",
+          "metadataSufficiency",
+          "missingDataFlags",
+          "totalScore",
+          "relevanceScore",
+          "impactScore",
+          "recencyScore",
+          "reportingQualityScore",
+          "audienceInterestScore",
+          "scoreBreakdownJson",
+          "scoreRationale",
+          "aiStatus",
+          "aiModelVersion",
+          "aiPromptVersion",
+          "aiDraftJson",
+          "aiLimitationReason"
+        ]
+      },
+      "RadarEditorialPitchDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "collectedItemId": {
+            "type": "string"
+          },
+          "sourceId": {
+            "type": "string"
+          },
+          "contentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "contentSlug": {
+            "type": "string",
+            "nullable": true
+          },
+          "contentStatus": {
+            "type": "string",
+            "nullable": true
+          },
+          "contentVersion": {
+            "type": "number",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_REVIEW",
+              "NEEDS_REPORTING",
+              "APPROVED_FOR_EDITING",
+              "REJECTED",
+              "PUBLISHED",
+              "WITHDRAWN"
+            ]
+          },
+          "version": {
+            "type": "number"
+          },
+          "title": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          },
+          "topicSlug": {
+            "type": "string",
+            "nullable": true
+          },
+          "bodyMarkdown": {
+            "type": "string"
+          },
+          "evidences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RadarPitchEvidenceDto"
+            }
+          },
+          "editorialNotes": {
+            "type": "string",
+            "nullable": true
+          },
+          "decisionReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "aiUsed": {
+            "type": "boolean"
+          },
+          "aiModelVersion": {
+            "type": "string",
+            "nullable": true
+          },
+          "aiPromptVersion": {
+            "type": "string",
+            "nullable": true
+          },
+          "humanReviewed": {
+            "type": "boolean"
+          },
+          "reviewedByUserId": {
+            "type": "string",
+            "nullable": true
+          },
+          "reviewedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "publishedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "withdrawnAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "collectedItem": {
+            "$ref": "#/components/schemas/RadarPitchCollectedItemDto"
+          },
+          "sourceRights": {
+            "$ref": "#/components/schemas/RadarPitchSourceRightsDto"
+          },
+          "triage": {
+            "$ref": "#/components/schemas/RadarPitchTriageDto"
+          }
+        },
+        "required": [
+          "id",
+          "collectedItemId",
+          "sourceId",
+          "contentId",
+          "contentSlug",
+          "contentStatus",
+          "contentVersion",
+          "status",
+          "version",
+          "title",
+          "slug",
+          "summary",
+          "topicSlug",
+          "bodyMarkdown",
+          "evidences",
+          "editorialNotes",
+          "decisionReason",
+          "aiUsed",
+          "aiModelVersion",
+          "aiPromptVersion",
+          "humanReviewed",
+          "reviewedByUserId",
+          "reviewedAt",
+          "publishedAt",
+          "withdrawnAt",
+          "createdAt",
+          "updatedAt",
+          "collectedItem",
+          "sourceRights",
+          "triage"
+        ]
+      },
+      "ListRadarPitchesResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RadarEditorialPitchDto"
+            }
+          }
+        },
+        "required": ["items"]
+      },
+      "RadarPitchEligibilityDto": {
+        "type": "object",
+        "properties": {
+          "eligible": {
+            "type": "boolean"
+          },
+          "blockers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["eligible", "blockers"]
+      },
+      "RadarPitchAuditEventDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "pitchId": {
+            "type": "string"
+          },
+          "actorUserId": {
+            "type": "string",
+            "nullable": true
+          },
+          "actorName": {
+            "type": "string",
+            "nullable": true
+          },
+          "action": {
+            "type": "string"
+          },
+          "fromStatus": {
+            "type": "string",
+            "nullable": true
+          },
+          "toStatus": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "requestId": {
+            "type": "string",
+            "nullable": true
+          },
+          "snapshotJson": {
+            "type": "object"
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "pitchId",
+          "actorUserId",
+          "actorName",
+          "action",
+          "fromStatus",
+          "toStatus",
+          "reason",
+          "requestId",
+          "snapshotJson",
+          "createdAt"
+        ]
+      },
+      "RadarPitchDetailResponseDto": {
+        "type": "object",
+        "properties": {
+          "pitch": {
+            "$ref": "#/components/schemas/RadarEditorialPitchDto"
+          },
+          "eligibility": {
+            "$ref": "#/components/schemas/RadarPitchEligibilityDto"
+          },
+          "auditEvents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RadarPitchAuditEventDto"
+            }
+          }
+        },
+        "required": ["pitch", "eligibility", "auditEvents"]
+      },
+      "SaveRadarPitchDraftRequestDto": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "number"
+          },
+          "title": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          },
+          "topicSlug": {
+            "type": "string",
+            "nullable": true
+          },
+          "bodyMarkdown": {
+            "type": "string"
+          },
+          "evidences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RadarPitchEvidenceDto"
+            }
+          },
+          "editorialNotes": {
+            "type": "string",
+            "nullable": true
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "RadarPitchReasonRequestDto": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "number"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": ["reason"]
+      },
+      "PublishRadarPitchRequestDto": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "number"
+          },
+          "title": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          },
+          "topicSlug": {
+            "type": "string",
+            "nullable": true
+          },
+          "bodyMarkdown": {
+            "type": "string"
+          },
+          "evidences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RadarPitchEvidenceDto"
+            }
+          },
+          "editorialNotes": {
+            "type": "string",
+            "nullable": true
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "humanApproved": {
+            "type": "boolean"
+          }
+        },
+        "required": ["humanApproved"]
+      },
+      "CorrectRadarPitchRequestDto": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "number"
+          },
+          "title": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          },
+          "topicSlug": {
+            "type": "string",
+            "nullable": true
+          },
+          "bodyMarkdown": {
+            "type": "string"
+          },
+          "evidences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RadarPitchEvidenceDto"
+            }
+          },
+          "editorialNotes": {
+            "type": "string",
+            "nullable": true
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": ["reason"]
       }
     }
   }

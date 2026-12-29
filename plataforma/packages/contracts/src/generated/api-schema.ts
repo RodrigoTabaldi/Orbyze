@@ -463,6 +463,46 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/news/selection': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Retorna a seleção vigente de até 50 notícias publicadas e os 6 destaques da Home
+     * @description Retorna exclusivamente notícias publicadas e elegíveis (excluindo análises e guias) da versão ativa da seleção do Radar.
+     */
+    get: operations['getPublicNewsSelection'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/news/home': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Retorna até 6 notícias em destaque para a página inicial
+     * @description Subconjunto consistente extraído exclusivamente da seleção vigente de 50 notícias do Radar.
+     */
+    get: operations['getPublicHomeNews'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/guides': {
     parameters: {
       query?: never;
@@ -948,6 +988,503 @@ export interface paths {
     get: operations['getPrivateInsights'];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/radar/sources': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Lista fontes cadastradas do Radar com filtros e capacidade atual */
+    get: operations['listAdminRadarSources'];
+    put?: never;
+    /** Cadastra uma nova fonte do Radar em rascunho (nunca aprovada automaticamente) */
+    post: operations['createAdminRadarSource'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/radar/sources/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Consulta detalhes, permissões efetivas e histórico de governança da fonte */
+    get: operations['getAdminRadarSourceDetail'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Atualiza metadados, endpoints aprovados e política de direitos de uma fonte */
+    patch: operations['updateAdminRadarSource'];
+    trace?: never;
+  };
+  '/api/v1/admin/radar/sources/{id}/policy': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Consulta a política de direitos e permissões efetivas por finalidade da fonte */
+    get: operations['getAdminRadarSourcePolicy'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/radar/sources/{id}/approve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Aprova uma fonte verificada para coleta após validar direitos e endpoints */
+    post: operations['approveAdminRadarSource'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/radar/sources/{id}/pause': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Pausa temporariamente uma fonte aprovada com motivo obrigatório */
+    post: operations['pauseAdminRadarSource'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/radar/sources/{id}/resume': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Retoma uma fonte pausada após revalidar requisitos de aprovação */
+    post: operations['resumeAdminRadarSource'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/radar/sources/{id}/archive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Arquiva uma fonte do Radar com motivo obrigatório */
+    post: operations['archiveAdminRadarSource'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/radar/sources/{id}/restore-draft': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Restaura uma fonte arquivada para rascunho para nova verificação */
+    post: operations['restoreAdminRadarSourceDraft'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/radar/sources/{id}/collect': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Dispara coleta manual na fila radar.collect para uma fonte aprovada */
+    post: operations['triggerAdminRadarSourceCollect'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/radar/runs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Lista histórico de execuções de coleta do Radar */
+    get: operations['listAdminRadarCollectionRuns'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/radar/runs/{runId}/reprocess': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Reprocessa com segurança uma execução de coleta falha ou ignorada */
+    post: operations['reprocessAdminRadarCollectionRun'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/radar/items': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Lista pautas brutas coletadas (sempre não publicadas na etapa de coleta) */
+    get: operations['listAdminRadarCollectedItems'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/radar/triage/config': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Consulta a configuração ativa de critérios e pesos da triagem do Radar */
+    get: operations['getAdminRadarTriageConfig'];
+    /** Atualiza a configuração versionada de pesos e limiares da triagem do Radar */
+    put: operations['updateAdminRadarTriageConfig'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/radar/triage/run': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Executa triagem, deduplicação, agrupamento, pontuação e preparação opcional por IA */
+    post: operations['runAdminRadarTriage'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/radar/triage/items': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Lista pautas triadas ordenadas por pontuação explicável e desempate determinístico */
+    get: operations['listAdminRadarTriages'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/radar/triage/items/{itemId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Consulta o resultado detalhado da triagem de uma pauta coletada */
+    get: operations['getAdminRadarTriageByItem'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/radar/triage/clusters': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Lista agrupamentos de acontecimentos identificados na triagem do Radar */
+    get: operations['listAdminRadarClusters'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/radar/triage/items/{itemId}/move-cluster': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Move uma pauta para outro agrupamento com justificativa e auditoria */
+    post: operations['moveAdminRadarTriageCluster'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/radar/triage/items/{itemId}/split-cluster': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Separa uma pauta em um novo agrupamento com justificativa e auditoria */
+    post: operations['splitAdminRadarTriageCluster'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/radar/triage/clusters/merge': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Une dois agrupamentos de acontecimentos com justificativa e auditoria */
+    post: operations['mergeAdminRadarTriageClusters'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/radar/triage/items/{itemId}/override-decision': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Sobrescreve manualmente a decisão de triagem com justificativa e auditoria */
+    post: operations['overrideAdminRadarTriageDecision'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/radar/pitches': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Lista pautas do Radar para revisão editorial (nunca expõe rascunhos publicamente) */
+    get: operations['listAdminRadarPitches'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/radar/pitches/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Inspeciona origens, direitos, agrupamento, pontuação, evidências, uso de IA e histórico da pauta */
+    get: operations['getAdminRadarPitchDetail'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Edita título, síntese, texto e evidências da pauta sem publicar */
+    patch: operations['saveAdminRadarPitchDraft'];
+    trace?: never;
+  };
+  '/api/v1/admin/radar/pitches/{id}/request-reporting': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Solicita apuração adicional para a pauta com justificativa auditada */
+    post: operations['requestAdminRadarPitchReporting'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/radar/pitches/{id}/reject': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Rejeita a pauta com justificativa obrigatória e histórico */
+    post: operations['rejectAdminRadarPitch'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/radar/pitches/{id}/approve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Aprova a pauta após verificação de direitos e evidências, criando rascunho de artigo */
+    post: operations['approveAdminRadarPitch'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/radar/pitches/{id}/publish': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Publica pauta aprovada por humano no sistema editorial com revalidação de cache */
+    post: operations['publishAdminRadarPitch'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/radar/pitches/{id}/correct': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Publica nova revisão corrigida de notícia do Radar com justificativa e histórico */
+    post: operations['correctAdminRadarPitch'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/radar/pitches/{id}/withdraw': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Retira ou arquiva notícia do Radar com justificativa, removendo da exibição pública e cache */
+    post: operations['withdrawAdminRadarPitch'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1812,6 +2349,68 @@ export interface components {
       items: components['schemas']['UnifiedSearchItemDto'][];
       /** @example null */
       nextCursor: string | null;
+    };
+    PublicNewsSelectionItemDto: {
+      /** @example art_01J00000000000000001 */
+      contentId: string;
+      /** @example mudanca-modelos-abertos-2026 */
+      slug: string;
+      /** @example Novos modelos abertos ampliam uso local em empresas */
+      title: string;
+      summary: string | null;
+      /** @example modelos */
+      topic: string | null;
+      /** @example 3 */
+      readingMinutes: number | null;
+      /** Format: date-time */
+      publishedAt: string;
+      /** Format: date-time */
+      eventDate: string | null;
+      /** Format: date-time */
+      reviewedAt: string | null;
+      /** @example 1 */
+      selectionRank: number;
+      /** @example 1 */
+      homeRank: number | null;
+      /** @example false */
+      pinned: boolean;
+      /** @example 84.5 */
+      scoreTotal: number;
+      /** @example Orbyze Radar */
+      sourceLabel: string;
+      sourceUrl: string | null;
+      /** @example Orbyze Radar */
+      organization: string;
+      imageUrl: string | null;
+      imageAlt: string | null;
+      /** @example false */
+      imageAuthorized: boolean;
+      /** @example false */
+      aiAssisted: boolean;
+      /** @example true */
+      humanReviewed: boolean;
+    };
+    PublicNewsSelectionResponseDto: {
+      /** @example 1 */
+      version: number;
+      /** @example v1 */
+      ruleVersion: string;
+      /** @example 30 */
+      refreshIntervalMinutes: number;
+      /** Format: date-time */
+      generatedAt: string;
+      /** @example 12 */
+      totalSelected: number;
+      items: components['schemas']['PublicNewsSelectionItemDto'][];
+      homeHighlights: components['schemas']['PublicNewsSelectionItemDto'][];
+      nextCursor: string | null;
+    };
+    PublicHomeNewsResponseDto: {
+      /** @example 1 */
+      version: number;
+      /** Format: date-time */
+      generatedAt: string;
+      items: components['schemas']['PublicNewsSelectionItemDto'][];
     };
     GuideConceptLinkDto: {
       /** @example contexto */
@@ -2772,6 +3371,505 @@ export interface components {
       timeZone: string;
       weekly: components['schemas']['WeekDto'][];
       rates: components['schemas']['RatesDto'];
+    };
+    RadarSourceRightsPolicyDto: {
+      /** @enum {string} */
+      allowCollect: 'UNKNOWN' | 'ALLOWED' | 'DENIED';
+      /** @enum {string} */
+      allowStore: 'UNKNOWN' | 'ALLOWED' | 'DENIED';
+      /** @enum {string} */
+      allowSendToAi: 'UNKNOWN' | 'ALLOWED' | 'DENIED';
+      /** @enum {string} */
+      allowSummarize: 'UNKNOWN' | 'ALLOWED' | 'DENIED';
+      /** @enum {string} */
+      allowTranslate: 'UNKNOWN' | 'ALLOWED' | 'DENIED';
+      /** @enum {string} */
+      allowExcerptDisplay: 'UNKNOWN' | 'ALLOWED' | 'DENIED';
+      /** @enum {string} */
+      allowImageUse: 'UNKNOWN' | 'ALLOWED' | 'DENIED';
+    };
+    RadarSourceDto: {
+      id: string;
+      slug: string;
+      name: string;
+      organization: string;
+      /** @enum {string} */
+      category:
+        | 'PRIMARY_LAB'
+        | 'SCIENTIFIC_INSTITUTION'
+        | 'INDEPENDENT_MEDIA'
+        | 'PUBLIC_BODY'
+        | 'BRAZILIAN_COVERAGE'
+        | 'COMMUNITY_ECOSYSTEM'
+        | 'OTHER';
+      language: string;
+      topics: string[];
+      approvedDomains: string[];
+      approvedEndpoints: string[];
+      /** @enum {string} */
+      sourceType:
+        | 'PRIMARY_ANNOUNCEMENT'
+        | 'INDEPENDENT_REPORTING'
+        | 'SCIENTIFIC_PUBLICATION'
+        | 'PUBLIC_INSTITUTION'
+        | 'COMMUNITY_CURATED';
+      /** @enum {string} */
+      independence: 'INDEPENDENT' | 'PRIMARY_VENDOR' | 'ACADEMIC' | 'GOVERNMENT' | 'AFFILIATED';
+      /** @enum {string} */
+      fetchFormat: 'RSS' | 'ATOM' | 'JSON_FEED';
+      fetchIntervalMinutes: number;
+      maxItemsPerRun: number;
+      maxRequestsPerHour: number;
+      /** @enum {string} */
+      status: 'DRAFT' | 'APPROVED' | 'PAUSED' | 'ARCHIVED';
+      isDemo: boolean;
+      ownerUserId: string | null;
+      /** Format: date-time */
+      rightsReviewedAt: string | null;
+      rightsReviewedById: string | null;
+      rightsVerificationRef: string | null;
+      rightsNotes: string | null;
+      rights: components['schemas']['RadarSourceRightsPolicyDto'];
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    RadarEffectivePermissionsDto: {
+      collect: boolean;
+      store: boolean;
+      sendToAi: boolean;
+      summarize: boolean;
+      translate: boolean;
+      excerptDisplay: boolean;
+      imageUse: boolean;
+    };
+    RadarSourceListItemDto: {
+      source: components['schemas']['RadarSourceDto'];
+      effectivePermissions: components['schemas']['RadarEffectivePermissionsDto'];
+      collectible: boolean;
+    };
+    RadarSourceCapacityDto: {
+      activeCount: number;
+      maxSources: number;
+    };
+    ListRadarSourcesResponseDto: {
+      items: components['schemas']['RadarSourceListItemDto'][];
+      capacity: components['schemas']['RadarSourceCapacityDto'];
+    };
+    CreateRadarSourceRequestDto: {
+      slug: string;
+      name: string;
+      organization: string;
+      /** @enum {string} */
+      category:
+        | 'PRIMARY_LAB'
+        | 'SCIENTIFIC_INSTITUTION'
+        | 'INDEPENDENT_MEDIA'
+        | 'PUBLIC_BODY'
+        | 'BRAZILIAN_COVERAGE'
+        | 'COMMUNITY_ECOSYSTEM'
+        | 'OTHER';
+      language: string;
+      topics?: string[];
+      approvedDomains: string[];
+      approvedEndpoints: string[];
+      /** @enum {string} */
+      sourceType:
+        | 'PRIMARY_ANNOUNCEMENT'
+        | 'INDEPENDENT_REPORTING'
+        | 'SCIENTIFIC_PUBLICATION'
+        | 'PUBLIC_INSTITUTION'
+        | 'COMMUNITY_CURATED';
+      /** @enum {string} */
+      independence: 'INDEPENDENT' | 'PRIMARY_VENDOR' | 'ACADEMIC' | 'GOVERNMENT' | 'AFFILIATED';
+      /** @enum {string} */
+      fetchFormat?: 'RSS' | 'ATOM' | 'JSON_FEED';
+      fetchIntervalMinutes?: number;
+      maxItemsPerRun?: number;
+      maxRequestsPerHour?: number;
+      isDemo?: boolean;
+      ownerUserId?: string | null;
+      rightsVerificationRef?: string | null;
+      rightsNotes?: string | null;
+      rights?: components['schemas']['RadarSourceRightsPolicyDto'];
+    };
+    RadarSourceAuditEventDto: {
+      id: string;
+      sourceId: string;
+      actorUserId: string | null;
+      /** @enum {string} */
+      action:
+        'CREATED' | 'UPDATED' | 'APPROVED' | 'PAUSED' | 'RESUMED' | 'ARCHIVED' | 'RIGHTS_UPDATED';
+      /** @enum {string|null} */
+      fromStatus: 'DRAFT' | 'APPROVED' | 'PAUSED' | 'ARCHIVED' | null;
+      /** @enum {string} */
+      toStatus: 'DRAFT' | 'APPROVED' | 'PAUSED' | 'ARCHIVED';
+      reason: string | null;
+      requestId: string | null;
+      snapshotJson: Record<string, never>;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    RadarSourceDetailResponseDto: {
+      source: components['schemas']['RadarSourceDto'];
+      effectivePermissions: components['schemas']['RadarEffectivePermissionsDto'];
+      collectible: boolean;
+      auditEvents: components['schemas']['RadarSourceAuditEventDto'][];
+    };
+    RadarSourcePolicyResponseDto: {
+      sourceId: string;
+      slug: string;
+      /** @enum {string} */
+      status: 'DRAFT' | 'APPROVED' | 'PAUSED' | 'ARCHIVED';
+      isDemo: boolean;
+      collectible: boolean;
+      approvedDomains: string[];
+      approvedEndpoints: string[];
+      ownerUserId: string | null;
+      /** Format: date-time */
+      rightsReviewedAt: string | null;
+      rightsReviewedById: string | null;
+      rightsVerificationRef: string | null;
+      rightsNotes: string | null;
+      rights: components['schemas']['RadarSourceRightsPolicyDto'];
+      effectivePermissions: components['schemas']['RadarEffectivePermissionsDto'];
+    };
+    UpdateRadarSourceRequestDto: {
+      name?: string;
+      organization?: string;
+      /** @enum {string} */
+      category?:
+        | 'PRIMARY_LAB'
+        | 'SCIENTIFIC_INSTITUTION'
+        | 'INDEPENDENT_MEDIA'
+        | 'PUBLIC_BODY'
+        | 'BRAZILIAN_COVERAGE'
+        | 'COMMUNITY_ECOSYSTEM'
+        | 'OTHER';
+      language?: string;
+      topics?: string[];
+      approvedDomains?: string[];
+      approvedEndpoints?: string[];
+      /** @enum {string} */
+      sourceType?:
+        | 'PRIMARY_ANNOUNCEMENT'
+        | 'INDEPENDENT_REPORTING'
+        | 'SCIENTIFIC_PUBLICATION'
+        | 'PUBLIC_INSTITUTION'
+        | 'COMMUNITY_CURATED';
+      /** @enum {string} */
+      independence?: 'INDEPENDENT' | 'PRIMARY_VENDOR' | 'ACADEMIC' | 'GOVERNMENT' | 'AFFILIATED';
+      /** @enum {string} */
+      fetchFormat?: 'RSS' | 'ATOM' | 'JSON_FEED';
+      fetchIntervalMinutes?: number;
+      maxItemsPerRun?: number;
+      maxRequestsPerHour?: number;
+      ownerUserId?: string | null;
+      rightsVerificationRef?: string | null;
+      rightsNotes?: string | null;
+      rights?: components['schemas']['RadarSourceRightsPolicyDto'];
+      reason?: string | null;
+    };
+    RadarSourceTransitionRequestDto: {
+      reason?: string | null;
+    };
+    RadarCollectionRunDto: {
+      id: string;
+      sourceId: string;
+      endpointUrl: string;
+      /** @enum {string} */
+      trigger: 'SCHEDULED' | 'MANUAL' | 'RETRY';
+      /** @enum {string} */
+      status: 'QUEUED' | 'RUNNING' | 'SUCCEEDED' | 'UNCHANGED' | 'FAILED' | 'SKIPPED';
+      /** @enum {string} */
+      failureClass:
+        | 'NONE'
+        | 'TRANSIENT_UPSTREAM'
+        | 'TRANSIENT_NETWORK'
+        | 'RATE_LIMITED'
+        | 'PERMANENT_FORBIDDEN'
+        | 'PERMANENT_INVALID_FEED'
+        | 'SOURCE_PAUSED'
+        | 'CONFIG_INVALID';
+      attempt: number;
+      maxAttempts: number;
+      requestedByUserId: string | null;
+      itemsFound: number;
+      itemsCreated: number;
+      itemsUpdated: number;
+      itemsRejected: number;
+      errorCode: string | null;
+      errorMessage: string | null;
+      /** Format: date-time */
+      nextRetryAt: string | null;
+      /** Format: date-time */
+      queuedAt: string;
+      /** Format: date-time */
+      startedAt: string | null;
+      /** Format: date-time */
+      finishedAt: string | null;
+    };
+    ListRadarCollectionRunsResponseDto: {
+      items: components['schemas']['RadarCollectionRunDto'][];
+    };
+    RadarCollectedItemDto: {
+      id: string;
+      sourceId: string;
+      firstRunId: string;
+      lastRunId: string;
+      externalId: string;
+      canonicalUrl: string;
+      identityHash: string;
+      title: string;
+      /** Format: date-time */
+      publishedAtSource: string | null;
+      /** @enum {string} */
+      status: 'COLLECTED' | 'READY_FOR_TRIAGE' | 'DISCARDED' | 'PROMOTED';
+      isPublished: boolean;
+      /** Format: date-time */
+      firstCollectedAt: string;
+      /** Format: date-time */
+      lastSeenAt: string;
+    };
+    ListRadarCollectedItemsResponseDto: {
+      items: components['schemas']['RadarCollectedItemDto'][];
+    };
+    RadarScoringConfigDto: {
+      id: string;
+      version: string;
+      isActive: boolean;
+      relevanceWeight: number;
+      impactWeight: number;
+      recencyWeight: number;
+      reportingQualityWeight: number;
+      audienceInterestWeight: number;
+      minScoreThreshold: number;
+      recencyWindowHours: number;
+      clusterWindowHours: number;
+      clusterSimilarityThreshold: number;
+      createdByUserId: string | null;
+      createdAt: string;
+      updatedAt: string;
+    };
+    RadarItemTriageDto: {
+      id: string;
+      collectedItemId: string;
+      clusterId: string;
+      rulesVersion: string;
+      classifiedTopic: string;
+      metadataSufficiency: string;
+      missingDataFlags: string[];
+      isDuplicate: boolean;
+      duplicateOfItemId: string | null;
+      decision: string;
+      decisionReason: string | null;
+      totalScore: number;
+      scoreRationale: string;
+      tieBreakerKey: string;
+      aiStatus: string;
+      aiModelVersion: string | null;
+      aiPromptVersion: string | null;
+      aiEstimatedCostCents: number;
+      aiDraftJson: Record<string, never> | null;
+      aiLimitationReason: string | null;
+      isManuallyOverridden: boolean;
+      triagedAt: string;
+    };
+    RadarTriageBatchSummaryDto: {
+      processedCount: number;
+      readyForReviewCount: number;
+      needsInvestigationCount: number;
+      duplicateCount: number;
+      discardedCount: number;
+      aiGeneratedCount: number;
+      aiFallbackCount: number;
+      aiBlockedByRightsCount: number;
+      totalEstimatedCostCents: number;
+      items: components['schemas']['RadarItemTriageDto'][];
+    };
+    RadarEventClusterDto: {
+      id: string;
+      clusterKey: string;
+      canonicalTitle: string;
+      normalizedTitle: string;
+      primaryTopic: string | null;
+      leadItemId: string | null;
+      itemCount: number;
+      distinctSourceCount: number;
+      highestScore: number;
+      isManuallyAdjusted: boolean;
+      firstSeenAt: string;
+      lastSeenAt: string;
+    };
+    RadarTriageContextDto: {
+      triage: components['schemas']['RadarItemTriageDto'];
+      cluster: components['schemas']['RadarEventClusterDto'];
+    };
+    ListRadarTriagesResponseDto: {
+      items: components['schemas']['RadarTriageContextDto'][];
+    };
+    ListRadarClustersResponseDto: {
+      items: components['schemas']['RadarEventClusterDto'][];
+    };
+    RadarPitchEvidenceDto: {
+      label: string;
+      url: string;
+      accessedAt: string | null;
+    };
+    RadarPitchCollectedItemDto: {
+      id: string;
+      title: string;
+      canonicalUrl: string;
+      externalId: string;
+      publishedAtSource: string | null;
+      status: string;
+      firstCollectedAt: string;
+      lastSeenAt: string;
+    };
+    RadarPitchSourceRightsDto: {
+      sourceId: string;
+      sourceSlug: string;
+      sourceName: string;
+      organization: string;
+      sourceStatus: string;
+      isDemo: boolean;
+      allowCollect: string;
+      allowStore: string;
+      allowSendToAi: string;
+      allowSummarize: string;
+      allowTranslate: string;
+      allowExcerptDisplay: string;
+      allowImageUse: string;
+      rightsVerificationRef: string | null;
+      rightsReviewedAt: string | null;
+    };
+    RadarPitchTriageDto: {
+      triageId: string | null;
+      clusterId: string | null;
+      clusterKey: string | null;
+      clusterTitle: string | null;
+      clusterItemCount: number;
+      clusterDistinctSourceCount: number;
+      rulesVersion: string | null;
+      decision: string | null;
+      metadataSufficiency: string | null;
+      missingDataFlags: string[];
+      totalScore: number | null;
+      relevanceScore: number | null;
+      impactScore: number | null;
+      recencyScore: number | null;
+      reportingQualityScore: number | null;
+      audienceInterestScore: number | null;
+      scoreBreakdownJson: Record<string, never>;
+      scoreRationale: string | null;
+      aiStatus: string | null;
+      aiModelVersion: string | null;
+      aiPromptVersion: string | null;
+      aiDraftJson: Record<string, never> | null;
+      aiLimitationReason: string | null;
+    };
+    RadarEditorialPitchDto: {
+      id: string;
+      collectedItemId: string;
+      sourceId: string;
+      contentId: string | null;
+      contentSlug: string | null;
+      contentStatus: string | null;
+      contentVersion: number | null;
+      /** @enum {string} */
+      status:
+        | 'PENDING_REVIEW'
+        | 'NEEDS_REPORTING'
+        | 'APPROVED_FOR_EDITING'
+        | 'REJECTED'
+        | 'PUBLISHED'
+        | 'WITHDRAWN';
+      version: number;
+      title: string;
+      slug: string;
+      summary: string | null;
+      topicSlug: string | null;
+      bodyMarkdown: string;
+      evidences: components['schemas']['RadarPitchEvidenceDto'][];
+      editorialNotes: string | null;
+      decisionReason: string | null;
+      aiUsed: boolean;
+      aiModelVersion: string | null;
+      aiPromptVersion: string | null;
+      humanReviewed: boolean;
+      reviewedByUserId: string | null;
+      reviewedAt: string | null;
+      publishedAt: string | null;
+      withdrawnAt: string | null;
+      createdAt: string;
+      updatedAt: string;
+      collectedItem: components['schemas']['RadarPitchCollectedItemDto'];
+      sourceRights: components['schemas']['RadarPitchSourceRightsDto'];
+      triage: components['schemas']['RadarPitchTriageDto'];
+    };
+    ListRadarPitchesResponseDto: {
+      items: components['schemas']['RadarEditorialPitchDto'][];
+    };
+    RadarPitchEligibilityDto: {
+      eligible: boolean;
+      blockers: string[];
+    };
+    RadarPitchAuditEventDto: {
+      id: string;
+      pitchId: string;
+      actorUserId: string | null;
+      actorName: string | null;
+      action: string;
+      fromStatus: string | null;
+      toStatus: string;
+      reason: string | null;
+      requestId: string | null;
+      snapshotJson: Record<string, never>;
+      createdAt: string;
+    };
+    RadarPitchDetailResponseDto: {
+      pitch: components['schemas']['RadarEditorialPitchDto'];
+      eligibility: components['schemas']['RadarPitchEligibilityDto'];
+      auditEvents: components['schemas']['RadarPitchAuditEventDto'][];
+    };
+    SaveRadarPitchDraftRequestDto: {
+      expectedVersion?: number;
+      title?: string;
+      slug?: string;
+      summary?: string | null;
+      topicSlug?: string | null;
+      bodyMarkdown?: string;
+      evidences?: components['schemas']['RadarPitchEvidenceDto'][];
+      editorialNotes?: string | null;
+      reason?: string | null;
+    };
+    RadarPitchReasonRequestDto: {
+      expectedVersion?: number;
+      reason: string;
+    };
+    PublishRadarPitchRequestDto: {
+      expectedVersion?: number;
+      title?: string;
+      slug?: string;
+      summary?: string | null;
+      topicSlug?: string | null;
+      bodyMarkdown?: string;
+      evidences?: components['schemas']['RadarPitchEvidenceDto'][];
+      editorialNotes?: string | null;
+      reason?: string | null;
+      humanApproved: boolean;
+    };
+    CorrectRadarPitchRequestDto: {
+      expectedVersion?: number;
+      title?: string;
+      slug?: string;
+      summary?: string | null;
+      topicSlug?: string | null;
+      bodyMarkdown?: string;
+      evidences?: components['schemas']['RadarPitchEvidenceDto'][];
+      editorialNotes?: string | null;
+      reason: string | null;
     };
   };
   responses: never;
@@ -3957,6 +5055,56 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  getPublicNewsSelection: {
+    parameters: {
+      query?: {
+        cursor?: string;
+        limit?: number;
+        topic?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PublicNewsSelectionResponseDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  getPublicHomeNews: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PublicHomeNewsResponseDto'];
         };
       };
     };
@@ -5195,6 +6343,1660 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+    };
+  };
+  listAdminRadarSources: {
+    parameters: {
+      query?: {
+        q?: string;
+        includeDemo?: boolean;
+        independence?: string;
+        category?: string;
+        status?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ListRadarSourcesResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  createAdminRadarSource: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateRadarSourceRequestDto'];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RadarSourceDetailResponseDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  getAdminRadarSourceDetail: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RadarSourceDetailResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  updateAdminRadarSource: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateRadarSourceRequestDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RadarSourceDetailResponseDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  getAdminRadarSourcePolicy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RadarSourcePolicyResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  approveAdminRadarSource: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['RadarSourceTransitionRequestDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RadarSourceDetailResponseDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  pauseAdminRadarSource: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RadarSourceTransitionRequestDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RadarSourceDetailResponseDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  resumeAdminRadarSource: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['RadarSourceTransitionRequestDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RadarSourceDetailResponseDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  archiveAdminRadarSource: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RadarSourceTransitionRequestDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RadarSourceDetailResponseDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  restoreAdminRadarSourceDraft: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['RadarSourceTransitionRequestDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RadarSourceDetailResponseDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  triggerAdminRadarSourceCollect: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RadarCollectionRunDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  listAdminRadarCollectionRuns: {
+    parameters: {
+      query?: {
+        limit?: number;
+        status?: string;
+        sourceId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ListRadarCollectionRunsResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  reprocessAdminRadarCollectionRun: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RadarCollectionRunDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  listAdminRadarCollectedItems: {
+    parameters: {
+      query?: {
+        limit?: number;
+        status?: string;
+        sourceId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ListRadarCollectedItemsResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  getAdminRadarTriageConfig: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RadarScoringConfigDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  updateAdminRadarTriageConfig: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RadarScoringConfigDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  runAdminRadarTriage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RadarTriageBatchSummaryDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  listAdminRadarTriages: {
+    parameters: {
+      query?: {
+        limit?: number;
+        topic?: string;
+        clusterId?: string;
+        decision?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ListRadarTriagesResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  getAdminRadarTriageByItem: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RadarTriageContextDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  listAdminRadarClusters: {
+    parameters: {
+      query?: {
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ListRadarClustersResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  moveAdminRadarTriageCluster: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RadarTriageContextDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  splitAdminRadarTriageCluster: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RadarTriageContextDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  mergeAdminRadarTriageClusters: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RadarEventClusterDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  overrideAdminRadarTriageDecision: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RadarTriageContextDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  listAdminRadarPitches: {
+    parameters: {
+      query?: {
+        limit?: number;
+        q?: string;
+        aiUsed?: boolean;
+        sourceId?: string;
+        status?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ListRadarPitchesResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  getAdminRadarPitchDetail: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RadarPitchDetailResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  saveAdminRadarPitchDraft: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveRadarPitchDraftRequestDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RadarPitchDetailResponseDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  requestAdminRadarPitchReporting: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RadarPitchReasonRequestDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RadarPitchDetailResponseDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  rejectAdminRadarPitch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RadarPitchReasonRequestDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RadarPitchDetailResponseDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  approveAdminRadarPitch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveRadarPitchDraftRequestDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RadarPitchDetailResponseDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  publishAdminRadarPitch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PublishRadarPitchRequestDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RadarPitchDetailResponseDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  correctAdminRadarPitch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CorrectRadarPitchRequestDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RadarPitchDetailResponseDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+    };
+  };
+  withdrawAdminRadarPitch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RadarPitchReasonRequestDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RadarPitchDetailResponseDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorResponseDto'];
+        };
       };
     };
   };

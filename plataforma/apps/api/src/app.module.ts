@@ -34,6 +34,20 @@ import type {
   LearningProgressReader,
 } from './modules/learning/application/guide-reader.port.js';
 import { MetricsModule } from './modules/metrics/metrics.module.js';
+import type {
+  RadarCollectionRepository,
+  RadarQueueProducer,
+} from './modules/radar/application/radar-collection.port.js';
+import type { RadarSourceRepository } from './modules/radar/application/radar-source.port.js';
+import type {
+  RadarTriageAiClient,
+  RadarTriageRepository,
+} from './modules/radar/application/radar-triage.port.js';
+import type {
+  RadarEditorialContentPort,
+  RadarEditorialReviewRepository,
+} from './modules/radar/application/radar-editorial-review.port.js';
+import { RadarModule } from './modules/radar/radar.module.js';
 
 export interface AppModuleOptions {
   env: ApiEnv;
@@ -55,6 +69,13 @@ export interface AppModuleOptions {
   mailSender?: MailSender;
   identityRepository?: IdentityRepository;
   sessionResolver?: AuthSessionResolver;
+  radarSourceRepository?: RadarSourceRepository;
+  radarCollectionRepository?: RadarCollectionRepository;
+  radarQueueProducer?: RadarQueueProducer;
+  radarTriageRepository?: RadarTriageRepository;
+  radarTriageAiClient?: RadarTriageAiClient;
+  radarEditorialReviewRepository?: RadarEditorialReviewRepository;
+  radarEditorialContentPort?: RadarEditorialContentPort;
 }
 
 @Module({})
@@ -92,6 +113,7 @@ export class AppModule {
           authSecret: options.env.AUTH_SECRET,
           enableWebRevalidation: options.env.NODE_ENV !== 'test',
           workerSecret: options.env.WORKER_INTERNAL_SECRET,
+          radarSelectionRefreshMinutes: options.env.RADAR_SELECTION_REFRESH_MINUTES,
         }),
         LearningModule.register({
           env: options.env,
@@ -109,6 +131,17 @@ export class AppModule {
           commentRateLimiter: options.commentRateLimiter,
         }),
         MetricsModule.register(options.env.METRICS_TIME_ZONE),
+        RadarModule.register({
+          radarSourceRepository: options.radarSourceRepository,
+          radarCollectionRepository: options.radarCollectionRepository,
+          radarQueueProducer: options.radarQueueProducer,
+          radarTriageRepository: options.radarTriageRepository,
+          radarTriageAiClient: options.radarTriageAiClient,
+          radarEditorialReviewRepository: options.radarEditorialReviewRepository,
+          radarEditorialContentPort: options.radarEditorialContentPort,
+          aiEnv: options.env,
+          workerSecret: options.env.WORKER_INTERNAL_SECRET,
+        }),
       ],
     };
   }

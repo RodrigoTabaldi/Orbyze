@@ -10,11 +10,21 @@ from fastapi import FastAPI, Header, HTTPException
 
 from app.config import AiSettings, load_ai_settings
 from app.feed_transport import router as feeds_router
+from app.radar_triage import (
+    RADAR_TRIAGE_PROMPT_VERSION,
+    DisabledRadarTriageProvider,
+    RadarTriageAiProviderUnavailableError,
+    RadarTriageProviderAdapter,
+    build_safe_radar_prompt_context,
+    validate_radar_draft_output,
+)
 from app.schemas import (
     HealthLiveResponse,
     HealthReadyResponse,
     InternalEmbeddingsRequest,
     InternalEmbeddingsResponse,
+    InternalRadarTriageDraftRequest,
+    InternalRadarTriageDraftResponse,
     InternalTutorHintRequest,
     InternalTutorHintResponse,
 )
@@ -36,6 +46,7 @@ def create_app(
     settings: AiSettings | None = None,
     raw_env: Mapping[str, str] | None = None,
     tutor_provider: TutorProviderAdapter | None = None,
+    radar_triage_provider: RadarTriageProviderAdapter | None = None,
 ) -> FastAPI:
     """Cria a instância FastAPI validando a configuração no início sem exigir chaves externas."""
     resolved_settings = settings if settings is not None else load_ai_settings(raw_env)
@@ -44,6 +55,9 @@ def create_app(
             "Provedor de IA habilitado sem adaptador implementado; desative AI_PROVIDER_ENABLED."
         )
     provider: TutorProviderAdapter = tutor_provider or DisabledTutorProvider()
+    triage_provider: RadarTriageProviderAdapter = (
+        radar_triage_provider or DisabledRadarTriageProvider()
+    )
 
     application = FastAPI(
         title="Orbyze AI Service",
@@ -184,5 +198,110 @@ def create_app(
             ) from err
 
         return InternalEmbeddingsResponse(model=model, dimensions=dimensions, vectors=vectors)
+
+    @application.post(
+        "/internal/v1/radar/triage-draft",
+        response_model=InternalRadarTriageDraftResponse,
+        status_code=200,
+    )
+    def internal_radar_triage_draft(
+        payload: InternalRadarTriageDraftRequest,
+        x_orbyze_internal_secret: str | None = Header(default=None),
+    ) -> InternalRadarTriageDraftResponse:
+        _verify_internal_secret(x_orbyze_internal_secret, resolved_settings.AI_INTERNAL_SECRET)
+        started = time.perf_counter()
+
+        if not resolved_settings.AI_PROVIDER_ENABLED and radar_triage_provider is None:
+            return InternalRadarTriageDraftResponse(
+                status="fallback",
+                reason="provider_disabled",
+                draft=None,
+                modelVersion=None,
+                promptVersion=RADAR_TRIAGE_PROMPT_VERSION,
+                estimatedCostCents=0,
+                latencyMs=round((time.perf_counter() - started) * 1000.0, 2),
+            )
+
+        if payload.metadataSufficiency == "INSUFFICIENT" or len(payload.excerpt.strip()) < 30:
+            return InternalRadarTriageDraftResponse(
+                status="fallback",
+                reason="insufficient_evidence",
+                draft=None,
+                modelVersion=None,
+                promptVersion=RADAR_TRIAGE_PROMPT_VERSION,
+                estimatedCostCents=0,
+                latencyMs=round((time.perf_counter() - started) * 1000.0, 2),
+            )
+
+        safe_prompt_context = build_safe_radar_prompt_context(
+            title=payload.title,
+            excerpt=payload.excerpt,
+            source_name=payload.sourceName,
+            canonical_url=payload.canonicalUrl,
+            allowed_source_urls=payload.allowedSourceUrls,
+        )
+
+        try:
+            output = triage_provider.generate_triage_draft(
+                safe_prompt_context=safe_prompt_context,
+                allowed_source_urls=payload.allowedSourceUrls,
+                classified_topic=payload.classifiedTopic,
+                timeout_seconds=resolved_settings.TUTOR_TIMEOUT_SECONDS,
+            )
+        except (RadarTriageAiProviderUnavailableError, TimeoutError, RuntimeError):
+            return InternalRadarTriageDraftResponse(
+                status="fallback",
+                reason="provider_error",
+                draft=None,
+                modelVersion=None,
+                promptVersion=RADAR_TRIAGE_PROMPT_VERSION,
+                estimatedCostCents=0,
+                latencyMs=round((time.perf_counter() - started) * 1000.0, 2),
+            )
+
+        elapsed_ms = round((time.perf_counter() - started) * 1000.0, 2)
+        if output.estimatedCostCents > payload.maxCostCents:
+            return InternalRadarTriageDraftResponse(
+                status="fallback",
+                reason="cost_limit_exceeded",
+                draft=None,
+                modelVersion=output.modelVersion,
+                promptVersion=output.promptVersion,
+                estimatedCostCents=0,
+                latencyMs=elapsed_ms,
+            )
+
+        if output.insufficientEvidence or output.draft is None:
+            return InternalRadarTriageDraftResponse(
+                status="fallback",
+                reason="insufficient_evidence",
+                draft=None,
+                modelVersion=output.modelVersion,
+                promptVersion=output.promptVersion,
+                estimatedCostCents=output.estimatedCostCents,
+                latencyMs=elapsed_ms,
+            )
+
+        valid, invalid_reason = validate_radar_draft_output(output.draft, payload.allowedSourceUrls)
+        if not valid:
+            return InternalRadarTriageDraftResponse(
+                status="fallback",
+                reason=invalid_reason or "invalid_output",
+                draft=None,
+                modelVersion=output.modelVersion,
+                promptVersion=output.promptVersion,
+                estimatedCostCents=output.estimatedCostCents,
+                latencyMs=elapsed_ms,
+            )
+
+        return InternalRadarTriageDraftResponse(
+            status="generated",
+            reason=None,
+            draft=output.draft,
+            modelVersion=output.modelVersion,
+            promptVersion=output.promptVersion,
+            estimatedCostCents=output.estimatedCostCents,
+            latencyMs=elapsed_ms,
+        )
 
     return application

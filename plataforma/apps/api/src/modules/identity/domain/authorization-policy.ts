@@ -17,7 +17,12 @@ export type AuthorizationOperation =
   | 'report:resolve'
   | 'moderation:read_audit'
   | 'user:replace_roles'
-  | 'metrics:read_private';
+  | 'metrics:read_private'
+  | 'radar_source:read'
+  | 'radar_source:write'
+  | 'radar_source:approve'
+  | 'radar_triage:read'
+  | 'radar_triage:write';
 
 export interface OperationRule {
   readonly requiredRoles: readonly UserRole[];
@@ -116,6 +121,31 @@ export const AUTHORIZATION_MATRIX: Record<AuthorizationOperation, OperationRule>
     requiredRoles: ['admin'],
     requireVerifiedEmail: true,
     description: 'Consultar métricas privadas do piloto.',
+  },
+  'radar_source:read': {
+    requiredRoles: ['editor', 'admin'],
+    requireVerifiedEmail: true,
+    description: 'Consultar cadastro, políticas de direitos e histórico de fontes do Radar.',
+  },
+  'radar_source:write': {
+    requiredRoles: ['editor', 'admin'],
+    requireVerifiedEmail: true,
+    description: 'Cadastrar e editar metadados, endpoints e direitos de fontes do Radar.',
+  },
+  'radar_source:approve': {
+    requiredRoles: ['editor', 'admin'],
+    requireVerifiedEmail: true,
+    description: 'Aprovar, pausar, retomar e arquivar fontes do Radar.',
+  },
+  'radar_triage:read': {
+    requiredRoles: ['editor', 'admin'],
+    requireVerifiedEmail: true,
+    description: 'Consultar pautas triadas, agrupamentos, pontuações e rascunhos do Radar.',
+  },
+  'radar_triage:write': {
+    requiredRoles: ['editor', 'admin'],
+    requireVerifiedEmail: true,
+    description: 'Executar triagem, corrigir agrupamentos/decisões e configurar pesos do Radar.',
   },
 };
 

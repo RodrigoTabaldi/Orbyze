@@ -41,9 +41,15 @@ const workerEnvSchema = z
       .string()
       .min(32)
       .default('orbyze_dev_worker_secret_change_this_32_chars'),
+    FEED_SERVICE_TOKEN: z
+      .string()
+      .min(32)
+      .default('orbyze_dev_feed_service_token_change_this_32_chars'),
+    RADAR_SCHEDULER_INTERVAL_MS: z.coerce.number().int().min(1000).max(3600000).default(60000),
     WORKER_REDIS_RETRY_DELAY_MS: z.coerce.number().int().min(50).max(30000).default(500),
     WORKER_REDIS_MAX_RETRIES: z.coerce.number().int().min(1).max(60).default(10),
     WORKER_SHUTDOWN_TIMEOUT_MS: z.coerce.number().int().min(500).max(60000).default(5000),
+    RADAR_SELECTION_REFRESH_MINUTES: z.coerce.number().int().min(1).max(1440).default(30),
   })
   .superRefine((data, ctx) => {
     if (
@@ -54,6 +60,16 @@ const workerEnvSchema = z
         code: z.ZodIssueCode.custom,
         path: ['WORKER_INTERNAL_SECRET'],
         message: 'Segredo do worker obrigatório em produção.',
+      });
+    }
+    if (
+      data.NODE_ENV === 'production' &&
+      data.FEED_SERVICE_TOKEN === 'orbyze_dev_feed_service_token_change_this_32_chars'
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['FEED_SERVICE_TOKEN'],
+        message: 'Token do serviço de feeds obrigatório em produção.',
       });
     }
   });
@@ -97,6 +113,8 @@ export function loadWorkerEnv(
     AI_SERVICE_URL: merged.AI_SERVICE_URL?.trim() || undefined,
     API_INTERNAL_URL: merged.API_INTERNAL_URL?.trim() || undefined,
     WORKER_INTERNAL_SECRET: merged.WORKER_INTERNAL_SECRET?.trim() || undefined,
+    FEED_SERVICE_TOKEN: merged.FEED_SERVICE_TOKEN?.trim() || undefined,
+    RADAR_SCHEDULER_INTERVAL_MS: merged.RADAR_SCHEDULER_INTERVAL_MS?.trim() || undefined,
     WORKER_REDIS_RETRY_DELAY_MS: merged.WORKER_REDIS_RETRY_DELAY_MS?.trim() || undefined,
     WORKER_REDIS_MAX_RETRIES: merged.WORKER_REDIS_MAX_RETRIES?.trim() || undefined,
     WORKER_SHUTDOWN_TIMEOUT_MS: merged.WORKER_SHUTDOWN_TIMEOUT_MS?.trim() || undefined,

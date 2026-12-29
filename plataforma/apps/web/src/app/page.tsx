@@ -9,6 +9,7 @@ import { HomeAcademyArt } from '@/components/orbyze/HomeAcademyArt';
 import { Button } from '@/components/ui/button';
 import { OrbitalSymbol } from '@/components/orbyze/BrandMark';
 import { resolveInternalApiUrl } from '@/lib/api-client';
+import { formatUtcDatePtBr } from '@/components/orbyze/ArticleCard';
 import { ORBYZE_NAV_DESTINATIONS } from '@/lib/navigation';
 
 export const dynamic = 'force-dynamic';
@@ -18,65 +19,6 @@ export const metadata: Metadata = {
   description: 'Notícias, pesquisas, comunidade e aprendizado para explorar o mundo da IA.',
   alternates: { canonical: '/' },
 };
-
-const news = [
-  {
-    title: 'Singapura acusa empresa por transferências de servidores com chips de IA',
-    description:
-      'Autoridades investigam compras e transferências de servidores com chips avançados.',
-    source: 'Associated Press',
-    date: '28 DEZ 2026',
-    href: 'https://apnews.com/article/98d10c6a918aaebd940a7efabb7768c2',
-    image: '/home/servidores-foto.jpg',
-    imageAlt: 'Foto de arquivo de servidores em um centro de dados',
-  },
-  {
-    title: 'Google apresenta Gemini Helium para tarefas de alto volume',
-    description:
-      'A empresa anunciou um modelo voltado a fluxos de trabalho e chamadas de ferramentas.',
-    source: 'Google',
-    date: '18 DEZ 2026',
-    href: 'https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/',
-    image: '/home/pesquisa-codigo.jpg',
-    imageAlt: 'Foto de arquivo de uma pessoa programando em um laptop',
-  },
-  {
-    title: 'Como as restrições americanas a chips podem afetar a IA',
-    description: 'Novas medidas colocam em pauta o acesso a chips e infraestrutura de computação.',
-    source: 'Associated Press',
-    date: '28 DEZ 2026',
-    href: 'https://apnews.com/article/46ae492ad0c609810f270a41f8b913cd',
-    image: '/home/datacenter-foto.jpg',
-    imageAlt: 'Foto de arquivo de equipamentos em um centro de dados',
-  },
-  {
-    title: 'Google apresenta Genie 4 para simulações interativas',
-    description: 'A pesquisa explora a criação de mundos interativos em tempo real.',
-    source: 'Google DeepMind',
-    date: '27 OUT 2026',
-    href: 'https://blog.google/innovation-and-ai/models-and-research/google-deepmind/introducing-genie-4/',
-    image: '/home/modelos-foto.jpg',
-    imageAlt: 'Foto de arquivo de uma pessoa trabalhando com programação',
-  },
-  {
-    title: 'Google reúne avanços de pesquisa em IA ao longo de 2026',
-    description: 'A retrospectiva aborda modelos, infraestrutura e pesquisa aplicada.',
-    source: 'Google',
-    date: '18 DEZ 2026',
-    href: 'https://blog.google/innovation-and-ai/technology/ai/2026-google-year-in-review/',
-    image: '/home/tecnologia-foto.jpg',
-    imageAlt: 'Foto de arquivo de monitores e equipamentos de programação',
-  },
-  {
-    title: 'Investidores acompanham impacto das restrições de chips na Ásia',
-    description: 'O mercado avalia os efeitos das restrições sobre a cadeia de tecnologia.',
-    source: 'Associated Press',
-    date: '28 DEZ 2026',
-    href: 'https://apnews.com/article/3e174e88e48daf3d6eea18df1e387463',
-    image: '/home/mercado-foto.jpg',
-    imageAlt: 'Foto de arquivo de pessoas trabalhando em uma sala de tecnologia',
-  },
-] as const;
 
 const research = [
   {
@@ -119,10 +61,19 @@ const eyebrow = 'font-mono-label text-[11px] uppercase tracking-widest text-[#59
 
 export default async function HomePage() {
   const client = createOrbyzePublicClient({ baseUrl: resolveInternalApiUrl(), timeoutMs: 2500 });
-  const [discussionsResult, guidesResult] = await Promise.allSettled([
+  const [homeNewsResult, discussionsResult, guidesResult] = await Promise.allSettled([
+    client.getPublicHomeNews(),
     client.listHubDiscussions({ limit: 3 }),
     client.listPublishedGuides(),
   ]);
+  const homeNewsOk =
+    homeNewsResult.status === 'fulfilled' &&
+    homeNewsResult.value.ok &&
+    homeNewsResult.value.data !== null;
+  const homeNewsItems =
+    homeNewsResult.status === 'fulfilled' && homeNewsResult.value.ok && homeNewsResult.value.data
+      ? homeNewsResult.value.data.items.slice(0, 6)
+      : [];
   const discussions =
     discussionsResult.status === 'fulfilled' && discussionsResult.value.ok
       ? discussionsResult.value.data.items
@@ -134,8 +85,8 @@ export default async function HomePage() {
   const areas = ORBYZE_NAV_DESTINATIONS.filter(
     (area) => area.id !== 'inicio' && area.id !== 'meu-espaco',
   );
-  const primaryNews = news.slice(0, 2);
-  const moreNews = news.slice(2);
+  const primaryNews = homeNewsItems.slice(0, 2);
+  const moreNews = homeNewsItems.slice(2, 6);
 
   return (
     <AppShell className="max-w-[1600px] py-4 sm:py-5">
@@ -165,80 +116,136 @@ export default async function HomePage() {
                 <h2 id="home-noticias" className="text-xl font-bold text-[#000000] sm:text-2xl">
                   Notícias em destaque
                 </h2>
-                <Link href="/radar" className={sectionLink}>
+                <Link href="/radar?type=news" className={sectionLink}>
                   Ver notícias ↗
                 </Link>
               </div>
-              <div
-                aria-label="Notícias principais"
-                className="grid gap-4 border-b border-[#D9D9D9] pb-3 sm:grid-cols-2"
-              >
-                {primaryNews.map((item) => (
-                  <article key={item.href}>
-                    <a
-                      href={item.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group grid grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] items-center gap-3"
+              {!homeNewsOk ? (
+                <div
+                  role="alert"
+                  data-testid="home-news-error"
+                  className="rounded-xl border border-[#D9D9D9] bg-[#F2F2F2] p-5 text-sm text-[#000000]"
+                >
+                  <p className="font-bold">Não foi possível carregar as notícias em destaque.</p>
+                  <p className="mt-1 text-[#595959]">
+                    Você pode acessar diretamente a{' '}
+                    <Link href="/radar?type=news" className="underline underline-offset-4">
+                      aba Notícias do Radar
+                    </Link>
+                    .
+                  </p>
+                </div>
+              ) : homeNewsItems.length === 0 ? (
+                <div
+                  data-testid="home-news-empty"
+                  className="rounded-xl border border-[#D9D9D9] bg-[#FFFFFF] p-5 text-sm text-[#595959]"
+                >
+                  <p className="font-bold text-[#000000]">
+                    Nenhuma notícia elegível publicada no momento.
+                  </p>
+                  <p className="mt-1">
+                    Explore análises e guias publicados no{' '}
+                    <Link href="/radar" className="text-[#000000] underline underline-offset-4">
+                      Orbyze Radar
+                    </Link>
+                    .
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <div
+                    aria-label="Notícias principais"
+                    data-testid="home-news-primary"
+                    className="grid gap-4 border-b border-[#D9D9D9] pb-3 sm:grid-cols-2"
+                  >
+                    {primaryNews.map((item) => {
+                      const displayDate = formatUtcDatePtBr(item.eventDate ?? item.publishedAt);
+                      return (
+                        <article key={item.contentId}>
+                          <Link
+                            href={`/radar/${item.slug}`}
+                            className="group grid grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] items-center gap-3"
+                          >
+                            <div className="home-news-primary-image relative aspect-[16/9] overflow-hidden rounded-xl border border-[#D9D9D9] bg-[#F2F2F2] 2xl:aspect-[16/10]">
+                              {item.imageAuthorized && item.imageUrl ? (
+                                <Image
+                                  src={item.imageUrl}
+                                  alt={item.imageAlt ?? item.title}
+                                  fill
+                                  priority
+                                  sizes="(min-width: 1024px) 18vw, (min-width: 640px) 20vw, 40vw"
+                                  className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                                />
+                              ) : (
+                                <div className="flex h-full w-full items-center justify-center bg-[#000000] text-[#FFFFFF]">
+                                  <OrbitalSymbol className="h-8 w-8 opacity-80" />
+                                </div>
+                              )}
+                            </div>
+                            <div className="min-w-0">
+                              <p className={eyebrow}>
+                                {item.sourceLabel} · {displayDate}
+                                {item.topic ? ` · ${item.topic}` : ''}
+                              </p>
+                              <h3 className="mt-2 text-base font-bold leading-tight text-[#000000] transition-opacity group-hover:opacity-70 xl:text-lg 2xl:text-xl">
+                                {item.title} <span aria-hidden="true">→</span>
+                              </h3>
+                              {item.summary ? (
+                                <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-[#595959]">
+                                  {item.summary}
+                                </p>
+                              ) : null}
+                            </div>
+                          </Link>
+                        </article>
+                      );
+                    })}
+                  </div>
+                  {moreNews.length > 0 ? (
+                    <div
+                      aria-label="Mais notícias"
+                      data-testid="home-news-secondary"
+                      className="mt-3 grid gap-x-5 gap-y-4 sm:grid-cols-2 lg:grid-cols-4"
                     >
-                      <div className="home-news-primary-image relative aspect-[16/9] overflow-hidden rounded-xl bg-[#000000] 2xl:aspect-[16/10]">
-                        <Image
-                          src={item.image}
-                          alt={item.imageAlt}
-                          fill
-                          priority
-                          sizes="(min-width: 1024px) 18vw, (min-width: 640px) 20vw, 40vw"
-                          className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                        />
-                      </div>
-                      <div className="min-w-0">
-                        <p className={eyebrow}>
-                          {item.source} · {item.date}
-                        </p>
-                        <h3 className="mt-2 text-base font-bold leading-tight text-[#000000] transition-opacity group-hover:opacity-70 xl:text-lg 2xl:text-xl">
-                          {item.title} <span aria-hidden="true">↗</span>
-                        </h3>
-                        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-[#595959]">
-                          {item.description}
-                        </p>
-                      </div>
-                    </a>
-                  </article>
-                ))}
-              </div>
-              <div
-                aria-label="Mais notícias"
-                className="mt-3 grid gap-x-5 gap-y-4 sm:grid-cols-2 lg:grid-cols-4"
-              >
-                {moreNews.map((item) => (
-                  <article key={item.href}>
-                    <a
-                      href={item.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group grid grid-cols-[112px_minmax(0,1fr)] gap-3 sm:block"
-                    >
-                      <div className="home-news-secondary-image relative aspect-[4/3] overflow-hidden rounded-lg bg-[#000000] sm:aspect-[16/6] 2xl:aspect-[16/7]">
-                        <Image
-                          src={item.image}
-                          alt={item.imageAlt}
-                          fill
-                          sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 112px"
-                          className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                        />
-                      </div>
-                      <div className="sm:mt-3">
-                        <p className={eyebrow}>
-                          {item.source} · {item.date}
-                        </p>
-                        <h3 className="mt-1.5 text-[15px] font-bold leading-snug text-[#000000] transition-opacity group-hover:opacity-70 2xl:text-base">
-                          {item.title} <span aria-hidden="true">↗</span>
-                        </h3>
-                      </div>
-                    </a>
-                  </article>
-                ))}
-              </div>
+                      {moreNews.map((item) => {
+                        const displayDate = formatUtcDatePtBr(item.eventDate ?? item.publishedAt);
+                        return (
+                          <article key={item.contentId}>
+                            <Link
+                              href={`/radar/${item.slug}`}
+                              className="group grid grid-cols-[112px_minmax(0,1fr)] gap-3 sm:block"
+                            >
+                              <div className="home-news-secondary-image relative aspect-[4/3] overflow-hidden rounded-lg border border-[#D9D9D9] bg-[#F2F2F2] sm:aspect-[16/6] 2xl:aspect-[16/7]">
+                                {item.imageAuthorized && item.imageUrl ? (
+                                  <Image
+                                    src={item.imageUrl}
+                                    alt={item.imageAlt ?? item.title}
+                                    fill
+                                    sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 112px"
+                                    className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                                  />
+                                ) : (
+                                  <div className="flex h-full w-full items-center justify-center bg-[#000000] text-[#FFFFFF]">
+                                    <OrbitalSymbol className="h-6 w-6 opacity-80" />
+                                  </div>
+                                )}
+                              </div>
+                              <div className="sm:mt-3">
+                                <p className={eyebrow}>
+                                  {item.sourceLabel} · {displayDate}
+                                </p>
+                                <h3 className="mt-1.5 text-[15px] font-bold leading-snug text-[#000000] transition-opacity group-hover:opacity-70 2xl:text-base">
+                                  {item.title} <span aria-hidden="true">→</span>
+                                </h3>
+                              </div>
+                            </Link>
+                          </article>
+                        );
+                      })}
+                    </div>
+                  ) : null}
+                </>
+              )}
             </section>
 
             <section

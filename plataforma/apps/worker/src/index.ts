@@ -83,6 +83,159 @@ export function shareInFlight(operation: () => Promise<void>): () => Promise<voi
   };
 }
 
+export interface RadarCollectJobResult {
+  skipped: boolean;
+  reason?: string | null;
+  status?: 'changed' | 'unchanged';
+  itemsFound?: number;
+}
+
+export async function processRadarCollectJob(
+  env: Pick<
+    WorkerEnv,
+    'API_INTERNAL_URL' | 'AI_SERVICE_URL' | 'WORKER_INTERNAL_SECRET' | 'FEED_SERVICE_TOKEN'
+  >,
+  payload: { sourceId: string; runId: string },
+): Promise<RadarCollectJobResult> {
+  const apiBase = env.API_INTERNAL_URL.replace(/\/+$/, '');
+  const aiBase = env.AI_SERVICE_URL.replace(/\/+$/, '');
+
+  const claimRes = await fetch(`${apiBase}/internal/v1/radar/runs/${payload.runId}/claim`, {
+    method: 'POST',
+    headers: { 'x-orbyze-worker-secret': env.WORKER_INTERNAL_SECRET },
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!claimRes.ok) {
+    throw new Error(`Falha ao reivindicar execução Radar (HTTP ${claimRes.status}).`);
+  }
+
+  const claim = (await claimRes.json()) as {
+    shouldFetch: boolean;
+    reason?: string | null;
+    endpointUrl?: string | null;
+    etag?: string | null;
+    lastModified?: string | null;
+  };
+
+  if (!claim.shouldFetch || !claim.endpointUrl) {
+    return { skipped: true, reason: claim.reason ?? 'SKIPPED' };
+  }
+
+  let parseRes: Response;
+  try {
+    parseRes = await fetch(`${aiBase}/internal/v1/feeds/parse`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-orbyze-internal-secret': env.FEED_SERVICE_TOKEN,
+      },
+      body: JSON.stringify({
+        sourceId: payload.sourceId,
+        url: claim.endpointUrl,
+        etag: claim.etag ?? null,
+        lastModified: claim.lastModified ?? null,
+      }),
+      signal: AbortSignal.timeout(20000),
+    });
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : 'Erro de rede ao consultar serviço Python.';
+    await fetch(`${apiBase}/internal/v1/radar/runs/${payload.runId}/fail`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-orbyze-worker-secret': env.WORKER_INTERNAL_SECRET,
+      },
+      body: JSON.stringify({
+        errorCode: 'NETWORK_ERROR',
+        errorMessage: message,
+        transient: true,
+      }),
+      signal: AbortSignal.timeout(10000),
+    }).catch(() => {});
+    throw new Error(`Coleta Radar falhou (NETWORK_ERROR): ${message}`);
+  }
+
+  if (!parseRes.ok) {
+    let errorCode = 'UPSTREAM_REJECTED';
+    let transient = parseRes.status >= 500 || parseRes.status === 429;
+    let retryAfter: string | null = null;
+    let errorMessage = `Serviço Python retornou HTTP ${parseRes.status}.`;
+    try {
+      const errBody = (await parseRes.json()) as {
+        detail?: { code?: string; transient?: boolean; retryAfter?: string | null };
+      };
+      if (errBody.detail?.code) {
+        errorCode = errBody.detail.code;
+      }
+      if (typeof errBody.detail?.transient === 'boolean') {
+        transient = errBody.detail.transient;
+      }
+      if (errBody.detail?.retryAfter) {
+        retryAfter = errBody.detail.retryAfter;
+      }
+      errorMessage = `Falha na coleta (${errorCode}, HTTP ${parseRes.status}).`;
+    } catch {
+      // Mantém erro padrão se o corpo não for JSON.
+    }
+
+    await fetch(`${apiBase}/internal/v1/radar/runs/${payload.runId}/fail`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-orbyze-worker-secret': env.WORKER_INTERNAL_SECRET,
+      },
+      body: JSON.stringify({
+        errorCode,
+        errorMessage,
+        transient,
+        retryAfter,
+      }),
+      signal: AbortSignal.timeout(10000),
+    }).catch(() => {});
+
+    throw new Error(`Coleta Radar falhou (${errorCode}).`);
+  }
+
+  const parsed = (await parseRes.json()) as {
+    status: 'changed' | 'unchanged';
+    etag?: string | null;
+    lastModified?: string | null;
+    items?: Array<{
+      externalId: string;
+      title: string;
+      url: string;
+      publishedAt?: string | null;
+    }>;
+    rejected?: number;
+  };
+
+  const completeRes = await fetch(`${apiBase}/internal/v1/radar/runs/${payload.runId}/complete`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'x-orbyze-worker-secret': env.WORKER_INTERNAL_SECRET,
+    },
+    body: JSON.stringify({
+      status: parsed.status,
+      etag: parsed.etag ?? null,
+      lastModified: parsed.lastModified ?? null,
+      items: parsed.items ?? [],
+      rejected: parsed.rejected ?? 0,
+    }),
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!completeRes.ok) {
+    throw new Error(`Falha ao persistir coleta Radar na API (HTTP ${completeRes.status}).`);
+  }
+
+  return {
+    skipped: false,
+    status: parsed.status,
+    itemsFound: parsed.items?.length ?? 0,
+  };
+}
+
 export async function startWorkerRuntime(env: WorkerEnv): Promise<ManagedWorkerHandle> {
   const probeClient = new Redis(env.REDIS_URL, {
     lazyConnect: true,
@@ -150,14 +303,68 @@ export async function startWorkerRuntime(env: WorkerEnv): Promise<ManagedWorkerH
   const reconciliationTimer = setInterval(reconcile, 30000);
   reconcile();
 
+  const refreshNewsSelection = shareInFlight(async () => {
+    const response = await fetch(
+      `${env.API_INTERNAL_URL.replace(/\/+$/, '')}/internal/v1/editorial/refresh-news-selection`,
+      {
+        method: 'POST',
+        headers: { 'x-orbyze-worker-secret': env.WORKER_INTERNAL_SECRET },
+        signal: AbortSignal.timeout(30000),
+      },
+    );
+    if (!response.ok) {
+      throw new Error(`Atualização da seleção de notícias falhou (HTTP ${response.status}).`);
+    }
+  });
+
+  const triggerNewsSelectionRefresh = () => {
+    void refreshNewsSelection().catch((error: unknown) => {
+      console.error(
+        `[worker] Atualização da seleção de notícias falhou: ${error instanceof Error ? error.message : 'erro desconhecido'}`,
+      );
+    });
+  };
+  const selectionRefreshIntervalMs = env.RADAR_SELECTION_REFRESH_MINUTES * 60 * 1000;
+  const newsSelectionTimer = setInterval(triggerNewsSelectionRefresh, selectionRefreshIntervalMs);
+  triggerNewsSelectionRefresh();
+
+  const requestRadarSchedule = shareInFlight(async () => {
+    const response = await fetch(
+      `${env.API_INTERNAL_URL.replace(/\/+$/, '')}/internal/v1/radar/schedule-due`,
+      {
+        method: 'POST',
+        headers: { 'x-orbyze-worker-secret': env.WORKER_INTERNAL_SECRET },
+        signal: AbortSignal.timeout(20000),
+      },
+    );
+    if (!response.ok) {
+      throw new Error(`Agendamento Radar indisponível (HTTP ${response.status}).`);
+    }
+  });
+
+  let schedulingRadar = false;
+  const triggerRadarSchedule = () => {
+    if (schedulingRadar) return;
+    schedulingRadar = true;
+    void requestRadarSchedule()
+      .catch((error: unknown) => {
+        console.error(
+          `[worker] Agendamento Radar falhou: ${error instanceof Error ? error.message : 'erro desconhecido'}`,
+        );
+      })
+      .finally(() => {
+        schedulingRadar = false;
+      });
+  };
+  const radarSchedulerTimer = setInterval(triggerRadarSchedule, env.RADAR_SCHEDULER_INTERVAL_MS);
+
   const workers = ALL_QUEUE_DEFINITIONS.map((definition) => {
     const worker = new Worker(
       definition.name,
       async (job) => {
         if (definition.name === QUEUE_NAMES.RADAR_COLLECT) {
-          // Não confirmar coletas enquanto o fluxo de persistência não estiver integrado.
-          radarCollectJobSchema.parse(job.data);
-          throw new Error('Coleta Radar ainda não integrada; tarefa preservada como falha.');
+          const payload = radarCollectJobSchema.parse(job.data);
+          return processRadarCollectJob(env, payload);
         }
         contentIndexJobSchema.parse(job.data);
         await processEditorialEvents();
@@ -185,6 +392,8 @@ export async function startWorkerRuntime(env: WorkerEnv): Promise<ManagedWorkerH
       }
       shuttingDown = true;
       clearInterval(reconciliationTimer);
+      clearInterval(newsSelectionTimer);
+      clearInterval(radarSchedulerTimer);
       console.log(
         `[worker] Recebido ${reason}. Interrompendo novas reservas e aguardando jobs em curso (limite ${env.WORKER_SHUTDOWN_TIMEOUT_MS} ms)...`,
       );

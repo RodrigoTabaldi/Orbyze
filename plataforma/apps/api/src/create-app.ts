@@ -41,6 +41,15 @@ import type {
   GuideReader,
   LearningProgressReader,
 } from './modules/learning/application/guide-reader.port.js';
+import type { RadarSourceRepository } from './modules/radar/application/radar-source.port.js';
+import type {
+  RadarEditorialContentPort,
+  RadarEditorialReviewRepository,
+} from './modules/radar/application/radar-editorial-review.port.js';
+import type {
+  RadarTriageAiClient,
+  RadarTriageRepository,
+} from './modules/radar/application/radar-triage.port.js';
 import { BetterAuthService } from './modules/identity/infrastructure/better-auth.service.js';
 
 export interface CreateAppOptions {
@@ -64,6 +73,11 @@ export interface CreateAppOptions {
   mailSender?: MailSender;
   identityRepository?: IdentityRepository;
   sessionResolver?: AuthSessionResolver;
+  radarSourceRepository?: RadarSourceRepository;
+  radarTriageRepository?: RadarTriageRepository;
+  radarTriageAiClient?: RadarTriageAiClient;
+  radarEditorialReviewRepository?: RadarEditorialReviewRepository;
+  radarEditorialContentPort?: RadarEditorialContentPort;
   logWriter?: StructuredLogWriter;
 }
 
@@ -104,6 +118,11 @@ export async function createApp(options: CreateAppOptions = {}): Promise<INestAp
       mailSender: options.mailSender,
       identityRepository: options.identityRepository,
       sessionResolver: options.sessionResolver,
+      radarSourceRepository: options.radarSourceRepository,
+      radarTriageRepository: options.radarTriageRepository,
+      radarTriageAiClient: options.radarTriageAiClient,
+      radarEditorialReviewRepository: options.radarEditorialReviewRepository,
+      radarEditorialContentPort: options.radarEditorialContentPort,
     }),
     {
       bodyParser: false,

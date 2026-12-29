@@ -1,4 +1,4 @@
-import { type DynamicModule, Module } from '@nestjs/common';
+import { type DynamicModule, Global, Module } from '@nestjs/common';
 import type { ApiEnv } from '../config/env.js';
 import {
   API_ENV_TOKEN,
@@ -14,6 +14,7 @@ export interface HealthModuleOptions {
   probes?: HealthProbes;
 }
 
+@Global()
 @Module({})
 export class HealthModule {
   static register(options: HealthModuleOptions): DynamicModule {

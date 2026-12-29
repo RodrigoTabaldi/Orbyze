@@ -12,6 +12,9 @@ import {
   InMemoryGuideReader,
   InMemoryLearningProgressReader,
 } from '../modules/learning/infrastructure/in-memory-guide.reader.js';
+import { InMemoryRadarEditorialReviewRepository } from '../modules/radar/infrastructure/in-memory-radar-editorial-review.repository.js';
+import { InMemoryRadarSourceRepository } from '../modules/radar/infrastructure/in-memory-radar-source.repository.js';
+import { InMemoryRadarTriageRepository } from '../modules/radar/infrastructure/in-memory-radar-triage.repository.js';
 
 const NOOP_PROBES: HealthProbes = {
   async checkDatabase() {
@@ -53,6 +56,9 @@ export async function buildOpenApiDocument(): Promise<OpenAPIObject> {
     guideReader: new InMemoryGuideReader(),
     learningProgressReader: new InMemoryLearningProgressReader(),
     mailSender: new InMemoryMailSender(),
+    radarSourceRepository: new InMemoryRadarSourceRepository(),
+    radarTriageRepository: new InMemoryRadarTriageRepository(),
+    radarEditorialReviewRepository: new InMemoryRadarEditorialReviewRepository(),
   });
 
   try {
@@ -68,6 +74,7 @@ export async function buildOpenApiDocument(): Promise<OpenAPIObject> {
       .addTag('Identity', 'Sessão autenticada, perfil próprio e configuração pública de login.')
       .addTag('Admin Identity', 'Gestão administrativa de papéis com auditoria.')
       .addTag('Admin Editorial', 'Fluxo editorial autenticado.')
+      .addTag('Admin Radar', 'Cadastro e governança de fontes do Radar.')
       .addTag('Admin Moderation', 'Fila privada de denúncias para moderação.')
       .addTag('Academy', 'Guias, aulas ordenadas e progresso na Orbyze Academy.')
       .addTag('Labs', 'Exercícios práticos e correção determinística no Orbyze Labs.')

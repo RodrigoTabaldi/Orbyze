@@ -20,6 +20,12 @@ export type ApiErrorResponse = components['schemas']['ApiErrorResponseDto'];
 export type ListPublishedArticlesQuery = NonNullable<
   operations['listPublishedArticles']['parameters']['query']
 >;
+export type PublicNewsSelectionItem = components['schemas']['PublicNewsSelectionItemDto'];
+export type PublicNewsSelectionResponse = components['schemas']['PublicNewsSelectionResponseDto'];
+export type PublicHomeNewsResponse = components['schemas']['PublicHomeNewsResponseDto'];
+export type GetPublicNewsSelectionQuery = NonNullable<
+  operations['getPublicNewsSelection']['parameters']['query']
+>;
 
 export const ARTICLE_TYPE_VALUES = ['news', 'analysis', 'editorial_guide'] as const;
 export type ArticleType = (typeof ARTICLE_TYPE_VALUES)[number];
@@ -74,6 +80,15 @@ export type EditorialPendenciesResponse = components['schemas']['EditorialPenden
 export type ProcessEditorialEventsResponse =
   components['schemas']['ProcessEditorialEventsResponseDto'];
 export type EditorialReferencesResponse = components['schemas']['EditorialReferencesResponseDto'];
+export type RadarEditorialPitch = components['schemas']['RadarEditorialPitchDto'];
+export type RadarPitchDetailResponse = components['schemas']['RadarPitchDetailResponseDto'];
+export type ListRadarPitchesResponse = components['schemas']['ListRadarPitchesResponseDto'];
+export type RadarPitchEvidence = components['schemas']['RadarPitchEvidenceDto'];
+export type RadarPitchAuditEvent = components['schemas']['RadarPitchAuditEventDto'];
+export type SaveRadarPitchDraftRequest = components['schemas']['SaveRadarPitchDraftRequestDto'];
+export type PublishRadarPitchRequest = components['schemas']['PublishRadarPitchRequestDto'];
+export type CorrectRadarPitchRequest = components['schemas']['CorrectRadarPitchRequestDto'];
+export type RadarPitchReasonRequest = components['schemas']['RadarPitchReasonRequestDto'];
 export type ConceptGraphNode = components['schemas']['ConceptGraphNodeDto'];
 export type ConceptGraphEdge = components['schemas']['ConceptGraphEdgeDto'];
 export type ConceptGraphResponse = components['schemas']['ConceptGraphResponseDto'];
@@ -588,6 +603,47 @@ export const listPublishedArticlesResponseSchema = z.object({
   nextCursor: z.string().nullable(),
 });
 
+export const publicNewsSelectionItemSchema = z.object({
+  contentId: z.string().min(1),
+  slug: z.string().min(1),
+  title: z.string().min(1),
+  summary: z.string().nullable(),
+  topic: z.string().nullable(),
+  readingMinutes: z.number().int().nullable(),
+  publishedAt: z.string().datetime(),
+  eventDate: z.string().datetime().nullable(),
+  reviewedAt: z.string().datetime().nullable(),
+  selectionRank: z.number().int().min(1).max(50),
+  homeRank: z.number().int().min(1).max(6).nullable(),
+  pinned: z.boolean(),
+  scoreTotal: z.number(),
+  sourceLabel: z.string().min(1),
+  sourceUrl: z.string().nullable(),
+  organization: z.string().min(1),
+  imageUrl: z.string().nullable(),
+  imageAlt: z.string().nullable(),
+  imageAuthorized: z.boolean(),
+  aiAssisted: z.boolean(),
+  humanReviewed: z.boolean(),
+});
+
+export const publicNewsSelectionResponseSchema = z.object({
+  version: z.number().int().min(0),
+  ruleVersion: z.string().min(1),
+  refreshIntervalMinutes: z.number().int().min(1),
+  generatedAt: z.string().datetime(),
+  totalSelected: z.number().int().min(0),
+  items: z.array(publicNewsSelectionItemSchema),
+  homeHighlights: z.array(publicNewsSelectionItemSchema),
+  nextCursor: z.string().nullable(),
+});
+
+export const publicHomeNewsResponseSchema = z.object({
+  version: z.number().int().min(0),
+  generatedAt: z.string().datetime(),
+  items: z.array(publicNewsSelectionItemSchema),
+});
+
 export const userRoleSchema = z.enum(USER_ROLE_VALUES);
 
 export const currentUserProfileSchema = z.object({
@@ -1013,6 +1069,50 @@ export function createOrbyzePublicClient(options: OrbyzePublicClientOptions) {
         url,
         'GET',
         listPublishedArticlesResponseSchema,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    getPublicNewsSelection(
+      query: GetPublicNewsSelectionQuery = {},
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<PublicNewsSelectionResponse>> {
+      const searchParams = new URLSearchParams();
+      if (query.limit !== undefined) {
+        searchParams.set('limit', String(query.limit));
+      }
+      if (query.topic !== undefined && query.topic !== '') {
+        searchParams.set('topic', query.topic);
+      }
+      if (query.cursor !== undefined && query.cursor !== '') {
+        searchParams.set('cursor', query.cursor);
+      }
+      const queryString = searchParams.toString();
+      const url = queryString
+        ? `${normalizedBaseUrl}/api/v1/news/selection?${queryString}`
+        : `${normalizedBaseUrl}/api/v1/news/selection`;
+
+      return performApiRequest<PublicNewsSelectionResponse>(
+        url,
+        'GET',
+        publicNewsSelectionResponseSchema,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    getPublicHomeNews(
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<PublicHomeNewsResponse>> {
+      return performApiRequest<PublicHomeNewsResponse>(
+        `${normalizedBaseUrl}/api/v1/news/home`,
+        'GET',
+        publicHomeNewsResponseSchema,
         fetchFn,
         timeoutMs,
         { ...defaultHeaders, ...callOptions?.headers },
@@ -1866,6 +1966,164 @@ export function createOrbyzePublicClient(options: OrbyzePublicClientOptions) {
         timeoutMs,
         { ...defaultHeaders, ...callOptions?.headers },
         { signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    listAdminRadarPitches(
+      query: {
+        status?: string;
+        sourceId?: string;
+        aiUsed?: boolean;
+        q?: string;
+        limit?: number;
+      } = {},
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<ListRadarPitchesResponse>> {
+      const searchParams = new URLSearchParams();
+      if (query.status) searchParams.set('status', query.status);
+      if (query.sourceId) searchParams.set('sourceId', query.sourceId);
+      if (query.aiUsed !== undefined) searchParams.set('aiUsed', String(query.aiUsed));
+      if (query.q) searchParams.set('q', query.q);
+      if (query.limit !== undefined) searchParams.set('limit', String(query.limit));
+      const qs = searchParams.toString();
+      const url = qs
+        ? `${normalizedBaseUrl}/api/v1/admin/radar/pitches?${qs}`
+        : `${normalizedBaseUrl}/api/v1/admin/radar/pitches`;
+      return performApiRequest<ListRadarPitchesResponse>(
+        url,
+        'GET',
+        z.record(z.string(), z.unknown()) as unknown as z.ZodType<ListRadarPitchesResponse>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    getAdminRadarPitchDetail(
+      id: string,
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<RadarPitchDetailResponse>> {
+      return performApiRequest<RadarPitchDetailResponse>(
+        `${normalizedBaseUrl}/api/v1/admin/radar/pitches/${encodeURIComponent(id)}`,
+        'GET',
+        z.record(z.string(), z.unknown()) as unknown as z.ZodType<RadarPitchDetailResponse>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    saveAdminRadarPitchDraft(
+      id: string,
+      payload: SaveRadarPitchDraftRequest,
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<RadarPitchDetailResponse>> {
+      return performApiRequest<RadarPitchDetailResponse>(
+        `${normalizedBaseUrl}/api/v1/admin/radar/pitches/${encodeURIComponent(id)}`,
+        'PATCH',
+        z.record(z.string(), z.unknown()) as unknown as z.ZodType<RadarPitchDetailResponse>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { body: payload, signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    requestAdminRadarPitchReporting(
+      id: string,
+      payload: RadarPitchReasonRequest,
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<RadarPitchDetailResponse>> {
+      return performApiRequest<RadarPitchDetailResponse>(
+        `${normalizedBaseUrl}/api/v1/admin/radar/pitches/${encodeURIComponent(id)}/request-reporting`,
+        'POST',
+        z.record(z.string(), z.unknown()) as unknown as z.ZodType<RadarPitchDetailResponse>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { body: payload, signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    rejectAdminRadarPitch(
+      id: string,
+      payload: RadarPitchReasonRequest,
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<RadarPitchDetailResponse>> {
+      return performApiRequest<RadarPitchDetailResponse>(
+        `${normalizedBaseUrl}/api/v1/admin/radar/pitches/${encodeURIComponent(id)}/reject`,
+        'POST',
+        z.record(z.string(), z.unknown()) as unknown as z.ZodType<RadarPitchDetailResponse>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { body: payload, signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    approveAdminRadarPitch(
+      id: string,
+      payload: SaveRadarPitchDraftRequest,
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<RadarPitchDetailResponse>> {
+      return performApiRequest<RadarPitchDetailResponse>(
+        `${normalizedBaseUrl}/api/v1/admin/radar/pitches/${encodeURIComponent(id)}/approve`,
+        'POST',
+        z.record(z.string(), z.unknown()) as unknown as z.ZodType<RadarPitchDetailResponse>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { body: payload, signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    publishAdminRadarPitch(
+      id: string,
+      payload: PublishRadarPitchRequest,
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<RadarPitchDetailResponse>> {
+      return performApiRequest<RadarPitchDetailResponse>(
+        `${normalizedBaseUrl}/api/v1/admin/radar/pitches/${encodeURIComponent(id)}/publish`,
+        'POST',
+        z.record(z.string(), z.unknown()) as unknown as z.ZodType<RadarPitchDetailResponse>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { body: payload, signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    correctAdminRadarPitch(
+      id: string,
+      payload: CorrectRadarPitchRequest,
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<RadarPitchDetailResponse>> {
+      return performApiRequest<RadarPitchDetailResponse>(
+        `${normalizedBaseUrl}/api/v1/admin/radar/pitches/${encodeURIComponent(id)}/correct`,
+        'POST',
+        z.record(z.string(), z.unknown()) as unknown as z.ZodType<RadarPitchDetailResponse>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { body: payload, signal: callOptions?.signal, credentials: callOptions?.credentials },
+      );
+    },
+
+    withdrawAdminRadarPitch(
+      id: string,
+      payload: RadarPitchReasonRequest,
+      callOptions?: RequestCallOptions,
+    ): Promise<ApiCallResult<RadarPitchDetailResponse>> {
+      return performApiRequest<RadarPitchDetailResponse>(
+        `${normalizedBaseUrl}/api/v1/admin/radar/pitches/${encodeURIComponent(id)}/withdraw`,
+        'POST',
+        z.record(z.string(), z.unknown()) as unknown as z.ZodType<RadarPitchDetailResponse>,
+        fetchFn,
+        timeoutMs,
+        { ...defaultHeaders, ...callOptions?.headers },
+        { body: payload, signal: callOptions?.signal, credentials: callOptions?.credentials },
       );
     },
   };

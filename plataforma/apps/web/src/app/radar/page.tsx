@@ -7,7 +7,7 @@ import { AsyncState } from '@/components/orbyze/AsyncState';
 import { OrbitalAccentLines } from '@/components/orbyze/BrandMark';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { fetchPublishedArticles } from '@/lib/api-client';
+import { fetchPublicNewsSelection, fetchPublishedArticles } from '@/lib/api-client';
 import {
   ARTICLE_TYPE_LABELS,
   RADAR_TOPIC_FILTERS,
@@ -66,18 +66,69 @@ export default async function RadarPage({ searchParams }: RadarPageProps) {
   const activeType = parseArticleTypeParam(params.type);
   const activeCursor = params.cursor?.trim() || undefined;
 
-  const articlesResponse = await fetchPublishedArticles({
-    limit: 12,
-    topic: activeTopic,
-    type: activeType,
-    cursor: activeCursor,
-  });
+  const isCuratedNewsView = activeType === 'news';
+  const selectionResponse = isCuratedNewsView
+    ? await fetchPublicNewsSelection({
+        limit: 50,
+        topic: activeTopic,
+        cursor: activeCursor,
+      })
+    : null;
 
-  const items = articlesResponse.result.ok ? articlesResponse.result.data.items : [];
-  const nextCursor = articlesResponse.result.ok ? articlesResponse.result.data.nextCursor : null;
+  const articlesResponse = !isCuratedNewsView
+    ? await fetchPublishedArticles({
+        limit: 12,
+        topic: activeTopic,
+        type: activeType,
+        cursor: activeCursor,
+      })
+    : null;
+
+  const items = isCuratedNewsView
+    ? selectionResponse && selectionResponse.result.ok
+      ? selectionResponse.result.data.items.map((item) => ({
+          id: item.contentId,
+          slug: item.slug,
+          type: 'news' as const,
+          featured: item.homeRank !== null,
+          title: item.title,
+          summary: item.summary,
+          topic: item.topic,
+          readingMinutes: item.readingMinutes,
+          eventDate: item.eventDate,
+          publishedAt: item.publishedAt,
+          reviewedAt: item.reviewedAt,
+          sourceLabel: item.sourceLabel,
+          homeRank: item.homeRank,
+          selectionRank: item.selectionRank,
+        }))
+      : []
+    : articlesResponse && articlesResponse.result.ok
+      ? articlesResponse.result.data.items
+      : [];
+
+  const nextCursor = isCuratedNewsView
+    ? selectionResponse && selectionResponse.result.ok
+      ? selectionResponse.result.data.nextCursor
+      : null
+    : articlesResponse && articlesResponse.result.ok
+      ? articlesResponse.result.data.nextCursor
+      : null;
+
   const { featured, remaining } = splitFeaturedArticle(items, Boolean(activeCursor));
 
-  const status = !articlesResponse.result.ok ? 'error' : items.length === 0 ? 'empty' : 'success';
+  const apiOk = isCuratedNewsView
+    ? Boolean(selectionResponse?.result.ok)
+    : Boolean(articlesResponse?.result.ok);
+  const apiErrorMessage = isCuratedNewsView
+    ? selectionResponse && !selectionResponse.result.ok
+      ? selectionResponse.result.errorMessage
+      : 'Tente recarregar a página em instantes.'
+    : articlesResponse && !articlesResponse.result.ok
+      ? articlesResponse.result.errorMessage
+      : 'Tente recarregar a página em instantes.';
+
+  const status = !apiOk ? 'error' : items.length === 0 ? 'empty' : 'success';
 
   const hasActiveFilters = Boolean(activeTopic || activeType || activeCursor);
 
@@ -155,11 +206,7 @@ export default async function RadarPage({ searchParams }: RadarPageProps) {
             ) : undefined
           }
           errorTitle="Não foi possível carregar o Orbyze Radar"
-          errorDescription={
-            !articlesResponse.result.ok
-              ? articlesResponse.result.errorMessage
-              : 'Tente recarregar a página em instantes.'
-          }
+          errorDescription={apiErrorMessage}
           skeletonCount={3}
         >
           <div className="space-y-10">

@@ -158,6 +158,7 @@ const apiEnvSchema = z
     TUTOR_RATE_LIMIT_PER_MIN: z.coerce.number().int().min(1).max(5000).default(60),
     TUTOR_EMBEDDING_MODEL: z.string().min(1).default('local-chunk-v1'),
     VISITOR_RETENTION_DAYS: z.coerce.number().int().min(1).max(365).default(30),
+    RADAR_SELECTION_REFRESH_MINUTES: z.coerce.number().int().min(1).max(1440).default(30),
   })
   .superRefine((data, ctx) => {
     if (

@@ -6,6 +6,7 @@ import {
   type ConceptDetailResponse,
   type ConceptGraphQuery,
   type ConceptGraphResponse,
+  type GetPublicNewsSelectionQuery,
   type GuideDetailResponse,
   type HealthCheckResult,
   type HealthLiveResponse,
@@ -15,6 +16,8 @@ import {
   type ListPublishedArticlesResponse,
   type ListPublishedGuidesResponse,
   type MeLearningProgressResponse,
+  type PublicHomeNewsResponse,
+  type PublicNewsSelectionResponse,
   type PublishedArticleDetail,
   type UnifiedSearchQuery,
   type UnifiedSearchResponse,
@@ -330,6 +333,55 @@ export async function fetchCommentById(
   });
 
   const result = await client.getCommentById(commentId, {
+    headers: options.headers,
+    signal: options.signal,
+  });
+
+  return { targetUrl, result };
+}
+
+export async function fetchPublicNewsSelection(
+  query: GetPublicNewsSelectionQuery = {},
+  options: {
+    baseUrl?: string;
+    fetchImpl?: typeof fetch;
+    timeoutMs?: number;
+    headers?: Record<string, string>;
+    signal?: AbortSignal;
+  } = {},
+): Promise<{ targetUrl: string; result: ApiCallResult<PublicNewsSelectionResponse> }> {
+  const targetUrl = (options.baseUrl ?? resolveInternalApiUrl()).replace(/\/+$/, '');
+  const client = createOrbyzePublicClient({
+    baseUrl: targetUrl,
+    fetchImpl: options.fetchImpl,
+    timeoutMs: options.timeoutMs ?? 2500,
+  });
+
+  const result = await client.getPublicNewsSelection(query, {
+    headers: options.headers,
+    signal: options.signal,
+  });
+
+  return { targetUrl, result };
+}
+
+export async function fetchPublicHomeNews(
+  options: {
+    baseUrl?: string;
+    fetchImpl?: typeof fetch;
+    timeoutMs?: number;
+    headers?: Record<string, string>;
+    signal?: AbortSignal;
+  } = {},
+): Promise<{ targetUrl: string; result: ApiCallResult<PublicHomeNewsResponse> }> {
+  const targetUrl = (options.baseUrl ?? resolveInternalApiUrl()).replace(/\/+$/, '');
+  const client = createOrbyzePublicClient({
+    baseUrl: targetUrl,
+    fetchImpl: options.fetchImpl,
+    timeoutMs: options.timeoutMs ?? 2500,
+  });
+
+  const result = await client.getPublicHomeNews({
     headers: options.headers,
     signal: options.signal,
   });

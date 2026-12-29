@@ -1,4 +1,4 @@
-import { type DynamicModule, Module } from '@nestjs/common';
+import { type DynamicModule, Global, Module } from '@nestjs/common';
 import {
   ARTICLE_DRAFT_WRITER_TOKEN,
   type ArticleDraftWriter,
@@ -25,6 +25,11 @@ import { GetConceptBySlug } from './application/get-concept-by-slug.use-case.js'
 import { GetConceptGraph } from './application/get-concept-graph.use-case.js';
 import { GetPublishedArticleBySlug } from './application/get-published-article-by-slug.use-case.js';
 import { ListPublishedArticles } from './application/list-published-articles.use-case.js';
+import {
+  NEWS_SELECTION_REPOSITORY_TOKEN,
+  type NewsSelectionRepository,
+} from './application/news-selection.port.js';
+import { NewsSelectionUseCases } from './application/news-selection.use-cases.js';
 import { SearchPublishedContent } from './application/search-published-content.use-case.js';
 import {
   UNIFIED_SEARCH_READER_TOKEN,
@@ -35,6 +40,7 @@ import { PrismaArticleDraftWriter } from './infrastructure/prisma-article-draft.
 import { PrismaArticleReader } from './infrastructure/prisma-article.reader.js';
 import { PrismaConceptGraphRepository } from './infrastructure/prisma-concept-graph.repository.js';
 import { PrismaEditorialRepository } from './infrastructure/prisma-editorial.repository.js';
+import { PrismaNewsSelectionRepository } from './infrastructure/prisma-news-selection.repository.js';
 import { PrismaSearchProjectionReader } from './infrastructure/prisma-search-projection.reader.js';
 import { PrismaUnifiedSearchReader } from './infrastructure/prisma-unified-search.reader.js';
 import {
@@ -44,8 +50,10 @@ import {
 import { AdminArticlesController } from './presentation/admin-articles.controller.js';
 import { AdminConceptsController } from './presentation/admin-concepts.controller.js';
 import { AdminContentsController } from './presentation/admin-contents.controller.js';
+import { AdminNewsSelectionController } from './presentation/admin-news-selection.controller.js';
 import { ArticlesController } from './presentation/articles.controller.js';
 import { ConceptsController } from './presentation/concepts.controller.js';
+import { NewsSelectionController } from './presentation/news-selection.controller.js';
 import { SearchController } from './presentation/search.controller.js';
 import {
   InternalEditorialController,
@@ -59,6 +67,8 @@ export interface EditorialModuleOptions {
   conceptGraphWriter?: ConceptGraphWriter;
   editorialAdminRepository?: EditorialAdminRepository;
   editorialEventProcessor?: EditorialEventProcessor;
+  newsSelectionRepository?: NewsSelectionRepository;
+  radarSelectionRefreshMinutes?: number;
   unifiedSearchReader?: UnifiedSearchReader;
   webRevalidationPort?: WebRevalidationPort;
   webBaseUrl?: string;
@@ -67,6 +77,7 @@ export interface EditorialModuleOptions {
   workerSecret?: string;
 }
 
+@Global()
 @Module({})
 export class EditorialModule {
   static register(options: EditorialModuleOptions = {}): DynamicModule {
@@ -159,6 +170,16 @@ export class EditorialModule {
           useClass: PrismaUnifiedSearchReader,
         };
 
+    const newsSelectionRepoProvider = options.newsSelectionRepository
+      ? {
+          provide: NEWS_SELECTION_REPOSITORY_TOKEN,
+          useValue: options.newsSelectionRepository,
+        }
+      : {
+          provide: NEWS_SELECTION_REPOSITORY_TOKEN,
+          useClass: PrismaNewsSelectionRepository,
+        };
+
     return {
       module: EditorialModule,
       controllers: [
@@ -168,6 +189,8 @@ export class EditorialModule {
         ConceptsController,
         AdminConceptsController,
         SearchController,
+        NewsSelectionController,
+        AdminNewsSelectionController,
         InternalEditorialController,
       ],
       providers: [
@@ -180,7 +203,16 @@ export class EditorialModule {
         revalidationProvider,
         eventProcessorProvider,
         unifiedSearchProvider,
+        newsSelectionRepoProvider,
         PrismaSearchProjectionReader,
+        {
+          provide: NewsSelectionUseCases,
+          inject: [NEWS_SELECTION_REPOSITORY_TOKEN, WEB_REVALIDATION_PORT_TOKEN],
+          useFactory: (repo: NewsSelectionRepository, revalidation: WebRevalidationPort) =>
+            new NewsSelectionUseCases(repo, revalidation, {
+              refreshIntervalMinutes: options.radarSelectionRefreshMinutes,
+            }),
+        },
         {
           provide: SearchPublishedContent,
           inject: [UNIFIED_SEARCH_READER_TOKEN],
@@ -218,9 +250,23 @@ export class EditorialModule {
         },
         {
           provide: EditorialWorkflowUseCases,
-          inject: [EDITORIAL_ADMIN_REPOSITORY_TOKEN, EDITORIAL_EVENT_PROCESSOR_TOKEN],
-          useFactory: (repo: EditorialAdminRepository, processor: EditorialEventProcessor) =>
-            new EditorialWorkflowUseCases(repo, processor),
+          inject: [
+            EDITORIAL_ADMIN_REPOSITORY_TOKEN,
+            EDITORIAL_EVENT_PROCESSOR_TOKEN,
+            NewsSelectionUseCases,
+          ],
+          useFactory: (
+            repo: EditorialAdminRepository,
+            processor: EditorialEventProcessor,
+            newsSelection: NewsSelectionUseCases,
+          ) =>
+            new EditorialWorkflowUseCases(repo, processor, async (contentId, actorId, reason) => {
+              await newsSelection.withdrawContentFromSelection({
+                contentId,
+                actorUserId: actorId,
+                reason,
+              });
+            }),
         },
       ],
       exports: [
@@ -231,11 +277,13 @@ export class EditorialModule {
         GetConceptBySlug,
         AddConceptEdge,
         EditorialWorkflowUseCases,
+        NewsSelectionUseCases,
         PrismaSearchProjectionReader,
         ARTICLE_READER_TOKEN,
         CONCEPT_GRAPH_READER_TOKEN,
         EDITORIAL_ADMIN_REPOSITORY_TOKEN,
         EDITORIAL_EVENT_PROCESSOR_TOKEN,
+        NEWS_SELECTION_REPOSITORY_TOKEN,
       ],
     };
   }

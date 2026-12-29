@@ -144,6 +144,12 @@ export function AdminContentsDashboard({
 
         <div className="flex flex-wrap gap-2">
           <Link
+            href="/admin/radar"
+            className="inline-flex min-h-[44px] items-center rounded-full border border-[#000000] px-5 py-2 text-sm font-bold text-[#000000] hover:bg-[#F5F5F5]"
+          >
+            Revisão do Radar
+          </Link>
+          <Link
             href="/admin/conteudos/novo?kind=ARTICLE"
             className="inline-flex min-h-[44px] items-center rounded-full bg-[#000000] px-5 py-2 text-sm font-bold text-[#FFFFFF] hover:bg-[#242424]"
           >

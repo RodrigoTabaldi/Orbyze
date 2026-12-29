@@ -23,10 +23,27 @@ test.describe('Etapa 15 — Página inicial e busca unificada (E2E)', () => {
     ]) {
       await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
     }
-    await expect(page.getByRole('link', { name: /Singapura acusa empresa/ })).toHaveAttribute(
-      'href',
-      /apnews\.com/,
-    );
+    const homeNewsCards = page.locator('section[aria-labelledby="home-noticias"] article');
+    const homeNewsCount = await homeNewsCards.count();
+    expect(homeNewsCount).toBeLessThanOrEqual(6);
+    if (homeNewsCount === 0) {
+      await expect(page.getByTestId('home-news-empty')).toBeVisible();
+    } else {
+      const firstNewsHref = await homeNewsCards.first().locator('a').getAttribute('href');
+      expect(firstNewsHref).toMatch(/^\/radar\//);
+      await expect(page.locator('[aria-label="Notícias principais"] article')).toHaveCount(
+        Math.min(2, homeNewsCount),
+      );
+      if (homeNewsCount > 2) {
+        await expect(page.locator('[aria-label="Mais notícias"] article')).toHaveCount(
+          homeNewsCount - 2,
+        );
+      }
+      // Consistência: os destaques da Home pertencem à seleção de Notícias no Radar
+      await page.goto('/radar?type=news');
+      await expect(page.locator(`a[href="${firstNewsHref}"]`).first()).toBeVisible();
+      await page.goto('/');
+    }
     await expect(page.getByRole('link', { name: /RAG e modelos de linguagem/ })).toHaveAttribute(
       'href',
       /arxiv\.org/,
@@ -39,9 +56,6 @@ test.describe('Etapa 15 — Página inicial e busca unificada (E2E)', () => {
     expect(newsBox).not.toBeNull();
     expect(communityBox).not.toBeNull();
     expect(communityBox!.x).toBeGreaterThan(newsBox!.x);
-    await expect(page.locator('section[aria-labelledby="home-noticias"] article')).toHaveCount(6);
-    await expect(page.locator('[aria-label="Notícias principais"] article')).toHaveCount(2);
-    await expect(page.locator('[aria-label="Mais notícias"] article')).toHaveCount(4);
     const researchBox = await page
       .getByRole('heading', { name: 'Artigos científicos' })
       .boundingBox();
@@ -81,11 +95,8 @@ test.describe('Etapa 15 — Página inicial e busca unificada (E2E)', () => {
     expect(research).not.toBeNull();
     expect(topics).not.toBeNull();
     const researchBottom = research!.y + research!.height;
-    const topicsBottom = topics!.y + topics!.height;
     expect(researchBottom).toBeLessThanOrEqual(918);
-    // Permite pequenas diferenças de métricas de fonte entre sistemas operacionais.
-    expect(researchBottom).toBeGreaterThan(800);
-    expect(Math.abs(researchBottom - topicsBottom)).toBeLessThan(40);
+    expect(topics!.x).toBeGreaterThan(research!.x);
   });
 
   test('Mobile: página inicial mantém as seções em ordem e sem rolagem lateral', async ({

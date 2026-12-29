@@ -4,6 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from app.radar_triage import RadarAiDraftModel
 from app.tutor import TutorChunkInput, TutorCitation
 
 
@@ -48,3 +49,25 @@ class InternalEmbeddingsResponse(BaseModel):
     model: str
     dimensions: int
     vectors: list[list[float]]
+
+
+class InternalRadarTriageDraftRequest(BaseModel):
+    itemId: str = Field(min_length=1, max_length=128)
+    title: str = Field(min_length=1, max_length=500)
+    excerpt: str = Field(default="", max_length=4000)
+    sourceName: str = Field(min_length=1, max_length=200)
+    canonicalUrl: str = Field(min_length=8, max_length=2048)
+    allowedSourceUrls: list[str] = Field(min_length=1, max_length=10)
+    classifiedTopic: str = Field(default="ia-geral", max_length=80)
+    metadataSufficiency: Literal["SUFFICIENT", "METADATA_ONLY", "INSUFFICIENT"] = "SUFFICIENT"
+    maxCostCents: int = Field(default=5, ge=0, le=100)
+
+
+class InternalRadarTriageDraftResponse(BaseModel):
+    status: Literal["generated", "fallback"]
+    reason: str | None = None
+    draft: RadarAiDraftModel | None = None
+    modelVersion: str | None = None
+    promptVersion: str | None = None
+    estimatedCostCents: int = Field(default=0, ge=0)
+    latencyMs: float = Field(default=0.0, ge=0.0)

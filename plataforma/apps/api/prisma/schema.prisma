@@ -114,6 +114,94 @@ enum EditorialDeliveryStatus {
   FAILED
 }
 
+enum RadarSourceCategory {
+  PRIMARY_LAB
+  SCIENTIFIC_INSTITUTION
+  INDEPENDENT_MEDIA
+  PUBLIC_BODY
+  BRAZILIAN_COVERAGE
+  COMMUNITY_ECOSYSTEM
+  OTHER
+}
+
+enum RadarSourceType {
+  PRIMARY_ANNOUNCEMENT
+  INDEPENDENT_REPORTING
+  SCIENTIFIC_PUBLICATION
+  PUBLIC_INSTITUTION
+  COMMUNITY_CURATED
+}
+
+enum RadarSourceIndependence {
+  INDEPENDENT
+  PRIMARY_VENDOR
+  ACADEMIC
+  GOVERNMENT
+  AFFILIATED
+}
+
+enum RadarSourceFetchFormat {
+  RSS
+  ATOM
+  JSON_FEED
+}
+
+enum RadarSourceStatus {
+  DRAFT
+  APPROVED
+  PAUSED
+  ARCHIVED
+}
+
+enum RadarRightsDecision {
+  UNKNOWN
+  ALLOWED
+  DENIED
+}
+
+enum RadarSourceAuditAction {
+  CREATED
+  UPDATED
+  APPROVED
+  PAUSED
+  RESUMED
+  ARCHIVED
+  RIGHTS_UPDATED
+}
+
+enum RadarCollectionTrigger {
+  SCHEDULED
+  MANUAL
+  RETRY
+}
+
+enum RadarCollectionRunStatus {
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  UNCHANGED
+  FAILED
+  SKIPPED
+}
+
+enum RadarFailureClassification {
+  NONE
+  TRANSIENT_UPSTREAM
+  TRANSIENT_NETWORK
+  RATE_LIMITED
+  PERMANENT_FORBIDDEN
+  PERMANENT_INVALID_FEED
+  SOURCE_PAUSED
+  CONFIG_INVALID
+}
+
+enum RadarCollectedItemStatus {
+  COLLECTED
+  READY_FOR_TRIAGE
+  DISCARDED
+  PROMOTED
+}
+
 // ============================================================================
 // Identidade compatível com Better Auth + Actor (origem única) + VisitorImport
 // ============================================================================
@@ -143,6 +231,16 @@ model User {
   comments          Comment[]
   reports           Report[]
   moderationActions ModerationAction[] @relation("ModerationActionModerator")
+  ownedRadarSources        RadarSource[]              @relation("RadarSourceOwner")
+  reviewedRadarSources     RadarSource[]              @relation("RadarSourceReviewer")
+  radarSourceAuditEvents   RadarSourceAuditEvent[]    @relation("RadarSourceAuditActor")
+  requestedRadarRuns       RadarCollectionRun[]       @relation("RadarRunRequester")
+  radarScoringConfigs      RadarScoringConfig[]       @relation("RadarScoringConfigAuthor")
+  radarTriageAuditEvents   RadarTriageAuditEvent[]    @relation("RadarTriageAuditActor")
+  newsSelectionOverrides   NewsEditorialOverride[]    @relation("NewsOverrideActor")
+  newsSelectionAuditEvents NewsSelectionAuditEvent[]  @relation("NewsSelectionAuditActor")
+  reviewedRadarPitches     RadarEditorialPitch[]      @relation("RadarPitchReviewer")
+  radarPitchAuditEvents    RadarPitchAuditEvent[]     @relation("RadarPitchAuditActor")
 
   @@map("users")
 }
@@ -344,6 +442,10 @@ model Content {
   transitions                EditorialTransition[]
   editorialEvents            EditorialEvent[]
   searchProjection           SearchProjection?
+  newsSelectionItems         NewsSelectionItem[]
+  newsEditorialOverride      NewsEditorialOverride?
+  newsSelectionAuditEvents   NewsSelectionAuditEvent[]
+  radarEditorialPitch        RadarEditorialPitch?
 
   @@unique([kind, slug])
   @@index([kind, status, publishedAt(sort: Desc), id(sort: Desc)], map: "contents_kind_status_published_at_id_idx")
@@ -872,4 +974,501 @@ model SearchProjection {
   @@index([status, kind, publishedAt(sort: Desc)])
   @@index([status, kind, normalizedTitle])
   @@map("search_projections")
+}
+
+// ============================================================================
+// Radar — Cadastro e governança de fontes
+// ============================================================================
+
+model RadarSource {
+  id                    String                  @id
+  slug                  String                  @unique
+  name                  String
+  organization          String
+  category              RadarSourceCategory
+  language              String
+  topics                String[]                @default([])
+  approvedDomains       String[]                @default([]) @map("approved_domains")
+  approvedEndpoints     String[]                @default([]) @map("approved_endpoints")
+  sourceType            RadarSourceType         @map("source_type")
+  independence          RadarSourceIndependence
+  fetchFormat           RadarSourceFetchFormat  @default(RSS) @map("fetch_format")
+  fetchIntervalMinutes  Int                     @default(60) @map("fetch_interval_minutes")
+  maxItemsPerRun        Int                     @default(20) @map("max_items_per_run")
+  maxRequestsPerHour    Int                     @default(4) @map("max_requests_per_hour")
+  status                RadarSourceStatus       @default(DRAFT)
+  isDemo                Boolean                 @default(false) @map("is_demo")
+  ownerUserId           String?                 @map("owner_user_id")
+  rightsReviewedAt      DateTime?               @map("rights_reviewed_at") @db.Timestamptz(3)
+  rightsReviewedById    String?                 @map("rights_reviewed_by_id")
+  rightsVerificationRef String?                 @map("rights_verification_ref")
+  rightsNotes           String?                 @map("rights_notes")
+  allowCollect          RadarRightsDecision     @default(UNKNOWN) @map("allow_collect")
+  allowStore            RadarRightsDecision     @default(UNKNOWN) @map("allow_store")
+  allowSendToAi         RadarRightsDecision     @default(UNKNOWN) @map("allow_send_to_ai")
+  allowSummarize        RadarRightsDecision     @default(UNKNOWN) @map("allow_summarize")
+  allowTranslate        RadarRightsDecision     @default(UNKNOWN) @map("allow_translate")
+  allowExcerptDisplay   RadarRightsDecision     @default(UNKNOWN) @map("allow_excerpt_display")
+  allowImageUse         RadarRightsDecision     @default(UNKNOWN) @map("allow_image_use")
+  lastCollectedAt       DateTime?               @map("last_collected_at") @db.Timestamptz(3)
+  nextCollectAt         DateTime?               @map("next_collect_at") @db.Timestamptz(3)
+  consecutiveFailures   Int                     @default(0) @map("consecutive_failures")
+  backoffUntil          DateTime?               @map("backoff_until") @db.Timestamptz(3)
+  lastEtag              String?                 @map("last_etag")
+  lastLastModified      String?                 @map("last_last_modified")
+  lastErrorCode         String?                 @map("last_error_code")
+  lastErrorAt           DateTime?               @map("last_error_at") @db.Timestamptz(3)
+  createdAt             DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime                @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  owner            User?                   @relation("RadarSourceOwner", fields: [ownerUserId], references: [id], onDelete: SetNull)
+  rightsReviewedBy User?                   @relation("RadarSourceReviewer", fields: [rightsReviewedById], references: [id], onDelete: SetNull)
+  auditEvents      RadarSourceAuditEvent[]
+  collectionRuns   RadarCollectionRun[]
+  collectedItems   RadarCollectedItem[]
+  editorialPitches RadarEditorialPitch[]
+
+  @@index([status, updatedAt(sort: Desc)])
+  @@index([category, status])
+  @@index([isDemo, status])
+  @@map("radar_sources")
+}
+
+/// Histórico imutável de governança e alterações de política de direitos das fontes do Radar.
+model RadarSourceAuditEvent {
+  id           String                 @id
+  sourceId     String                 @map("source_id")
+  actorUserId  String?                @map("actor_user_id")
+  action       RadarSourceAuditAction
+  fromStatus   RadarSourceStatus?     @map("from_status")
+  toStatus     RadarSourceStatus      @map("to_status")
+  reason       String?
+  requestId    String?                @map("request_id")
+  snapshotJson Json                   @default("{}") @map("snapshot_json")
+  createdAt    DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  source RadarSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  actor  User?       @relation("RadarSourceAuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([sourceId, createdAt(sort: Desc)])
+  @@index([actorUserId, createdAt(sort: Desc)])
+  @@map("radar_source_audit_events")
+}
+
+/// Histórico de execuções de coleta agendada, manual ou reprocessada de uma fonte do Radar.
+model RadarCollectionRun {
+  id                   String                      @id
+  sourceId             String                      @map("source_id")
+  endpointUrl          String                      @map("endpoint_url")
+  trigger              RadarCollectionTrigger
+  status               RadarCollectionRunStatus    @default(QUEUED)
+  failureClass         RadarFailureClassification  @default(NONE) @map("failure_class")
+  attempt              Int                         @default(1)
+  maxAttempts          Int                         @default(3) @map("max_attempts")
+  requestedByUserId    String?                     @map("requested_by_user_id")
+  requestId            String?                     @map("request_id")
+  etagUsed             String?                     @map("etag_used")
+  lastModifiedUsed     String?                     @map("last_modified_used")
+  responseEtag         String?                     @map("response_etag")
+  responseLastModified String?                     @map("response_last_modified")
+  itemsFound           Int                         @default(0) @map("items_found")
+  itemsCreated         Int                         @default(0) @map("items_created")
+  itemsUpdated         Int                         @default(0) @map("items_updated")
+  itemsRejected        Int                         @default(0) @map("items_rejected")
+  errorCode            String?                     @map("error_code")
+  errorMessage         String?                     @map("error_message")
+  nextRetryAt          DateTime?                   @map("next_retry_at") @db.Timestamptz(3)
+  queuedAt             DateTime                    @default(now()) @map("queued_at") @db.Timestamptz(3)
+  startedAt            DateTime?                   @map("started_at") @db.Timestamptz(3)
+  finishedAt           DateTime?                   @map("finished_at") @db.Timestamptz(3)
+  createdAt            DateTime                    @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  source      RadarSource          @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  requestedBy User?                @relation("RadarRunRequester", fields: [requestedByUserId], references: [id], onDelete: SetNull)
+  items       RadarCollectedItem[]
+
+  @@index([sourceId, queuedAt(sort: Desc)])
+  @@index([status, queuedAt])
+  @@index([sourceId, status])
+  @@map("radar_collection_runs")
+}
+
+/// Pautas brutas normalizadas coletadas de fontes aprovadas; nunca são publicadas automaticamente.
+model RadarCollectedItem {
+  id                String                   @id
+  sourceId          String                   @map("source_id")
+  firstRunId        String                   @map("first_run_id")
+  lastRunId         String                   @map("last_run_id")
+  externalId        String                   @map("external_id")
+  canonicalUrl      String                   @map("canonical_url")
+  identityHash      String                   @map("identity_hash")
+  title             String
+  publishedAtSource DateTime?                @map("published_at_source") @db.Timestamptz(3)
+  status            RadarCollectedItemStatus @default(COLLECTED)
+  isPublished       Boolean                  @default(false) @map("is_published")
+  rawMetadataJson   Json                     @default("{}") @map("raw_metadata_json")
+  firstCollectedAt  DateTime                 @default(now()) @map("first_collected_at") @db.Timestamptz(3)
+  lastSeenAt        DateTime                 @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+  createdAt         DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  source         RadarSource          @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  lastRun        RadarCollectionRun   @relation(fields: [lastRunId], references: [id], onDelete: Cascade)
+  triage         RadarItemTriage?
+  editorialPitch RadarEditorialPitch?
+
+  @@unique([sourceId, externalId])
+  @@unique([sourceId, canonicalUrl])
+  @@index([sourceId, lastSeenAt(sort: Desc)])
+  @@index([status, createdAt(sort: Desc)])
+  @@map("radar_collected_items")
+}
+
+// ============================================================================
+// Radar — Seleção versionada de notícias (até 50 no Radar, até 6 na Home)
+// ============================================================================
+
+enum NewsSelectionSnapshotStatus {
+  BUILDING
+  ACTIVE
+  SUPERSEDED
+  FAILED
+}
+
+enum NewsOverrideAction {
+  PIN_HOME
+  PIN_SELECTION
+  EXCLUDE
+}
+
+enum NewsSelectionAuditAction {
+  SNAPSHOT_PUBLISHED
+  SNAPSHOT_FAILED
+  OVERRIDE_SET
+  OVERRIDE_CLEARED
+  ITEM_WITHDRAWN
+}
+
+model NewsSelectionSnapshot {
+  id                     String                      @id
+  version                Int                         @unique
+  status                 NewsSelectionSnapshotStatus @default(BUILDING)
+  ruleVersion            String                      @map("rule_version")
+  refreshIntervalMinutes Int                         @default(30) @map("refresh_interval_minutes")
+  eligibleCount          Int                         @default(0) @map("eligible_count")
+  selectedCount          Int                         @default(0) @map("selected_count")
+  homeCount              Int                         @default(0) @map("home_count")
+  errorMessage           String?                     @map("error_message")
+  generatedAt            DateTime                    @map("generated_at") @db.Timestamptz(3)
+  activatedAt            DateTime?                   @map("activated_at") @db.Timestamptz(3)
+  createdAt              DateTime                    @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  items       NewsSelectionItem[]
+  auditEvents NewsSelectionAuditEvent[]
+
+  @@index([status, version(sort: Desc)])
+  @@map("news_selection_snapshots")
+}
+
+model NewsSelectionItem {
+  id                 String    @id
+  snapshotId         String    @map("snapshot_id")
+  contentId          String    @map("content_id")
+  selectionRank      Int       @map("selection_rank")
+  homeRank           Int?      @map("home_rank")
+  pinned             Boolean   @default(false)
+  overrideAction     NewsOverrideAction? @map("override_action")
+  scoreTotal         Float     @map("score_total")
+  scoreBreakdownJson Json      @default("{}") @map("score_breakdown_json")
+  sourceLabel        String    @map("source_label")
+  sourceUrl          String?   @map("source_url")
+  organization       String
+  topic              String?
+  eventKey           String    @map("event_key")
+  imageUrl           String?   @map("image_url")
+  imageAlt           String?   @map("image_alt")
+  imageAuthorized    Boolean   @default(false) @map("image_authorized")
+  publishedAt        DateTime  @map("published_at") @db.Timestamptz(3)
+  eventDate          DateTime? @map("event_date") @db.Timestamptz(3)
+  reviewedAt         DateTime? @map("reviewed_at") @db.Timestamptz(3)
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  snapshot NewsSelectionSnapshot @relation(fields: [snapshotId], references: [id], onDelete: Cascade)
+  content  Content               @relation(fields: [contentId], references: [id], onDelete: Cascade)
+
+  @@unique([snapshotId, contentId])
+  @@unique([snapshotId, selectionRank])
+  @@index([snapshotId, homeRank])
+  @@index([contentId])
+  @@map("news_selection_items")
+}
+
+model NewsEditorialOverride {
+  id          String             @id
+  contentId   String             @unique @map("content_id")
+  action      NewsOverrideAction
+  position    Int?
+  reason      String
+  actorUserId String?            @map("actor_user_id")
+  active      Boolean            @default(true)
+  expiresAt   DateTime?          @map("expires_at") @db.Timestamptz(3)
+  createdAt   DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  content Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  actor   User?   @relation("NewsOverrideActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([active, action])
+  @@map("news_editorial_overrides")
+}
+
+model NewsSelectionAuditEvent {
+  id           String                   @id
+  snapshotId   String?                  @map("snapshot_id")
+  contentId    String?                  @map("content_id")
+  actorUserId  String?                  @map("actor_user_id")
+  action       NewsSelectionAuditAction
+  reason       String?
+  metadataJson Json                     @default("{}") @map("metadata_json")
+  createdAt    DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  snapshot NewsSelectionSnapshot? @relation(fields: [snapshotId], references: [id], onDelete: SetNull)
+  content  Content?               @relation(fields: [contentId], references: [id], onDelete: SetNull)
+  actor    User?                  @relation("NewsSelectionAuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt(sort: Desc)])
+  @@index([contentId, createdAt(sort: Desc)])
+  @@map("news_selection_audit_events")
+}
+
+// ============================================================================
+// Radar — Triagem, agrupamento de acontecimentos, pontuação e preparação por IA
+// ============================================================================
+
+enum RadarTriageDecision {
+  PENDING
+  READY_FOR_REVIEW
+  NEEDS_INVESTIGATION
+  DISCARDED
+  DUPLICATE
+}
+
+enum RadarMetadataSufficiency {
+  SUFFICIENT
+  METADATA_ONLY
+  INSUFFICIENT
+}
+
+enum RadarAiPrepStatus {
+  NOT_REQUESTED
+  GENERATED
+  FALLBACK_DISABLED
+  FALLBACK_ERROR
+  BLOCKED_BY_RIGHTS
+  INSUFFICIENT_EVIDENCE
+  INVALID_OUTPUT
+}
+
+enum RadarTriageAuditAction {
+  TRIAGED
+  CLUSTER_CREATED
+  ITEM_MOVED_CLUSTER
+  ITEM_SPLIT_CLUSTER
+  CLUSTERS_MERGED
+  DECISION_OVERRIDDEN
+  AI_DRAFT_GENERATED
+  AI_DRAFT_REJECTED
+  CONFIG_UPDATED
+}
+
+model RadarScoringConfig {
+  id                         String   @id
+  version                    String   @unique
+  isActive                   Boolean  @default(false) @map("is_active")
+  relevanceWeight            Int      @default(30) @map("relevance_weight")
+  impactWeight               Int      @default(25) @map("impact_weight")
+  recencyWeight              Int      @default(20) @map("recency_weight")
+  reportingQualityWeight     Int      @default(15) @map("reporting_quality_weight")
+  audienceInterestWeight     Int      @default(10) @map("audience_interest_weight")
+  minScoreThreshold          Int      @default(45) @map("min_score_threshold")
+  recencyWindowHours         Int      @default(168) @map("recency_window_hours")
+  clusterWindowHours         Int      @default(72) @map("cluster_window_hours")
+  clusterSimilarityThreshold Float    @default(0.45) @map("cluster_similarity_threshold")
+  createdByUserId            String?  @map("created_by_user_id")
+  createdAt                  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  createdBy User? @relation("RadarScoringConfigAuthor", fields: [createdByUserId], references: [id], onDelete: SetNull)
+
+  @@index([isActive, updatedAt(sort: Desc)])
+  @@map("radar_scoring_configs")
+}
+
+model RadarEventCluster {
+  id                  String   @id
+  clusterKey          String   @unique @map("cluster_key")
+  canonicalTitle      String   @map("canonical_title")
+  normalizedTitle     String   @map("normalized_title")
+  primaryTopic        String?  @map("primary_topic")
+  leadItemId          String?  @map("lead_item_id")
+  itemCount           Int      @default(1) @map("item_count")
+  distinctSourceCount Int      @default(1) @map("distinct_source_count")
+  highestScore        Float    @default(0) @map("highest_score")
+  isManuallyAdjusted  Boolean  @default(false) @map("is_manually_adjusted")
+  firstSeenAt         DateTime @default(now()) @map("first_seen_at") @db.Timestamptz(3)
+  lastSeenAt          DateTime @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  triages RadarItemTriage[]
+
+  @@index([lastSeenAt(sort: Desc)])
+  @@index([highestScore(sort: Desc), lastSeenAt(sort: Desc)])
+  @@map("radar_event_clusters")
+}
+
+model RadarItemTriage {
+  id                   String                   @id
+  collectedItemId      String                   @unique @map("collected_item_id")
+  clusterId            String                   @map("cluster_id")
+  rulesVersion         String                   @map("rules_version")
+  normalizedTitle      String                   @map("normalized_title")
+  normalizedUrl        String                   @map("normalized_url")
+  titleTokens          String[]                 @default([]) @map("title_tokens")
+  classifiedTopic      String                   @map("classified_topic")
+  metadataSufficiency  RadarMetadataSufficiency @map("metadata_sufficiency")
+  missingDataFlags     String[]                 @default([]) @map("missing_data_flags")
+  isDuplicate          Boolean                  @default(false) @map("is_duplicate")
+  duplicateOfItemId    String?                  @map("duplicate_of_item_id")
+  decision             RadarTriageDecision      @default(PENDING)
+  decisionReason       String?                  @map("decision_reason")
+  totalScore           Float                    @map("total_score")
+  relevanceScore       Float                    @map("relevance_score")
+  impactScore          Float                    @map("impact_score")
+  recencyScore         Float                    @map("recency_score")
+  reportingQualityScore Float                   @map("reporting_quality_score")
+  audienceInterestScore Float                   @map("audience_interest_score")
+  scoreBreakdownJson   Json                     @default("{}") @map("score_breakdown_json")
+  scoreRationale       String                   @map("score_rationale")
+  tieBreakerKey        String                   @map("tie_breaker_key")
+  aiStatus             RadarAiPrepStatus        @default(NOT_REQUESTED) @map("ai_status")
+  aiModelVersion       String?                  @map("ai_model_version")
+  aiPromptVersion      String?                  @map("ai_prompt_version")
+  aiEstimatedCostCents Int                      @default(0) @map("ai_estimated_cost_cents")
+  aiDraftJson          Json?                    @map("ai_draft_json")
+  aiLimitationReason   String?                  @map("ai_limitation_reason")
+  isManuallyOverridden Boolean                  @default(false) @map("is_manually_overridden")
+  triagedAt            DateTime                 @default(now()) @map("triaged_at") @db.Timestamptz(3)
+  updatedAt            DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  collectedItem RadarCollectedItem      @relation(fields: [collectedItemId], references: [id], onDelete: Cascade)
+  cluster       RadarEventCluster       @relation(fields: [clusterId], references: [id], onDelete: Restrict)
+  auditEvents   RadarTriageAuditEvent[]
+
+  @@index([decision, totalScore(sort: Desc), tieBreakerKey])
+  @@index([clusterId, totalScore(sort: Desc)])
+  @@index([normalizedUrl])
+  @@map("radar_item_triages")
+}
+
+model RadarTriageAuditEvent {
+  id          String                @id
+  triageId    String?               @map("triage_id")
+  clusterId   String?               @map("cluster_id")
+  actorUserId String?               @map("actor_user_id")
+  action      RadarTriageAuditAction
+  reason      String?
+  requestId   String?               @map("request_id")
+  beforeJson  Json                  @default("{}") @map("before_json")
+  afterJson   Json                  @default("{}") @map("after_json")
+  createdAt   DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  triage RadarItemTriage? @relation(fields: [triageId], references: [id], onDelete: Cascade)
+  actor  User?            @relation("RadarTriageAuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([triageId, createdAt(sort: Desc)])
+  @@index([clusterId, createdAt(sort: Desc)])
+  @@index([createdAt(sort: Desc)])
+  @@map("radar_triage_audit_events")
+}
+
+// ============================================================================
+// Radar — Revisão editorial de pautas e publicação segura
+// ============================================================================
+
+enum RadarEditorialPitchStatus {
+  PENDING_REVIEW
+  NEEDS_REPORTING
+  APPROVED_FOR_EDITING
+  REJECTED
+  PUBLISHED
+  WITHDRAWN
+}
+
+enum RadarPitchAuditAction {
+  OPENED
+  DRAFT_SAVED
+  REPORTING_REQUESTED
+  APPROVED
+  REJECTED
+  PUBLISHED
+  CORRECTED
+  WITHDRAWN
+}
+
+model RadarEditorialPitch {
+  id               String                    @id
+  collectedItemId  String                    @unique @map("collected_item_id")
+  sourceId         String                    @map("source_id")
+  contentId        String?                   @unique @map("content_id")
+  status           RadarEditorialPitchStatus @default(PENDING_REVIEW)
+  version          Int                       @default(1)
+  title            String
+  slug             String
+  summary          String?
+  topicSlug        String?                   @map("topic_slug")
+  bodyMarkdown     String                    @default("") @map("body_markdown")
+  evidencesJson    Json                      @default("[]") @map("evidences_json")
+  editorialNotes   String?                   @map("editorial_notes")
+  decisionReason   String?                   @map("decision_reason")
+  aiUsed           Boolean                   @default(false) @map("ai_used")
+  aiModelVersion   String?                   @map("ai_model_version")
+  aiPromptVersion  String?                   @map("ai_prompt_version")
+  humanReviewed    Boolean                   @default(false) @map("human_reviewed")
+  reviewedByUserId String?                   @map("reviewed_by_user_id")
+  reviewedAt       DateTime?                 @map("reviewed_at") @db.Timestamptz(3)
+  publishedAt      DateTime?                 @map("published_at") @db.Timestamptz(3)
+  withdrawnAt      DateTime?                 @map("withdrawn_at") @db.Timestamptz(3)
+  createdAt        DateTime                  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime                  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  collectedItem RadarCollectedItem     @relation(fields: [collectedItemId], references: [id], onDelete: Cascade)
+  source        RadarSource            @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  content       Content?               @relation(fields: [contentId], references: [id], onDelete: SetNull)
+  reviewedBy    User?                  @relation("RadarPitchReviewer", fields: [reviewedByUserId], references: [id], onDelete: SetNull)
+  auditEvents   RadarPitchAuditEvent[]
+
+  @@index([status, updatedAt(sort: Desc)])
+  @@index([sourceId, status])
+  @@map("radar_editorial_pitches")
+}
+
+model RadarPitchAuditEvent {
+  id           String                     @id
+  pitchId      String                     @map("pitch_id")
+  actorUserId  String?                    @map("actor_user_id")
+  action       RadarPitchAuditAction
+  fromStatus   RadarEditorialPitchStatus? @map("from_status")
+  toStatus     RadarEditorialPitchStatus  @map("to_status")
+  reason       String?
+  requestId    String?                    @map("request_id")
+  snapshotJson Json                       @default("{}") @map("snapshot_json")
+  createdAt    DateTime                   @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  pitch RadarEditorialPitch @relation(fields: [pitchId], references: [id], onDelete: Cascade)
+  actor User?               @relation("RadarPitchAuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([pitchId, createdAt(sort: Desc)])
+  @@index([actorUserId, createdAt(sort: Desc)])
+  @@map("radar_pitch_audit_events")
 }
